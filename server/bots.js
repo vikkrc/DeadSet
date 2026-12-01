@@ -91,15 +91,20 @@ export function botStroke(rng) {
   for (let i = 0; i < n; i++) {
     pts.push(Math.max(0, Math.min(1000, Math.round(x))), Math.max(0, Math.min(1000, Math.round(y))));
     a += (rng.int(100) - 50) / 120;
+    // Turn back from the edges, so a bot's line stays on the sheet.
+    if ((x < 120 && Math.cos(a) < 0) || (x > 880 && Math.cos(a) > 0)) a = Math.PI - a;
+    if ((y < 120 && Math.sin(a) < 0) || (y > 880 && Math.sin(a) > 0)) a = -a;
     x += Math.cos(a) * 18; y += Math.sin(a) * 18;
   }
   return pts;
 }
 function sketchMove(m, v, rng) {
   const a = v.action || {};
-  if (a.type === 'ddraw' && chance(rng, 0.5)) return { cmd: { type: 'd.stroke', payload: { turn: a.turn, pts: botStroke(rng) } } };
-  if (a.type === 'dvote' && !a.vote && a.targets?.length && chance(rng, 0.4)) return { cmd: { type: 'd.vote', payload: { target: pick(rng, a.targets) } } };
-  if (a.type === 'dguess' && chance(rng, 0.5) && v.sketches?.options?.length) return { cmd: { type: 'd.guess', payload: { word: pick(rng, v.sketches.options).i } } };
+  // Nothing else changes while a bot holds the pencil (or the vote, or the guess), so a bot that is not ready
+  // yet asks to be woken again rather than waiting for a change that will not come.
+  if (a.type === 'ddraw') return chance(rng, 0.5) ? { cmd: { type: 'd.stroke', payload: { turn: a.turn, pts: botStroke(rng) } } } : { wait: true };
+  if (a.type === 'dvote' && !a.vote && a.targets?.length) return chance(rng, 0.4) ? { cmd: { type: 'd.vote', payload: { target: pick(rng, a.targets) } } } : { wait: true };
+  if (a.type === 'dguess' && v.sketches?.options?.length) return chance(rng, 0.5) ? { cmd: { type: 'd.guess', payload: { word: pick(rng, v.sketches.options).i } } } : { wait: true };
   return null;
 }
 

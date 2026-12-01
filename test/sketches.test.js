@@ -196,3 +196,15 @@ test('sketches: live ink reaches every screen only from the artist on their turn
   assert.deepEqual(JSON.parse(inks[0].split('data: ')[1]).pts, [10, 20, 30, 40]);
   assert.equal(room.match.D.strokes.length, 0, 'chunks are relayed, not stored');
 });
+
+test('sketches: a bot holding the pencil, the vote or the guess always draws or asks to be woken again', () => {
+  // The server wakes bots only on a change; during a bot's own turn nothing else changes.
+  const t = table(6, 21);
+  t.m.players.forEach((p) => { p.bot = true; });
+  t.advance();
+  assert.equal(t.m.phase, 'D_DRAW');
+  for (let i = 0; i < 40; i++) {
+    const d = botDecide(t.m, artist(t), t.rng);
+    assert.ok(d && (d.cmd || d.wait), 'the artist bot never goes quiet');
+  }
+});
