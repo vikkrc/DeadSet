@@ -3551,7 +3551,7 @@ function tvChrome() {
 // TV-I3: the arch's opening, a pointed arch as wide as the screen and as tall as it (x and y in fractions of the
 // screen). The outgoing screen is clipped to the region above this curve while the curve lifts from below the band
 // to above the top.
-const ARCH_MS = 950;
+const ARCH_MS = 1100;
 const bez = (a, b, c, d, t) => ((1 - t) ** 3) * a + 3 * ((1 - t) ** 2) * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
 const ARCH_PTS = (() => {
   const seg = (p, n) => Array.from({ length: n + 1 }, (_, i) => [bez(p[0][0], p[1][0], p[2][0], p[3][0], i / n), bez(p[0][1], p[1][1], p[2][1], p[3][1], i / n)]);
@@ -3559,8 +3559,20 @@ const ARCH_PTS = (() => {
   const right = seg([[0.5, 0], [0.72, 0.18], [1, 0.55], [1, 1]], 14).slice(1);
   return [...left, ...right]; // from the left foot over the point to the right foot
 })();
-/** The clip for the outgoing screen with the arch's point at height `o` (1 = at the band, -1 = past the top). */
-const archClip = (o) => `polygon(${[[1, o - 2], [0, o - 2], ...ARCH_PTS.map(([x, y]) => [x, y + o])].map(([x, y]) => `${(x * 100).toFixed(2)}% ${(y * 100).toFixed(2)}%`).join(', ')})`;
+/**
+ * The outgoing screen, with an arch-shaped window cut out of it: the window stands on the band, centred, `s` times
+ * its base size (ARCH_W × ARCH_H of the screen). One simple polygon (a large frame traced round the window), so
+ * every frame has the same points and the clip animates smoothly from a sliver to past the screen's corners.
+ */
+const ARCH_W = 0.62;
+const ARCH_H = 1.25;
+const ARCH_FROM = 0.06;
+const ARCH_TO = 2.15;
+const archClip = (s) => {
+  const win = ARCH_PTS.map(([x, y]) => [0.5 + (x - 0.5) * ARCH_W * s, 1 - (1 - y) * ARCH_H * s]).reverse();
+  const pts = [[-4, 1], [-4, -5], [5, -5], [5, 1], ...win];
+  return `polygon(${pts.map(([x, y]) => `${(x * 100).toFixed(2)}% ${(y * 100).toFixed(2)}%`).join(', ')})`;
+};
 const ARCH_RIM = `M${ARCH_PTS.map(([x, y]) => `${(x * 100).toFixed(2)} ${(y * 100).toFixed(2)}`).join(' L')}`;
 const ARCH_RIM_IN = `M${ARCH_PTS.map(([x, y]) => `${(2 + x * 96).toFixed(2)} ${(1.6 + y * 100).toFixed(2)}`).join(' L')}`;
 const archRan = new WeakSet();
@@ -3569,11 +3581,14 @@ function runArch() {
   const el = document.querySelector('.tv-arch');
   if (!el || archRan.has(el)) return;
   archRan.add(el);
-  const old = el.querySelector('.ta-old');
+  const out = el.querySelector('.ta-out');
+  const veil = el.querySelector('.ta-veil');
   const rim = el.querySelector('.ta-rim');
-  const opts = { duration: calm.matches ? 1 : ARCH_MS, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' };
-  old?.animate([{ clipPath: archClip(1) }, { clipPath: archClip(-1.05) }], opts);
-  rim?.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(-105%)' }], opts);
+  // The door opens slowly at first, then sweeps wide; the old screen dims around it as it goes.
+  const opts = { duration: calm.matches ? 1 : ARCH_MS, easing: 'cubic-bezier(0.45, 0, 0.3, 1)', fill: 'forwards' };
+  out?.animate([{ clipPath: archClip(ARCH_FROM) }, { clipPath: archClip(ARCH_TO) }], opts);
+  rim?.animate([{ transform: `scale(${ARCH_FROM})`, opacity: 0.4 }, { opacity: 1, offset: 0.2 }, { transform: `scale(${ARCH_TO})`, opacity: 1 }], opts);
+  veil?.animate([{ opacity: 0 }, { opacity: 0.62, offset: 0.55 }, { opacity: 0.7 }], opts);
 }
 
 function idleFor(v) {
@@ -3615,7 +3630,7 @@ function boardView() {
     }
   }
   S.board.archPhase = v.phaseId;
-  const arch = nowMs < (S.board.archUntil ?? 0) && S.board.archOld ? `<div class="tv-arch" data-key="arch-${esc(S.board.archKey)}" aria-hidden="true"><div class="ta-old">${S.board.archOld}</div>
+  const arch = nowMs < (S.board.archUntil ?? 0) && S.board.archOld ? `<div class="tv-arch" data-key="arch-${esc(S.board.archKey)}" aria-hidden="true"><div class="ta-out"><div class="ta-old">${S.board.archOld}</div><i class="ta-veil"></i></div>
     <svg class="ta-rim" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${ARCH_RIM}"/><path class="in" d="${ARCH_RIM_IN}"/></svg></div>` : '';
   if (!arch) S.board.archOld = null;
   // Boards on the TV frame carry their own band (tvframe.js); the others keep the old caption strip.
