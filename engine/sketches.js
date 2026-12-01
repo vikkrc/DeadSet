@@ -209,7 +209,7 @@ function reveal(m, now) {
   addScores(st.scores, deltas, ids);
   L.deltas = deltas;
   L.strokes = st.strokes.map((s) => ({ ...s }));
-  st.history.push({ ...L, strokes: undefined });
+  st.history.push({ ...L }); // with its strokes: the end screen shows (and saves) every sketch
   const lang = langOf(m);
   const line = !L.caught ? ['{name} forged the sketch and got away. It was {word}.', { name: m.players.find((p) => p.id === st.forger)?.name ?? '', word: wordText(lang, st.cat, st.word) }]
     : L.named ? ['{name} was caught, but named the word: {word}.', { name: m.players.find((p) => p.id === st.forger)?.name ?? '', word: wordText(lang, st.cat, st.word) }]

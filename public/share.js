@@ -297,9 +297,79 @@ export async function drawEveningCard(card, { anon = false } = {}) {
   return new Promise((resolve) => c.toBlob(resolve, 'image/png'));
 }
 
+/**
+ * Criminal Sketches: one sketch as a keepsake. The drawing on vellum in its artists' inks (a few faint passes per
+ * stroke for the pencil), the word it was meant to be, how the round ended, and the Dead Set wordmark and seal.
+ * card = { mode, kicker, word, line, strokes: [{ pts, ink }], seal (svg), url }; `path` turns points into an SVG path.
+ */
+export async function drawSketchCard(card, { path }) {
+  await document.fonts?.ready;
+  const paper = css('--vellum') || '#dccba4'; /* literal-ok */
+  const ink = css('--sepia') || '#1d1510'; /* literal-ok */
+  const ink2 = css('--sepia-2') || '#5a4632'; /* literal-ok */
+  const red = css('--rubric') || '#8e1b1f'; /* literal-ok */
+  const edge = css('--paper-edge') || '#77633f'; /* literal-ok */
+  const BLACK = "'Grenze Gotisch', 'UnifrakturCook', Georgia, serif";
+  const TEXT = "'EB Garamond', Georgia, serif";
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = paper; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, H * 0.75);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); /* literal-ok */
+  g.addColorStop(1, 'rgba(60,40,20,0.28)'); /* literal-ok */
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = edge; ctx.lineWidth = 3; ctx.strokeRect(28, 28, W - 56, H - 56);
+  ctx.lineWidth = 1; ctx.strokeRect(40, 40, W - 80, H - 80);
+
+  // The masthead: the wordmark, Dead in ink and Set in rubric, the wax seal beside it.
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = `400 96px ${BLACK}`;
+  const wDead = ctx.measureText('Dead ').width; const wSet = ctx.measureText('Set').width;
+  const seal = card.seal ? await svgImage(card.seal) : null;
+  const total = wDead + wSet + (seal ? 92 : 0);
+  let x = (W - total) / 2;
+  if (seal) { ctx.drawImage(seal, x, 64, 78, 78); x += 92; }
+  ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.fillText('Dead ', x, 136);
+  ctx.fillStyle = red; ctx.fillText('Set', x + wDead, 136);
+  ctx.textAlign = 'center'; ctx.font = `600 24px ${TEXT}`; ctx.fillStyle = ink2;
+  ctx.fillText(String(card.mode ?? '').toUpperCase(), W / 2, 182);
+  rule(ctx, 204, ink, true);
+
+  // The sketch, framed like a police sketch pinned to the page.
+  const S = 780; const sx = (W - S) / 2; const sy = 236;
+  ctx.fillStyle = 'rgba(255,250,235,0.35)'; /* literal-ok: a lighter sheet on the page */
+  ctx.fillRect(sx, sy, S, S);
+  ctx.strokeStyle = edge; ctx.lineWidth = 2; ctx.strokeRect(sx, sy, S, S);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(sx, sy, S, S); ctx.clip();
+  ctx.translate(sx, sy); ctx.scale(S / 1000, S / 1000);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const s of card.strokes ?? []) {
+    const p = new Path2D(path(s.pts));
+    ctx.strokeStyle = s.ink;
+    // Graphite: three faint offset passes, then the line itself.
+    for (const [dx, dy, a, w] of [[1.6, -1, 0.28, 11], [-1.4, 1.2, 0.28, 10], [0.6, 1.6, 0.22, 12], [0, 0, 0.82, 8]]) {
+      ctx.globalAlpha = a; ctx.lineWidth = w; ctx.save(); ctx.translate(dx, dy); ctx.stroke(p); ctx.restore();
+    }
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+
+  // The word it was meant to be, and how the round ended.
+  let y = sy + S + 64;
+  ctx.font = `600 26px ${TEXT}`; ctx.fillStyle = red;
+  ctx.fillText(String(card.kicker ?? '').toUpperCase(), W / 2, y);
+  const ws = fit(ctx, card.word, `400 {s}px ${BLACK}`, 92, W - 2 * M, 48);
+  ctx.fillStyle = ink; y += ws + 2; ctx.fillText(card.word, W / 2, y);
+  ctx.font = `italic 400 32px ${TEXT}`; ctx.fillStyle = ink2;
+  for (const line of wrap(ctx, card.line ?? '', W - 2 * M).slice(0, 2)) { y += 42; ctx.fillText(line, W / 2, y); }
+  ctx.font = `600 22px ${TEXT}`; ctx.fillStyle = ink2;
+  ctx.fillText(card.url ?? '', W / 2, H - 58);
+  return new Promise((resolve) => c.toBlob(resolve, 'image/png'));
+}
+
 /** Share the card as a file where the device can; otherwise download it. */
 export async function shareCard(card, opts = {}) {
-  const blob = await (opts.evening ? drawEveningCard(card, opts) : drawShareCard(card, opts));
+  const blob = await (opts.sketch ? drawSketchCard(card, opts) : opts.evening ? drawEveningCard(card, opts) : drawShareCard(card, opts));
   if (!blob) return 'failed';
   const file = new File([blob], `dead-set-${Date.now()}.png`, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
