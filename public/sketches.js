@@ -7,8 +7,9 @@ import { tvFrame, nowCard, panel, tvPodium, tvScores } from './tvframe.js';
 import { glyph } from './icons.js';
 import { emblem } from './emblems.js';
 import { t, th, tp } from './i18n.js';
-import { esc, rawName, pname, disc, seatArrows, scoreLedger, explainer, waiting, settingRow, waxSeal } from './kit.js';
-import { sketchSvg, liveFor, inkOf, drawnThisTurn, INKS } from './ink.js';
+import { esc, rawName, pname, disc, seatArrows, scoreLedger, explainer, waiting, settingRow, waxSeal, SEAL_SVG } from './kit.js';
+import { sketchSvg, liveFor, inkOf, drawnThisTurn, INKS, pathD } from './ink.js';
+import { shareCard } from './share.js';
 
 export const isSketchPhase = (ph) => typeof ph === 'string' && ph.startsWith('D_');
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
@@ -34,6 +35,26 @@ function caseCard(v, me, open, { size = '' } = {}) {
   return `<button type="button" class="d-case ${size} ${open ? 'open' : ''}" data-act="dPeek" data-key="dcase" aria-pressed="${open}">
     <span class="d-case-k">${esc(t('The category'))}</span><b class="d-case-cat">${esc(D.catName)}</b>
     <span class="d-case-w">${open ? `<b>${word}</b>${md.forger ? `<small>${esc(t('You never saw the word. Draw as if you had.'))}</small>` : ''}` : `<em>${esc(t('Tap to read your word'))}</em>`}</span></button>`;
+}
+
+/**
+ * The case file (the word's reveal): a manila folder on the table. Tap it and the cover swings half open, and the
+ * statement inside slides out: the word, typed, for a Witness; for the Forger, a blacked-out page. Tap again and
+ * the paper slips back and the cover closes. Closed, every phone's file looks the same.
+ */
+function caseFile(v, me, open) {
+  const D = v.sketches;
+  const md = me?.d ?? {};
+  if (!me || me.moderator) return '';
+  const paper = md.forger
+    ? `<span class="df-k">${esc(t('No statement'))}</span><i class="df-redact" aria-hidden="true"></i><i class="df-redact short" aria-hidden="true"></i><b class="df-forger">${esc(t('You are the Forger'))}</b><small>${esc(t('You never saw the word. Draw as if you had.'))}</small>`
+    : `<span class="df-k">${esc(t('Witness statement'))}</span><small>${esc(D.catName)}</small><b class="df-word">${esc(md.word ?? '')}</b><i class="df-sign" aria-hidden="true"></i>`;
+  return `<button type="button" class="d-file ${open ? 'open' : ''}" data-act="dPeek" data-key="dfile-${D.round}" aria-pressed="${open}" aria-label="${esc(open ? t('Close the file') : t('Open the file'))}">
+    <span class="df-back" aria-hidden="true"></span>
+    <span class="df-paper" aria-hidden="${!open}">${paper}</span>
+    <span class="df-cover"><span class="df-tab">${esc(th('Case {n}', { n: ROMAN[D.round] ?? D.round }))}</span>
+      <span class="df-stamp">${esc(t('Confidential'))}</span><span class="df-cat"><small>${esc(t('The category'))}</small><b>${esc(D.catName)}</b></span>
+      <span class="df-hint kicker">${esc(t('Tap to open the file'))}</span></span></button>`;
 }
 
 /** Who draws, in order: one bead per stroke of this lap, in each artist's ink. */
@@ -72,8 +93,7 @@ export function sketchesMain(v, me, h) {
   let stage = '';
   switch (v.phase) {
     case 'D_WORD':
-      stage = `${caseCard(v, me, open, { size: 'big' })}
-        <p class="small muted center-text" data-key="dwhint">${esc(open ? t('Remember it. Tap again to cover it.') : t('Shield your screen, then tap.'))}</p>${orderStrip(v)}`;
+      stage = `${caseFile(v, me, open)}<p class="small muted center-text" data-key="dwhint">${esc(open ? t('Remember it. Tap again to close the file.') : t('Shield your screen, then open your file.'))}</p>${orderStrip(v)}`;
       break;
     case 'D_DRAW': {
       const mine = a.type === 'ddraw';
@@ -134,6 +154,7 @@ export function sketchesDock(v, h) {
       const w = v.sketches?.options?.find((o) => o.i === sel)?.w;
       return [holdBtn('dGuess', w ? th('Hold to name {word}', { word: w }) : t('Pick a word'), 'btn-blood', { dis: sel == null })];
     }
+    case 'dreveal': return v.sketches?.last?.strokes?.length ? [btn(esc(t('Save the sketch')), 'dSave', 'btn-ghost', false, 'dsave', `data-round="${v.sketches.last.round}"`)] : [];
     default: return [];
   }
 }
@@ -147,6 +168,16 @@ export function sketchesActs(h) {
     dGuessPick(el) { UI.sel.dguess = Number(el.dataset.id); haptic(6); render(); },
     async dGuess() { if (UI.sel.dguess != null) await send('d.guess', { word: UI.sel.dguess }); },
     async dPass() { const a = V().action; if (a?.type === 'ddraw') await send('d.stroke', { turn: a.turn, pts: [] }); },
+    /** Save one sketch as an image (shared where the phone can, downloaded elsewhere). */
+    async dSave(el) {
+      const v = V(); const D = v?.sketches;
+      const r = [...(D?.history ?? []), D?.last].find((x) => x && String(x.round) === el.dataset.round);
+      if (!r?.strokes?.length) return;
+      haptic(8);
+      await shareCard({ masthead: 'Dead Set', mode: `${t('Criminal Sketches')} · ${th('Sketch {n} of {m}', { n: ROMAN[r.round] ?? r.round, m: ROMAN[D.rounds] ?? D.rounds })}`,
+        kicker: t('It was'), word: r.wordText, line: outcome(v, r), strokes: r.strokes.map((x) => ({ pts: x.pts, ink: inkOf(v, x.by) })), seal: SEAL_SVG, url: location.host },
+      { sketch: true, path: pathD });
+    },
     dSet(el) { send('host.settings', { d: { [el.dataset.id]: Number(el.value) } }, { quiet: true }); },
   };
 }
@@ -235,7 +266,11 @@ export function sketchesEndHtml(v) {
   const back = v.deadline ? `<p class="center-text small muted">${t('Back to the lobby in')} <b class="clock" data-clock></b></p>` : '';
   const escaped = Object.fromEntries(v.players.map((p) => [p.id, 0]));
   for (const r of D.history ?? []) if (!r.caught) escaped[r.forger]++;
-  const rows = (D.history ?? []).map((r) => `<li class="${r.caught ? 'caught' : 'escaped'}">${disc(v, r.forger, 'xs')}<b>${esc(r.wordText)}</b><small>${esc(outcome(v, r))}</small></li>`).join('');
+  // Every sketch of the game, small, each one saved as an image with a tap.
+  const rows = (D.history ?? []).map((r) => `<li class="${r.caught ? 'caught' : 'escaped'}" data-key="dh-${r.round}">
+      ${sheet(v, { strokes: r.strokes ?? [], key: `dhist-${r.round}`, cls: 'thumb' })}
+      <span class="dh-txt"><b>${esc(r.wordText)}</b><small>${disc(v, r.forger, 'xs')}${esc(outcome(v, r))}</small></span>
+      ${r.strokes?.length ? `<button type="button" class="btn btn-sm btn-ghost" data-act="dSave" data-round="${r.round}">${esc(t('Save'))}</button>` : ''}</li>`).join('');
   return `${back}${scoreLedger(v, D.scores, { title: t('The sharpest eyes'), key: 'dend', winners: D.winners,
     extra: (id) => (escaped[id] ? `<small>${esc(th('got away {n}×', { n: escaped[id] }))}</small>` : '') })}
     <section data-key="dhist"><div class="rule">${t('Every sketch')}</div><ol class="d-hist">${rows}</ol></section>`;

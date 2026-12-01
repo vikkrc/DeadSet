@@ -7267,9 +7267,12 @@ button.d-wordc { cursor: pointer; }
 .d-scene-sheet { width: 100%; }
 .d-sheet.scene { width: min(44vh, 100%, 400px); }
 .d-hist { display: grid; gap: 6px; margin: 6px 0; padding: 0; list-style: none; }
-.d-hist li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; gap: 8px; }
-.d-hist b { font: 600 16px/1.2 var(--text); color: var(--bone); }
-.d-hist small { color: var(--ash); }
+.d-hist li { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--iron) 60%, transparent); }
+.d-hist .d-sheet.thumb { width: 76px; margin: 0; box-shadow: inset 0 0 0 1px var(--paper-edge); }
+.d-hist .d-sheet.thumb .d-corners { inset: 4px; }
+.dh-txt { display: grid; gap: 4px; min-width: 0; }
+.d-hist b { font: 400 22px/1.1 var(--black); color: var(--bone); }
+.d-hist small { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.3; color: var(--ash); }
 
 /* TV · Criminal Sketches: the sheet is the hero, the table with each seat's ink beside it. */
 .tvx .d-duo { grid-template-columns: calc(var(--tvu) * 400) minmax(0, 1fr); }
@@ -7281,3 +7284,40 @@ button.d-wordc { cursor: pointer; }
 .tvx .d-wordc { min-height: calc(var(--tvu) * 44); padding: calc(var(--tvu) * 6) calc(var(--tvu) * 8); font-size: calc(var(--tvu) * 22); }
 body.is-board .moment .d-sheet.scene { width: calc(var(--tvu) * 330); }
 body.is-board .moment .d-tally .k-disc.lg { width: calc(var(--tvu) * 96); height: calc(var(--tvu) * 96); }
+
+/* Criminal Sketches · the case file: a manila folder whose cover swings half open while the statement slides out. */
+.d-file { --folder: color-mix(in srgb, var(--accent) 62%, var(--sepia-2)); --folder-in: color-mix(in srgb, var(--accent) 42%, var(--sepia));
+  position: relative; display: block; width: min(72%, 270px); aspect-ratio: 3 / 4; margin: 40px auto 34px; padding: 0; border: 0; background: none; cursor: pointer;
+  perspective: 1100px; transition: transform var(--t-card) var(--ease); -webkit-tap-highlight-color: transparent; }
+.d-file.open { transform: translateX(-10%); }
+.d-file > span { position: absolute; inset: 0; border-radius: 3px; }
+.df-back { background: linear-gradient(160deg, var(--folder-in), color-mix(in srgb, var(--folder-in) 80%, var(--ink))); box-shadow: 0 22px 40px -18px #000; }
+.df-paper { inset: 5% 5% 6% 7% !important; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px 16px; text-align: left;
+  background: repeating-linear-gradient(transparent 0 27px, color-mix(in srgb, var(--sepia-2) 22%, transparent) 27px 28px) 0 118px / 100% calc(100% - 150px) no-repeat, linear-gradient(var(--vellum), var(--vellum-2)); color: var(--sepia); box-shadow: inset 0 0 0 1px var(--paper-edge), 0 6px 18px -8px #000;
+  transition: transform var(--t-card) var(--ease); transition-delay: 0ms; }
+.d-file.open .df-paper { transform: translate(36%, -5%) rotate(3deg); transition-delay: calc(var(--t-card) * 0.35); }
+.df-k { font: 600 10px/1 var(--text); letter-spacing: 0.22em; text-transform: uppercase; color: var(--rubric); }
+.df-paper small { font: italic 13px/1.3 var(--text); color: var(--sepia-2); }
+.df-word { margin-top: 10px; font: 600 30px/1.1 var(--mono); letter-spacing: 0.02em; color: var(--sepia); overflow-wrap: anywhere; }
+.df-sign { width: 46%; height: 14px; margin-top: auto; border-bottom: 1px solid var(--sepia-2); opacity: 0.6; }
+.df-redact { display: block; width: 86%; height: 16px; margin-top: 4px; background: var(--sepia); }
+.df-redact.short { width: 58%; }
+.df-forger { margin-top: 12px; font: 400 26px/1.05 var(--black); color: var(--rubric); }
+.df-cover { display: grid; align-content: space-between; justify-items: center; padding: 26px 16px 18px; color: var(--sepia);
+  background: linear-gradient(165deg, color-mix(in srgb, var(--folder) 92%, var(--vellum)), var(--folder) 55%, color-mix(in srgb, var(--folder) 84%, var(--ink)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sepia) 30%, transparent), inset 0 -30px 40px -30px color-mix(in srgb, var(--ink) 40%, transparent);
+  transform-origin: left center; backface-visibility: visible; transition: transform var(--t-card) var(--ease); }
+.d-file.open .df-cover { transform: rotateY(-72deg); }
+.df-cover::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--folder-in); opacity: 0; transition: opacity var(--t-card) var(--ease); }
+.d-file.open .df-cover::after { opacity: 0.55; }
+.df-tab { position: absolute; top: -22px; right: 12px; width: 44%; height: 24px; display: grid; place-items: center; border-radius: 6px 6px 0 0;
+  background: color-mix(in srgb, var(--folder) 92%, var(--vellum)); font: 600 10px/1 var(--text); letter-spacing: 0.2em; text-transform: uppercase; color: var(--sepia); }
+.df-stamp { padding: 4px 10px; border: 2px solid var(--rubric); outline: 1px solid var(--rubric); outline-offset: 2px; transform: rotate(-7deg);
+  font: 600 12px/1 var(--text); letter-spacing: 0.26em; text-transform: uppercase; color: var(--rubric); opacity: 0.82; }
+.df-cat { display: grid; justify-items: center; gap: 4px; width: 88%; padding: 10px 8px; background: var(--vellum); box-shadow: inset 0 0 0 1px var(--paper-edge); }
+.df-cat small { font: 600 9px/1 var(--text); letter-spacing: 0.22em; text-transform: uppercase; color: var(--sepia-2); }
+.df-cat b { font: 400 24px/1.05 var(--black); color: var(--sepia); text-align: center; }
+.df-hint { color: var(--sepia); animation: hint 2.4s ease-in-out infinite; }
+
+/* the word during play: the case card in the ornate frame */
+.d-case { border: 1px solid var(--gilt-2); border-image: var(--frame) 32 / 22px stretch; border-radius: 0; padding: 16px 20px; background: color-mix(in srgb, var(--ink-2) 85%, transparent); }
