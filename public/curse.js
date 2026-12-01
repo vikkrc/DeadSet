@@ -10,7 +10,7 @@ import { emblem } from './emblems.js';
 import { t, th, extra, setNamer } from './i18n.js';
 import { esc, rawName, pname, disc, explainer, settingRow, waxSeal } from './kit.js';
 import { SEALS, VOCAB, RUNES, DIRS, MOONS } from './cursebank.js';
-import { sealArt, omensArt, ROMAN } from './curseart.js';
+import { sealArt, omensArt, strikeCandles, reliquaryArt, ROMAN } from './curseart.js';
 
 export const isCursePhase = (ph) => typeof ph === 'string' && /^[UF]_/.test(ph);
 const stepOf = (v) => (isCursePhase(v.phase) ? v.phase.slice(2) : null);
@@ -168,7 +168,7 @@ export function curseMain(v, me, h) {
   const frags = u.frags ?? [];
   const tab = C.variant === 'fragments' && u.holder ? (UI.ui.utab ?? 'seals') : u.holder ? 'seals' : 'pages';
   const tabs = C.variant === 'fragments' && u.holder ? `<div class="seg u-tabs" role="tablist" data-key="utabs"><button role="tab" data-act="uTab" data-id="seals" aria-pressed="${tab === 'seals'}">${esc(t('My seals'))}</button><button role="tab" data-act="uTab" data-id="pages" aria-pressed="${tab === 'pages'}">${esc(t('My pages'))} · ${frags.length}</button></div>` : '';
-  const strikes = `<span class="u-strikes" data-key="ustrikes"><small>${esc(t('Strikes'))}</small>${Array.from({ length: C.maxStrikes }, (_, i) => `<i class="${i < C.strikes ? 'hit' : ''}"></i>`).join('')}</span>`;
+  const strikes = `<div class="u-strikes" data-key="ustrikes" title="${esc(th('Strikes: {n} of {m}', { n: C.strikes, m: C.maxStrikes }))}">${strikeCandles(C.strikes, C.maxStrikes)}</div>`;
   let stage = '';
   if (step === 'BRIEF' || step === 'CURSE') {
     const lead = step === 'BRIEF'
@@ -353,7 +353,7 @@ export function curseBoard(v, h) {
   const holders = [...new Set(C.seals.map((s) => s.holder))];
   const sealRow = (pid) => `<li data-key="utvh-${pid}">${disc(v, pid, 'sm')}<b>${pname(v, pid)}</b><span>${C.seals.filter((s) => s.holder === pid).map((s) => `<i class="u-tvseal ${s.broken ? 'broken' : ''}" title="${esc(sealName(s.type))}">${glyph(s.broken ? 'check' : 'curse')}<small>${esc(sealName(s.type))}</small></i>`).join('')}</span></li>`;
   const clock = `<div class="u-tvclock ${C.strikes ? 'quick' : ''}" data-key="utvclock"><svg viewBox="0 0 100 100" aria-hidden="true" data-ringfuse><circle class="trk" cx="50" cy="50" r="46"/><circle class="burn" cx="50" cy="50" r="46" pathLength="100"/></svg>
-    <b class="clock" data-clock></b><span class="u-strikes big">${Array.from({ length: C.maxStrikes }, (_, i) => `<i class="${i < C.strikes ? 'hit' : ''}"></i>`).join('')}</span></div>`;
+    <b class="clock" data-clock></b><span class="u-strikes big">${strikeCandles(C.strikes, C.maxStrikes, 'utvcandles', true)}</span></div>`;
   const stage = `<div class="u-tvstage">${clock}<ul class="u-tvseals" data-key="utvseals">${holders.map(sealRow).join('')}</ul></div>`;
   const ledger = `${nowCard(now)}${C.results.length ? panel(t('Curses'), results, 'utvres-p') : ''}`;
   return tvFrame(v, h, { stage, ledger, herald: now.herald, key: 'board-u', cls: 'uboard' });

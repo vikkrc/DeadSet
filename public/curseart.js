@@ -266,20 +266,95 @@ const DRAW = {
   },
 };
 
-/** One seal, drawn. */
+/**
+ * The shared etching kit, in every seal and lid: a pencil filter (the line trembles a little, the stroke is grainy, as in
+ * the WHERE etchings), cross-hatching for shade, and a vignette of hatching round the edge of the vellum. The ids are
+ * the same in every drawing and so are the definitions, so whichever copy the page finds first is the right one.
+ */
+const ETCH = `<defs>
+  <filter id="u-pen" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="2.6" numOctaves="1" seed="19"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.7 1.75" result="g"/><feComposite in="d" in2="g" operator="in"/></filter>
+  <pattern id="u-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0v5" class="u-hl"/></pattern>
+  <pattern id="u-xhatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><path d="M0 0v6M0 0h6" class="u-hl"/></pattern>
+  <radialGradient id="u-vigg" cx="50%" cy="46%" r="62%"><stop offset=".62" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
+  <mask id="u-vig"><rect width="320" height="220" fill="url(#u-vigg)"/></mask>
+  <linearGradient id="u-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="u-st-brass-hi"/><stop offset=".5" class="u-st-brass"/><stop offset="1" class="u-st-brass-lo"/></linearGradient>
+  <linearGradient id="u-wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="u-st-wood-hi"/><stop offset="1" class="u-st-wood-lo"/></linearGradient>
+</defs>`;
+
+/** One seal, drawn: etched in pencil on vellum, a hatched vignette round the edge. */
 export function sealArt(seal, { draft = null, act = '', cls = '', key = '' } = {}) {
   const draw = DRAW[seal.type];
   if (!draw) return '';
-  return `<svg class="u-art u-${seal.type} ${cls} ${seal.broken ? 'broken' : ''}" viewBox="0 0 320 220" ${key ? `data-key="${esc(key)}"` : ''} role="img">${draw(seal, draft, act)}</svg>`;
+  return `<svg class="u-art u-${seal.type} ${cls} ${seal.broken ? 'broken' : ''}" viewBox="0 0 320 220" ${key ? `data-key="${esc(key)}"` : ''} role="img">${ETCH}
+    <rect class="u-etch" width="320" height="220" fill="url(#u-hatch)" mask="url(#u-vig)"/><g class="u-ink" filter="url(#u-pen)">${draw(seal, draft, act)}</g></svg>`;
 }
 
-/** The reliquary's lid: the moon on the clasp, the candle stubs, the crack, the inscription round the rim. */
+/** The moon in four phases, lit side in bone, the dark side hatched. */
+function moonPhase(k, r = 17) {
+  const lit = { 1: `M0 ${-r}a${r} ${r} 0 0 1 0 ${2 * r}a${r * 0.45} ${r} 0 0 0 0 ${-2 * r}z`, 3: `M0 ${-r}a${r} ${r} 0 0 0 0 ${2 * r}a${r * 0.45} ${r} 0 0 1 0 ${-2 * r}z` }[k];
+  return `<circle class="u-moon-dark" r="${r}"/><circle r="${r}" fill="url(#u-xhatch)" class="u-moon-hatch"/>${k === 2 ? `<circle class="u-moon-lit" r="${r}"/><circle class="u-crater" cx="-5" cy="-4" r="3"/><circle class="u-crater" cx="6" cy="5" r="2.2"/><circle class="u-crater" cx="2" cy="-9" r="1.4"/>` : lit ? `<path class="u-moon-lit" d="${lit}"/>` : `<circle class="u-moon-ring" r="${r}"/>`}`;
+}
+
+/**
+ * The reliquary's lid, as an object: a carved lid of dark wood with brass corners, the moon behind glass in the
+ * brass clasp, four brass sockets along the top edge (a candle stub burning in as many as the omen says), the
+ * inscription engraved on a riveted brass plate, and, if it is cracked, a split running through the grain.
+ */
 export function omensArt(om, key = 'uomens') {
-  const moon = { 0: '<circle class="u-moon dark" cx="0" cy="0" r="16"/>', 1: '<circle class="u-moon dark" cx="0" cy="0" r="16"/><path class="u-moon" d="M0-16a16 16 0 0 1 0 32a8 16 0 0 0 0-32z"/>', 2: '<circle class="u-moon" cx="0" cy="0" r="16"/>', 3: '<circle class="u-moon dark" cx="0" cy="0" r="16"/><path class="u-moon" d="M0-16a16 16 0 0 0 0 32a8 16 0 0 1 0-32z"/>' }[om.moon];
-  const stubs = Array.from({ length: 4 }, (_, k) => `<g transform="translate(${250 + k * 18} 38)">${k < om.lid ? '<rect class="u-stub" x="-5" y="-8" width="10" height="18" rx="2"/><path class="u-flame sm" d="M0-20q-5 7 0 12q5-5 0-12z"/>' : '<circle class="u-stub-mark" cx="0" cy="4" r="5"/>'}</g>`).join('');
-  return `<svg class="u-lid" viewBox="0 0 320 76" role="img" data-key="${esc(key)}" aria-label="${esc(MOONS[om.moon])}">
-    <rect class="u-lidbody" x="4" y="4" width="312" height="68" rx="8"/><g transform="translate(36 38)">${moon}</g>
-    <text class="u-ins" x="150" y="46">${esc([...om.ins].join(' '))}</text>${stubs}${om.cracked ? '<path class="u-crack" d="M70 4l14 20-8 12 16 18-6 18"/>' : ''}</svg>`;
+  const sockets = [214, 248, 282, 316].map((x, k) => {
+    const lit = k < om.lid; const h = [22, 16, 26, 19][k];
+    return `<g class="u-socket"><path class="u-cup" d="M${x - 11} 52h22l-4 7h-14z"/>${lit ? `<path class="u-stubwax" d="M${x - 7} 52v-${h}q0-3 3-3h8q3 0 3 3v${h}z"/><path class="u-drip" d="M${x + 3} ${52 - h + 2}v${6 + k * 2}q0 3 2 3v-${8 + k}"/><path class="u-wick" d="M${x} ${49 - h}v-4"/><path class="u-flame lid" d="M${x} ${33 - h}q-6 9 0 15q6-6 0-15z"/>` : '<circle class="u-socket-hole" cx="' + x + '" cy="50" r="3"/>'}</g>`;
+  }).join('');
+  const crack = om.cracked ? `<path class="u-crack" d="M182 60l-7 14 9 9-12 14 8 10-6 13 4 6"/><path class="u-crack-hi" d="M184 60l-7 14 9 9-12 14 8 10-6 13"/><path class="u-crack" d="M175 74l-12 5M172 97l10 6"/>` : '';
+  const letters = [...om.ins];
+  return `<svg class="u-lid" viewBox="0 0 360 150" role="img" data-key="${esc(key)}" aria-label="${esc(`${MOONS[om.moon]} · ${om.lid} · ${om.cracked ? 'cracked' : 'intact'} · ${om.ins}`)}">${ETCH}
+    <g class="u-ink" filter="url(#u-pen)">
+    ${sockets}
+    <path class="u-lidwood" d="M14 58h332q8 0 8 8v70q0 8-8 8H14q-8 0-8-8V66q0-8 8-8z" fill="url(#u-wood)"/>
+    <path class="u-lidbevel" d="M22 66h316v68H22z"/>
+    <path class="u-grain" d="M24 78q60-6 120 2t190-4M24 96q80 8 150-2t160 6M24 120q70-8 140 0t170-6M150 70q20 22 0 42t10 22"/>
+    <rect x="22" y="66" width="316" height="68" fill="url(#u-hatch)" class="u-lidshade"/>
+    ${[[14, 58, 1, 1], [346, 58, -1, 1], [14, 144, 1, -1], [346, 144, -1, -1]].map(([x, y, sx, sy]) => `<path class="u-corner" d="M${x} ${y}h${22 * sx}v${6 * sy}h${-16 * sx}v${16 * sy}h${-6 * sx}z" fill="url(#u-brass)"/><circle class="u-rivet" cx="${x + 9 * sx}" cy="${y + 9 * sy}" r="2"/>`).join('')}
+    <g transform="translate(58 100)"><circle class="u-clasp" r="34" fill="url(#u-brass)"/>${Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2; return `<path class="u-tick" d="M${(Math.cos(a) * 30).toFixed(1)} ${(Math.sin(a) * 30).toFixed(1)}L${(Math.cos(a) * (i % 2 ? 27 : 25)).toFixed(1)} ${(Math.sin(a) * (i % 2 ? 27 : 25)).toFixed(1)}"/>`; }).join('')}
+      <circle class="u-clasp-in" r="23"/>${moonPhase(om.moon)}<circle class="u-glassglint" cx="-8" cy="-10" r="6"/></g>
+    <path class="u-plate" d="M108 82h220q9 0 9 9v20q0 9-9 9H108q-9 0-9-9V91q0-9 9-9z" fill="url(#u-brass)"/>
+    ${[[106, 101], [330, 101]].map(([x, y]) => `<circle class="u-rivet" cx="${x}" cy="${y}" r="2.4"/>`).join('')}
+    ${letters.map((c, i) => { const x = 136 + i * 33; return `<text class="u-eng-hi" x="${x + 0.8}" y="${111.8}">${esc(c)}</text><text class="u-eng" x="${x}" y="111">${esc(c)}</text>`; }).join('')}
+    ${crack}</g></svg>`;
+}
+
+/** The strikes as candles: one per strike the table can take; a strike snuffs the next, and it smokes. */
+export function strikeCandles(n, max, key = 'ucandles', big = false) {
+  const w = 30;
+  return `<svg class="u-strikec ${big ? 'big' : ''}" viewBox="0 0 ${max * w + 10} 64" data-key="${esc(key)}" role="img" aria-label="${n}/${max}">${ETCH}<g class="u-ink" filter="url(#u-pen)">
+    ${Array.from({ length: max }, (_, i) => { const x = 20 + i * w; const out = i < n; const h = 26 - (i % 2) * 4;
+    return `<g class="u-scandle ${out ? 'out' : ''}" style="--i:${i}"><path class="u-cup" d="M${x - 10} 58h20l-4 5h-12z"/><path class="u-stubwax" d="M${x - 6} 58v-${h}q0-2 2-2h8q2 0 2 2v${h}z"/><path class="u-wick" d="M${x} ${56 - h}v-4"/>
+      ${out ? `<path class="u-smoke" d="M${x} ${50 - h}q-5-8 0-14q5-6 0-12"/>` : `<path class="u-flame lid" d="M${x} ${38 - h}q-6 9 0 14q6-5 0-14z"/>`}</g>`; }).join('')}</g></svg>`;
+}
+
+/**
+ * The reliquary itself, for the end of a curse. Bound: the lid is flung open, light pours out and the wax seals fly
+ * off. Taken: the box shakes, cracks run across it, chains close round it, and ink rises.
+ */
+export function reliquaryArt(bound, key = 'urel') {
+  const seals = [[132, 214], [200, 222], [268, 214]];
+  return `<svg class="u-relic ${bound ? 'bound' : 'taken'}" viewBox="0 0 400 320" data-key="${esc(key)}" aria-hidden="true">${ETCH}
+    ${bound ? `<g class="u-rays">${Array.from({ length: 13 }, (_, i) => { const a = -170 + i * 13; const r = (d) => [200 + Math.cos((a * Math.PI) / 180) * d, 168 + Math.sin((a * Math.PI) / 180) * d]; const [x1, y1] = r(320); const [x2, y2] = r(320).map((v, j) => v + (j ? 0 : 26)); return `<path d="M200 168L${x1.toFixed(0)} ${y1.toFixed(0)}L${x2.toFixed(0)} ${y2.toFixed(0)}z" style="--i:${i}"/>`; }).join('')}</g>` : ''}
+    <g class="u-box3">
+      <g class="u-ink" filter="url(#u-pen)">
+      <path class="u-boxfront" d="M84 168h232v104q0 8-8 8H92q-8 0-8-8z" fill="url(#u-wood)"/>
+      <rect x="84" y="168" width="232" height="112" fill="url(#u-hatch)" class="u-lidshade"/>
+      <path class="u-band" d="M84 196h232M84 252h232" />
+      <path class="u-keyhole" d="M200 226a7 7 0 1 1 0.1 0l5 22h-10z"/>
+      ${[[84, 168], [316, 168], [84, 280], [316, 280]].map(([x, y], k) => `<circle class="u-rivet big" cx="${x + (k % 2 ? -10 : 10)}" cy="${y + (k > 1 ? -10 : 10)}" r="4"/>`).join('')}
+      </g>
+      <g class="u-lid3"><g class="u-ink" filter="url(#u-pen)"><path class="u-lidwood" d="M76 140h248q8 0 8 8v20H68v-20q0-8 8-8z" fill="url(#u-wood)"/><path class="u-band" d="M68 160h264"/></g></g>
+      ${seals.map(([x, y], i) => `<g class="u-flyseal" style="--i:${i}"><circle cx="${x}" cy="${y}" r="13" class="u-waxbody red"/>${sym(['skull', 'cross', 'star'][i], x, y, 0.7, 'u-stamp')}</g>`).join('')}
+      ${bound ? '' : `<g class="u-cracks"><path pathLength="1" d="M150 168l14 22-12 16 18 20-10 24 8 30"/><path pathLength="1" d="M262 168l-10 30 16 14-14 26 10 42"/><path pathLength="1" d="M84 230l30 6 10-8 26 10"/></g>
+        <g class="u-chains"><path pathLength="1" d="M60 150l280 140"/><path pathLength="1" d="M340 150L60 290"/></g>`}
+    </g>
+    ${bound ? `<g class="u-sparks">${Array.from({ length: 14 }, (_, i) => `<circle cx="${150 + (i * 37) % 100}" cy="160" r="${1.5 + (i % 3)}" style="--i:${i};--dx:${((i * 53) % 120) - 60}px;--dy:${-60 - ((i * 29) % 90)}px"/>`).join('')}</g>` : ''}
+  </svg>`;
 }
 
 export { RUNES, ROMAN };
