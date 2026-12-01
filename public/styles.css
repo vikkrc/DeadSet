@@ -7324,7 +7324,7 @@ body.is-board .moment .d-tally .k-disc.lg { width: calc(var(--tvu) * 96); height
 
 /* ── The Curse and Fragmented Curse (CURSE.md): the reliquary, its seals, the torn grimoire ─────────────────── */
 /* Seals are objects drawn in sepia on vellum: brass, wax, glass and iron, each item in its own colour (set by the art). */
-.u-reliq { display: grid; gap: 10px; margin: 6px 0 8px; }
+.u-reliq { display: grid; gap: 10px; margin: 0 0 8px; }
 .u-lid { display: block; width: 100%; height: auto; }
 .u-lidbody { fill: color-mix(in srgb, var(--gilt-2) 45%, var(--sepia)); stroke: var(--gilt); stroke-width: 1.5; }
 .u-moon { fill: var(--bone); stroke: var(--gilt); stroke-width: 1; }

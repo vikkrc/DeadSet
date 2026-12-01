@@ -301,13 +301,16 @@ function moonPhase(k, r = 17) {
  * inscription engraved on a riveted brass plate, and, if it is cracked, a split running through the grain.
  */
 export function omensArt(om, key = 'uomens') {
+  const HS = [14, 10, 17, 12];
+  // Cropped to the tallest lit candle (or just the sockets), so no empty band sits above the lid.
+  const top = om.lid ? 30 - Math.max(...HS.slice(0, om.lid)) : 44;
   const sockets = [214, 248, 282, 316].map((x, k) => {
-    const lit = k < om.lid; const h = [22, 16, 26, 19][k];
-    return `<g class="u-socket"><path class="u-cup" d="M${x - 11} 52h22l-4 7h-14z"/>${lit ? `<path class="u-stubwax" d="M${x - 7} 52v-${h}q0-3 3-3h8q3 0 3 3v${h}z"/><path class="u-drip" d="M${x + 3} ${52 - h + 2}v${6 + k * 2}q0 3 2 3v-${8 + k}"/><path class="u-wick" d="M${x} ${49 - h}v-4"/><path class="u-flame lid" d="M${x} ${33 - h}q-6 9 0 15q6-6 0-15z"/>` : '<circle class="u-socket-hole" cx="' + x + '" cy="50" r="3"/>'}</g>`;
+    const lit = k < om.lid; const h = HS[k];
+    return `<g class="u-socket"><path class="u-cup" d="M${x - 11} 52h22l-4 7h-14z"/>${lit ? `<path class="u-stubwax" d="M${x - 7} 52v-${h}q0-3 3-3h8q3 0 3 3v${h}z"/><path class="u-drip" d="M${x + 3} ${52 - h + 2}v${Math.min(6 + k * 2, h - 6)}q0 3 2 3v-${Math.min(8 + k, h - 4)}"/><path class="u-wick" d="M${x} ${49 - h}v-4"/><path class="u-flame lid" d="M${x} ${33 - h}q-6 9 0 15q6-6 0-15z"/>` : '<circle class="u-socket-hole" cx="' + x + '" cy="50" r="3"/>'}</g>`;
   }).join('');
   const crack = om.cracked ? `<path class="u-crack" d="M182 60l-7 14 9 9-12 14 8 10-6 13 4 6"/><path class="u-crack-hi" d="M184 60l-7 14 9 9-12 14 8 10-6 13"/><path class="u-crack" d="M175 74l-12 5M172 97l10 6"/>` : '';
   const letters = [...om.ins];
-  return `<svg class="u-lid" viewBox="0 0 360 150" role="img" data-key="${esc(key)}" aria-label="${esc(`${MOONS[om.moon]} · ${om.lid} · ${om.cracked ? 'cracked' : 'intact'} · ${om.ins}`)}">${ETCH}
+  return `<svg class="u-lid" viewBox="0 ${top} 360 ${150 - top}" role="img" data-key="${esc(key)}" aria-label="${esc(`${MOONS[om.moon]} · ${om.lid} · ${om.cracked ? 'cracked' : 'intact'} · ${om.ins}`)}">${ETCH}
     <g class="u-ink" filter="url(#u-pen)">
     ${sockets}
     <path class="u-lidwood" d="M14 58h332q8 0 8 8v70q0 8-8 8H14q-8 0-8-8V66q0-8 8-8z" fill="url(#u-wood)"/>
