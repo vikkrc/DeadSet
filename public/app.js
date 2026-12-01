@@ -441,7 +441,7 @@ function detectMoments(v) {
   if (v.mode === 'missions' && v.me && !v.me.moderator) for (const x of freshPriv.filter((e) => e.kind === 'side' && e.state)) out.push({ type: 'mside', side: x.side, state: x.state, sound: x.state === 'done' ? 'approve' : 'unpick', tapOnly: true });
   function entryMoments(l) {
     if (v.mode === 'omen' && l.ev?.startsWith('o-')) { const mm = omenMoment(l, v); if (mm) out.push(mm); return; }
-    if ((v.mode === 'curse' || v.mode === 'fragments') && l.ev?.startsWith('u-')) { const mm = curseMoment(l, v, { sound: pubSound, fresh: S.seenLog }); if (mm) out.push(mm); return; }
+    if ((v.mode === 'curse' || v.mode === 'fragments') && l.ev?.startsWith('u-')) { const mm = curseMoment(l, v, { sound: pubSound }); if (mm) out.push(...[].concat(mm)); return; }
     if (v.mode === 'sketches' && l.ev?.startsWith('d-')) { const mm = sketchesMoment(l, v); if (mm) out.push(mm); return; }
     if (v.mode === 'mirror' && l.ev?.startsWith('w-')) { const mm = mirrorMoment(l, v); if (mm) out.push(mm); return; }
     if (v.mode === 'mimic' && l.ev?.startsWith('q-')) { const mm = mimicMoment(l, v, fresh, { notify, name }); if (mm) out.push(...[].concat(mm)); return; }

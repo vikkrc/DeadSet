@@ -1282,6 +1282,7 @@ export default {
     "Three missions failed": "Drei Missionen gescheitert",
     "Use the Candle": "Benutze die Kerze",
     "Game mode": "Spielmodus",
+    "Who holds the reliquary?": "Wer hält das Reliquiar?",
     "A cursed reliquary is brought up from the crypt. {n} curses to break.": "Ein verfluchtes Reliquiar wird aus der Gruft geholt. {n} Flüche sind zu brechen.",
     "A torn grimoire": "Ein zerrissenes Grimoire",
     "A wrong move is a strike and costs a fifth of the time left. Too many strikes, or the clock, and the curse wins.": "Ein falscher Zug ist ein Fehler und kostet ein Fünftel der Restzeit. Zu viele Fehler oder die Uhr – und der Fluch siegt.",

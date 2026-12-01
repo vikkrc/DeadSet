@@ -241,6 +241,12 @@ export const CURSE_QUIET = ['uTab', 'uPage', 'uFocus', 'uDraft', 'uClear'];
 
 // ── Scenes ─────────────────────────────────────────────────────────────────
 export function curseMoment(l, v, h = {}) {
+  // The Curse: before each curse the lottery wheel picks who holds the reliquary.
+  if (l.ev === 'u-start' && l.breaker && l.order) {
+    const order = l.order.map((id) => ({ id, name: rawName(v, id), av: v.players.find((p) => p.id === id)?.avatar ?? null }));
+    return [{ type: 'mlottery', order, leader: l.breaker, leaderName: rawName(v, l.breaker), idx: l.order.indexOf(l.breaker), spins: l.spins ?? 2, sound: null,
+      kickerText: th('Curse {n} of {m}', { n: l.round, m: v.curse?.rounds ?? l.round }), titleText: t('Who holds the reliquary?'), resultText: '{name} holds the reliquary' }];
+  }
   // Mid-curse there are no scenes (the clock is running): a seal breaking and a strike are heard, not shown.
   if (l.ev === 'u-break') { h.sound?.('approve'); return null; }
   if (l.ev === 'u-strike') { h.sound?.('crack'); return null; }

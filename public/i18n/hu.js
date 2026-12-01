@@ -1282,6 +1282,7 @@ export default {
     "Three missions failed": "Három küldetés elbukott",
     "Use the Candle": "Használd a Gyertyát",
     "Game mode": "Játékmód",
+    "Who holds the reliquary?": "Kié lesz az ereklyetartó?",
     "A cursed reliquary is brought up from the crypt. {n} curses to break.": "Felhoznak a kriptából egy elátkozott ereklyetartót. {n} átkot kell megtörni.",
     "A torn grimoire": "Egy széttépett grimoár",
     "A wrong move is a strike and costs a fifth of the time left. Too many strikes, or the clock, and the curse wins.": "A rossz lépés hiba, és a hátralévő idő ötödébe kerül. Túl sok hiba vagy lejárt idő, és az átok győz.",

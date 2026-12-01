@@ -80,8 +80,10 @@ export function startCurse(m, rng, now, variant = 'curse', { forceBreaker = null
 function pickBreaker(m) {
   const st = U(m);
   if (st.forceBreaker) { const b = st.forceBreaker; st.forceBreaker = null; return b; }
+  // The lottery: drawn at random among those who have held the reliquary least (the wheel shows it on every screen).
   const least = Math.min(...st.order.map((id) => st.turns[id] ?? 0));
-  return st.order.find((id) => (st.turns[id] ?? 0) === least);
+  const pool = st.order.filter((id) => (st.turns[id] ?? 0) === least);
+  return pool[RNG.int(pool.length, 'ubreaker-lot')];
 }
 
 /** Every seal at the table: [{ pid, seal }]. */
@@ -119,7 +121,7 @@ function nextCurse(m, now) {
     p.originalRoleId = p.roleId; p.alignment = ROLES[p.roleId].alignment;
   });
   pub(m, st.variant === 'curse' ? ['Curse {n} of {m}. {name} holds the reliquary.', { n: st.round, m: st.rounds, name: nameOfP(m, st.breaker) }] : ['Curse {n} of {m}. Every hand holds its seals.', { n: st.round, m: st.rounds }],
-    'phase', { ev: 'u-start', round: st.round, breaker: st.breaker, seals: allSeals(st).length });
+    'phase', { ev: 'u-start', round: st.round, breaker: st.breaker, seals: allSeals(st).length, order: st.variant === 'curse' ? seatOrder(m) : null, spins: 2 });
   enter(m, 'BRIEF', now, T(m, 'uBrief'));
 }
 

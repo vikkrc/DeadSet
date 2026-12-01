@@ -1282,6 +1282,7 @@ export default {
     "Three missions failed": "Tri misie zlyhali",
     "Use the Candle": "Použi Sviečku",
     "Game mode": "Herný režim",
+    "Who holds the reliquary?": "Kto bude držať relikviár?",
     "A cursed reliquary is brought up from the crypt. {n} curses to break.": "Z krypty vyniesli prekliaty relikviár. Kliatob na zlomenie: {n}.",
     "A torn grimoire": "Roztrhaný grimoár",
     "A wrong move is a strike and costs a fifth of the time left. Too many strikes, or the clock, and the curse wins.": "Chybný ťah je chyba a stojí pätinu zostávajúceho času. Priveľa chýb alebo koniec času a kliatba víťazí.",

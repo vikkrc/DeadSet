@@ -111,7 +111,7 @@ export function scenesFor(l, batch = [], ctx = {}) {
     case 'd-start': return [['dstart']];
     case 'd-votes': return [['dvotes']];
     case 'd-reveal': return [['dreveal']];
-    case 'u-start': return [['ustart']];
+    case 'u-start': return l.breaker ? [['mlottery']] : [['ustart']]; // The Curse: the wheel picks the Breaker
     case 'u-end': return [['uend']];
     case 'q-start': return [['qstart']];
     case 'q-accuse': return [['qaccuse']];

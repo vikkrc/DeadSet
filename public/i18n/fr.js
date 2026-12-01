@@ -1282,6 +1282,7 @@ export default {
     "Three missions failed": "Trois missions ont échoué",
     "Use the Candle": "Utilise la Bougie",
     "Game mode": "Mode de jeu",
+    "Who holds the reliquary?": "Qui tiendra le reliquaire ?",
     "A cursed reliquary is brought up from the crypt. {n} curses to break.": "On remonte de la crypte un reliquaire maudit. {n} malédictions à briser.",
     "A torn grimoire": "Un grimoire déchiré",
     "A wrong move is a strike and costs a fifth of the time left. Too many strikes, or the clock, and the curse wins.": "Un mauvais geste est une faute et coûte un cinquième du temps restant. Trop de fautes, ou la fin du temps, et la malédiction l’emporte.",
