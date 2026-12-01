@@ -258,6 +258,10 @@ export function sketchesLobbyDeck(v, isHost, h) {
 }
 
 // ── End ────────────────────────────────────────────────────────────────────
+/** The end of the game: the case file slammed shut, a red stamp across it. */
+export const caseClosedArt = () => `<div class="d-closed" aria-hidden="true"><div class="d-closed-file"><span class="df-tab">${esc(t('Case file'))}</span><i class="d-closed-lines"></i></div><b class="d-closed-stamp">${esc(t('Case closed'))}</b></div>`;
+
+
 export const sketchesTitle = (v) => { const w = v.sketches?.winners ?? []; return w.length ? tp('{names} wins', '{names} win', w.length, { names: w.map((id) => rawName(v, id)) }) : t('The End'); };
 
 export function sketchesEndHtml(v) {

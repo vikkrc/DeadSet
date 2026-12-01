@@ -1283,6 +1283,8 @@ export default {
     "Use the Candle": "Usa la Vela",
     "Game mode": "Modo de juego",
     "Who holds the reliquary?": "¿Quién sostendrá el relicario?",
+    "Case file": "Expediente",
+    "Case closed": "Caso cerrado",
     "A cursed reliquary is brought up from the crypt. {n} curses to break.": "Suben de la cripta un relicario maldito. {n} maldiciones por romper.",
     "A torn grimoire": "Un grimorio roto",
     "A wrong move is a strike and costs a fifth of the time left. Too many strikes, or the clock, and the curse wins.": "Un movimiento equivocado es un fallo y cuesta una quinta parte del tiempo restante. Demasiados fallos, o el reloj, y gana la maldición.",

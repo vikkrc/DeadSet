@@ -17,8 +17,9 @@ import { cardArt, roleEmblemId, roleNumber } from './cards.js';
 import { emblem } from './emblems.js';
 import { isGravePhase, graveMain, graveDock, graveActs, graveMoment, graveMomentHtml, G_MOMENT_TIME, graveEndHtml, graveLobbyDeck, GRAVE_QUIET, graveTitle, graveKicker, lobbyCrews, graveLobbyCenter, explainerHtml as how_graverobbers } from './graverobbers.js';
 import { isOmenPhase, omenMain, omenDock, omenActs, omenMoment, omenMomentHtml, O_MOMENT_TIME, omenEndHtml, omenLobbyDeck, OMEN_QUIET, omenTitle, explainerHtml as how_omen } from './omen.js';
-import { sketchesMain, sketchesDock, sketchesActs, sketchesMoment, sketchesMomentHtml, D_MOMENT_TIME, sketchesEndHtml, sketchesLobbyDeck, SKETCHES_QUIET, sketchesTitle, explainerHtml as how_sketches } from './sketches.js';
+import { caseClosedArt, sketchesMain, sketchesDock, sketchesActs, sketchesMoment, sketchesMomentHtml, D_MOMENT_TIME, sketchesEndHtml, sketchesLobbyDeck, SKETCHES_QUIET, sketchesTitle, explainerHtml as how_sketches } from './sketches.js';
 import { initInk, mountInk, onInk } from './ink.js';
+import { reliquaryArt } from './curseart.js';
 import { curseMain, curseDock, curseActs, curseMoment, curseMomentHtml, U_MOMENT_TIME, curseEndHtml, curseLobbyDeck, CURSE_QUIET, curseTitle, explainerHtml as how_curse } from './curse.js';
 import { isMirrorPhase, mirrorMain, mirrorDock, mirrorActs, mirrorMoment, mirrorMomentHtml, W_MOMENT_TIME, mirrorEndHtml, mirrorLobbyDeck, MIRROR_QUIET, mirrorTitle, explainerHtml as how_mirror } from './mirror.js';
 import { isMimicPhase, mimicMain, mimicDock, mimicActs, mimicMoment, mimicMomentHtml, Q_MOMENT_TIME, mimicEndHtml, mimicLobbyDeck, MIMIC_QUIET, mimicTitle, explainerHtml as how_mimic } from './mimic.js';
@@ -511,7 +512,7 @@ function detectMoments(v) {
       case 'shot': out.push({ type: 'death', sound: 'shot', title: 'A shot rings out', ids: l.victims ?? [], names: (l.victims ?? []).map(name), sub: l.victims?.length ? 'Nobody saw who pulled the trigger.' : 'The bullet found no one.' }); break;
       case 'final-act': out.push({ type: 'call', kicker: ruleF('EQUAL_EXCHANGE', 'name'), title: 'A final act', sub: 'The condemned may take one more with them.', sound: 'knock' }); break;
       case 'exchange': out.push({ type: 'death', title: 'An equal exchange', ids: l.victims ?? [], names: (l.victims ?? []).map(name), sub: 'The condemned did not go alone.' }); break;
-      case 'end': out.push({ type: 'end', winner: l.winner, reason: l.reason, who: l.pid ? name(l.pid) : '', whos: (l.pids ?? []).map(name), pids: l.pids ?? null, sides: l.sides, result: l.result, tapOnly: true }); break;
+      case 'end': out.push({ type: 'end', winner: l.winner, reason: l.reason, who: l.pid ? name(l.pid) : '', whos: (l.pids ?? []).map(name), pids: l.pids ?? null, sides: l.sides, result: l.result, tapOnly: true, cls: l.winner === 'CURSE' && !(l.pids ?? []).length ? 'u-lost' : '' }); break;
       case 'discussion': notify(t('Day {n} · the floor is open', { n: roman(v.dayNumber) })); break;
       case 'defense': notify(t('Defence: each nominee speaks in turn')); pubSound('spot'); break;
       case 'novote': notify(t('Nobody was nominated. No vote today.')); break;
@@ -711,8 +712,9 @@ function nextMoment() {
     if (m.type === 'end') {
       const won = didIWin(V(), m.winner);
       setTimeout(() => {
-        celebrate(m.winner === 'ABORTED' || m.winner === 'DRAW' ? 'neutral' : m.winner === 'DEMON' ? 'DEATH' : m.winner);
-        pubSound(END_THEME[m.winner] ?? 'draw');
+        const curseLost = m.winner === 'CURSE' && !(m.pids ?? []).length;
+        celebrate(m.winner === 'ABORTED' || m.winner === 'DRAW' ? 'neutral' : m.winner === 'DEMON' || curseLost ? 'DEATH' : m.winner);
+        pubSound(curseLost ? 'winDeath' : END_THEME[m.winner] ?? 'draw');
         // Your own result follows the table's theme, on your own phone only.
         if (!onBoard() && won !== null && !V()?.boardAudio) setTimeout(() => sound.play(won ? 'win' : 'lose'), 3200);
         cue('stamp', { silent: true });
@@ -938,7 +940,9 @@ function momentHtml(m) {
       // Freeze the verdict when the scene opens: the room may already be back in the lobby (A6).
       if (!m.frozen) m.frozen = verdict(V(), { winner: m.winner, result: m.result, sides: m.sides, whos: m.whos, who: m.who, pids: m.pids });
       const f = m.frozen;
-      body = `<div class="m-art">${glyph(f.emblem)}</div>
+      // The new games end on their own object: the reliquary (bound or taken), the closed case file.
+      const art = m.winner === 'CURSE' ? reliquaryArt(!!(m.pids ?? []).length, `uendrel-${m.id}`) : m.winner === 'SKETCHES' ? caseClosedArt() : `<div class="m-art">${glyph(f.emblem)}</div>`;
+      body = `${art}
         <span class="kicker">${esc(f.kicker)}</span><h1 class="m-title ${m.winner === 'DEATH' || darkWin(m) ? 'blood' : ''}">${letters(f.title)}</h1><p class="m-sub">${tmh(m.reason)}</p>${onBoard() ? endFaces(V(), m.winner, m) : stampHtml(f.stamp)}`;
       if (onBoard() && !['DRAW', 'ABORTED'].includes(m.winner)) body = `${endBeat(m)}${body}`;
       break;
@@ -947,7 +951,7 @@ function momentHtml(m) {
   }
   const auto = !m.tapOnly;
   const left = m.at ? Math.max(0, m.at + m.dur - (Date.now() + clockSkew)) : momentTime(m);
-  return `<div class="moment ${m.chained ? 'chained' : ''} ${m.at ? 'shared' : ''} m-${m.type} ${m.winner === 'DEATH' || m.winner === 'DEMON' || m.type === 'death' || m.type === 'munmask' || (m.type === 'end' && darkWin(m)) ? 'grim' : ''} ${m.type === 'end' && onBoard() && darkWin(m) ? 'dark-end' : ''} ${m.type === 'end' ? WIN_CLASS[m.winner] ?? '' : ''} ${onBoard() && m.type === 'dawn' ? 'front' : ''}" data-key="moment-${m.id}" data-act="momentNext" role="dialog" aria-live="assertive">
+  return `<div class="moment ${m.cls ?? ''} ${m.chained ? 'chained' : ''} ${m.at ? 'shared' : ''} m-${m.type} ${m.winner === 'DEATH' || m.winner === 'DEMON' || m.type === 'death' || m.type === 'munmask' || (m.type === 'end' && darkWin(m)) ? 'grim' : ''} ${m.type === 'end' && onBoard() && darkWin(m) ? 'dark-end' : ''} ${m.type === 'end' ? WIN_CLASS[m.winner] ?? '' : ''} ${onBoard() && m.type === 'dawn' ? 'front' : ''}" data-key="moment-${m.id}" data-act="momentNext" role="dialog" aria-live="assertive">
     ${m.type === 'end' && WIN_CLASS[m.winner] ? '<div class="sunburst" aria-hidden="true"></div>' : ''}<div class="m-body">${body}</div>
     <div class="m-foot">${auto ? `<span class="m-timer" style="--t:${left}ms"><i></i></span>` : ''}${onBoard() ? '' : `<span class="kicker">${t(m.at ? 'Everyone sees this together' : auto ? 'Tap to skip' : 'Tap to continue')}${S.moments.length ? ` · ${t('{n} more', { n: S.moments.length })}` : ''}</span>`}</div>
   </div>`;
@@ -1010,7 +1014,7 @@ function tallyColumns(m) {
 
 /** TV-C1: the peak shows faces, not only a title: the winners as portraits with names, everyone else smaller beneath. */
 /** A dark ending: Death (or the Demon) took the table. */
-const darkWin = (m) => ['DEATH', 'DEMON'].includes(m.winner) || (m.winner === 'MIDNIGHT' && (m.sides ?? []).includes('DEATH') && !(m.sides ?? []).includes('LIVING'));
+const darkWin = (m) => ['DEATH', 'DEMON'].includes(m.winner) || (m.winner === 'CURSE' && !(m.pids ?? []).length) || (m.winner === 'MIDNIGHT' && (m.sides ?? []).includes('DEATH') && !(m.sides ?? []).includes('LIVING'));
 /** When a player fell, in the table's words ("fell Day II"), or ''. */
 function fellWhen(p) {
   const [k, n] = String(p.diedAt ?? '').split(' ');

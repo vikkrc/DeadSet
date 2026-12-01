@@ -178,7 +178,7 @@ export function curseMain(v, me, h) {
     stage = `${tabs}${strikes}${lead}${tab === 'seals' ? `${reliquary(v, me, UI, { can: step === 'CURSE' })}${heard}` : `<div class="u-book" data-key="ubook">${grimoire(v, frags, UI) || `<p class="muted center-text">${esc(t('No pages.'))}</p>`}</div>`}`;
   } else if (step === 'END') {
     const r = C.results.at(-1);
-    stage = r ? `<section class="u-result ${r.bound ? 'bound' : 'taken'}" data-key="ures-${r.round}"><span class="kicker">${esc(th('Curse {n} of {m}', { n: r.round, m: C.rounds }))}</span>
+    stage = r ? `<section class="u-result ${r.bound ? 'bound' : 'taken'}" data-key="ures-${r.round}">${reliquaryArt(r.bound, `uresrel-${r.round}`)}<span class="kicker">${esc(th('Curse {n} of {m}', { n: r.round, m: C.rounds }))}</span>
       <b>${esc(r.bound ? t('Bound') : t('Taken'))}</b><p>${esc(r.bound ? th('{s} seconds to spare.', { s: Math.ceil(r.left / 1000) }) : r.why === 'strikes' ? t('Too many wrong moves.') : t('The clock ran out.'))}</p></section>` : '';
   }
   return `${head(v)}${stage}`;
@@ -251,7 +251,7 @@ export function curseMoment(l, v, h = {}) {
   if (l.ev === 'u-break') { h.sound?.('approve'); return null; }
   if (l.ev === 'u-strike') { h.sound?.('crack'); return null; }
   if (l.ev === 'u-start') return { type: 'ustart', round: l.round, breaker: l.breaker, seals: l.seals, sound: 'lowBell' };
-  if (l.ev === 'u-end') return { type: 'uend', round: l.round, bound: !!l.bound, left: l.left, why: l.why, breaker: l.breaker, sound: l.bound ? 'missionOk' : 'missionFail' };
+  if (l.ev === 'u-end') return { type: 'uend', round: l.round, bound: !!l.bound, left: l.left, why: l.why, breaker: l.breaker, cls: l.bound ? 'bound' : 'taken', sound: l.bound ? 'missionOk' : 'missionFail' };
   return null;
 }
 export const U_MOMENT_TIME = { ustart: 5600, uend: 6400 };
@@ -266,8 +266,10 @@ export function curseMomentHtml(m, h) {
       <h1 class="m-title">${letters(C.variant === 'curse' ? rawName(v, m.breaker) : t('Every hand'))}</h1>
       <p class="m-sub">${esc(C.variant === 'curse' ? th('The reliquary · seals: {n}', { n: m.seals }) : th('Seals at the table: {n}', { n: m.seals }))}</p>`;
   }
-  return `<div class="m-art u-mart ${m.bound ? 'lit' : 'dark'}">${emblem(m.bound ? 'angel' : 'curse')}</div><span class="kicker">${esc(th('Curse {n} of {m}', { n: m.round, m: C.rounds }))}</span>
+  // The reliquary itself: flung open in light, or shaken, cracked and chained while the ink rises.
+  return `${reliquaryArt(m.bound, `urel-${m.round}`)}<span class="kicker">${esc(th('Curse {n} of {m}', { n: m.round, m: C.rounds }))}</span>
     <h1 class="m-title ${m.bound ? '' : 'blood'}">${letters(m.bound ? t('Bound') : t('Taken'))}</h1>
+    ${m.bound ? `<b class="u-bigtime">${Math.floor(Math.ceil((m.left ?? 0) / 1000) / 60)}:${String(Math.ceil((m.left ?? 0) / 1000) % 60).padStart(2, '0')}</b>` : ''}
     <p class="m-sub">${esc(m.bound ? th('{s} seconds to spare.', { s: Math.ceil((m.left ?? 0) / 1000) }) : m.why === 'strikes' ? t('Too many wrong moves.') : t('The clock ran out.'))}</p>`;
 }
 
@@ -347,7 +349,7 @@ export function curseBoard(v, h) {
   const ended = v.phase === 'ENDED';
   const results = `<ol class="u-tvres" data-key="utvres">${C.results.map((r) => `<li class="${r.bound ? 'bound' : 'taken'}"><b>${esc(th('Curse {n}', { n: r.round }))}</b><span>${esc(r.bound ? t('Bound') : t('Taken'))}</span></li>`).join('')}</ol>`;
   if (ended) {
-    return tvFrame(v, h, { stage: `<div class="u-tvend"><div class="u-tvclock">${emblem(C.outcome && C.outcome.bound * 2 >= C.outcome.of ? 'angel' : 'curse')}</div><b>${esc(curseTitle(v))}</b>${results}</div>`, ledger: nowCard({ ...now, title: '' }), herald: now.herald, key: 'board-u', cls: 'uboard is-ended' });
+    return tvFrame(v, h, { stage: `<div class="u-tvend">${reliquaryArt(!!(C.outcome && C.outcome.bound * 2 >= C.outcome.of), 'utvrel')}<b>${esc(curseTitle(v))}</b>${results}</div>`, ledger: nowCard({ ...now, title: '' }), herald: now.herald, key: 'board-u', cls: 'uboard is-ended' });
   }
   // The clock is the hero; the seals are emblems only (whole or broken), by who holds them.
   const holders = [...new Set(C.seals.map((s) => s.holder))];

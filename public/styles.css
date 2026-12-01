@@ -7483,6 +7483,7 @@ body.is-board .moment .d-tally .k-disc.lg { width: calc(var(--tvu) * 96); height
 
 /* between and after */
 .u-result { display: grid; justify-items: center; gap: 4px; margin: 20px 0; text-align: center; }
+.u-result .u-relic { width: min(72vw, 300px); }
 .u-result b { font: 400 48px/1 var(--black); color: var(--gilt); }
 .u-result.taken b { color: var(--blood-ink); }
 .u-result p { margin: 0; color: var(--bone-2); }
@@ -7590,3 +7591,42 @@ body.is-board .moment .d-tally .k-disc.lg { width: calc(var(--tvu) * 96); height
 @keyframes u-smoke { from { opacity: 0.9; transform: translateY(0); } to { opacity: 0; transform: translateY(-10px); } }
 .u-strikes { display: grid; justify-items: center; gap: 2px; margin: 0 0 4px; }
 
+/* the reliquary at the end of a curse */
+.u-relic { display: block; width: min(84vw, 420px, 46vh); height: auto; margin: 0 auto 8px; overflow: visible; }
+.u-relic .u-boxfront, .u-relic .u-lidwood { stroke-width: 2; }
+.u-relic .u-band { fill: none; stroke: var(--gilt-2) !important; stroke-width: 5 !important; }
+.u-relic .u-keyhole { fill: var(--ink); }
+.u-relic .u-waxbody.red { fill: var(--wax); stroke: var(--rubric); }
+.u-relic .u-lid3 { transform-box: view-box; transform-origin: 332px 168px; }
+.u-relic.bound .u-lid3 { animation: u-lidopen 1.6s var(--ease) 0.5s both; }
+@keyframes u-lidopen { 0% { transform: none; } 28% { transform: rotate(-2deg); } 40% { transform: rotate(3deg); } 52% { transform: rotate(-1deg); } 100% { transform: rotate(40deg); } }
+.u-relic .u-rays path { fill: var(--gilt); opacity: 0; transform-box: view-box; transform-origin: 200px 168px; animation: u-rays 2.6s ease-out calc(1.1s + var(--i) * 40ms) both; }
+@keyframes u-rays { 0% { opacity: 0; transform: scale(0.3); } 40% { opacity: 0.6; } 100% { opacity: 0.32; transform: scale(1) rotate(4deg); } }
+.u-relic.bound .u-flyseal { transform-box: fill-box; transform-origin: center; animation: u-flyoff 1.2s var(--ease-in) calc(0.9s + var(--i) * 120ms) both; }
+@keyframes u-flyoff { 0% { transform: none; opacity: 1; } 100% { transform: translate(calc((var(--i) - 1) * 90px), -170px) rotate(calc((var(--i) - 1) * 220deg + 40deg)); opacity: 0; } }
+.u-relic .u-sparks circle { fill: var(--gilt); stroke: none; opacity: 0; animation: u-spark 1.8s ease-out calc(1.2s + var(--i) * 60ms) both; }
+@keyframes u-spark { 0% { opacity: 0; transform: none; } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+.u-relic.taken .u-box3 { animation: u-rattle 0.9s ease-in-out 0.3s both; transform-box: view-box; transform-origin: 200px 280px; }
+@keyframes u-rattle { 0%, 100% { transform: none; } 15% { transform: rotate(-2deg); } 30% { transform: rotate(2.5deg); } 45% { transform: rotate(-2deg) translateY(2px); } 60% { transform: rotate(1.5deg); } 80% { transform: rotate(-0.6deg); } }
+.u-relic .u-cracks path { fill: none; stroke: var(--ink) !important; stroke-width: 3.4 !important; stroke-dasharray: 1; stroke-dashoffset: 1; animation: u-draw 0.8s ease-in calc(1s + var(--i, 0) * 0.2s) forwards; }
+.u-relic .u-chains path { fill: none; stroke: var(--iron) !important; stroke-width: 9 !important; stroke-dasharray: 1; stroke-dashoffset: 1; animation: u-draw 0.9s var(--ease) 1.8s forwards; filter: drop-shadow(0 2px 0 var(--ink)); }
+@keyframes u-draw { to { stroke-dashoffset: 0; } }
+.u-relic.taken .u-flyseal .u-waxbody { fill: var(--ink-3); }
+/* the scene: gilt light for a binding; ink rising from the edges for a curse that wins */
+.moment.m-uend.bound .m-title { color: var(--gilt); text-shadow: 0 0 30px color-mix(in srgb, var(--gilt) 60%, transparent); }
+.moment.m-uend.taken::after, .moment.m-end.u-lost::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse at center, transparent 30%, color-mix(in srgb, var(--ink) 92%, transparent) 75%); animation: u-ink 3s ease-in 0.6s both; }
+@keyframes u-ink { from { opacity: 0; transform: scale(1.4); } to { opacity: 1; transform: none; } }
+.u-bigtime { display: block; font: 400 64px/1 var(--black); color: var(--gilt); }
+.u-bigtime.taken { color: var(--blood-ink); }
+/* Criminal Sketches · the end: the case file slammed shut, the stamp coming down hard */
+.d-closed { position: relative; display: grid; place-items: center; width: min(70vw, 300px); aspect-ratio: 4 / 3; margin: 0 auto 10px; }
+.d-closed-file { position: relative; width: 100%; height: 100%; border-radius: 3px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 60%, var(--vellum)), color-mix(in srgb, var(--accent) 55%, var(--sepia-2))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sepia) 35%, transparent), 0 26px 40px -18px #000;
+  animation: d-slam 0.7s var(--ease-in) both; }
+.d-closed-file .df-tab { left: auto; right: 14px; }
+.d-closed-lines { position: absolute; inset: 22% 14% 30%; background: repeating-linear-gradient(transparent 0 15px, color-mix(in srgb, var(--sepia) 30%, transparent) 15px 16px); }
+.d-closed-stamp { position: absolute; padding: 8px 18px; border: 4px solid var(--rubric); outline: 2px solid var(--rubric); outline-offset: 4px; transform: rotate(-12deg);
+  font: 400 40px/1 var(--black); color: var(--rubric); text-transform: none; background: color-mix(in srgb, var(--vellum) 25%, transparent); animation: d-stamp 0.5s var(--ease-in) 0.9s both; }
+@keyframes d-slam { 0% { transform: translateY(-40px) rotate(-4deg); opacity: 0; } 70% { transform: translateY(4px) rotate(0.5deg); opacity: 1; } 100% { transform: none; } }
+@keyframes d-stamp { 0% { transform: rotate(-12deg) scale(2.6); opacity: 0; } 70% { transform: rotate(-12deg) scale(0.94); opacity: 1; } 100% { transform: rotate(-12deg) scale(1); opacity: 0.92; } }

@@ -1283,6 +1283,8 @@ export default {
     "Use the Candle": "Použij Svíčku",
     "Game mode": "Herní režim",
     "Who holds the reliquary?": "Kdo bude držet relikviář?",
+    "Case file": "Spis",
+    "Case closed": "Případ uzavřen",
     "A cursed reliquary is brought up from the crypt. {n} curses to break.": "Z krypty vynesli prokletý relikviář. Kleteb k zlomení: {n}.",
     "A torn grimoire": "Roztrhaný grimoár",
     "A wrong move is a strike and costs a fifth of the time left. Too many strikes, or the clock, and the curse wins.": "Chybný tah je chyba a stojí pětinu zbývajícího času. Příliš mnoho chyb nebo konec času a kletba vítězí.",
