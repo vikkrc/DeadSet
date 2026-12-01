@@ -47,6 +47,10 @@ export function sceneMs(type, d = {}) {
     case 'ospin': return 6600; // wind-back and spin 3.6 s, a held breath, then the face lights and the name is stamped
     case 'wprompt': return 4800;
     case 'wreveal': return 3200;
+    // Criminal Sketches
+    case 'dstart': return 5200; // the sketch's number, its category, who draws first
+    case 'dvotes': return 4600; // the pointing, then the accused (or nobody)
+    case 'dreveal': return 7600; // the word stamped, the Forger unmasked, the sketch replayed
     case 'qstart': return 5200;
     case 'qaccuse': return 3400;
     case 'qverdict': return 4400;
@@ -101,6 +105,9 @@ export function scenesFor(l, batch = [], ctx = {}) {
     case 'o-reveal': return [['ospin']];
     case 'w-prompt': return [['wprompt']];
     case 'w-reveal': return [['wreveal']];
+    case 'd-start': return [['dstart']];
+    case 'd-votes': return [['dvotes']];
+    case 'd-reveal': return [['dreveal']];
     case 'q-start': return [['qstart']];
     case 'q-accuse': return [['qaccuse']];
     case 'q-verdict': return [['qverdict']];

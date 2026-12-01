@@ -130,6 +130,11 @@ async function api(req, res, url) {
   if (action === 'cmd') {
     return json(res, 200, rooms.command(code, b.t, b));
   }
+  // The live ink channel (Criminal Sketches): a stroke's points while it is being drawn, relayed to every screen
+  // at once without rebuilding anyone's view. Only the artist whose turn it is may send; nothing here is stored.
+  if (action === 'ink') {
+    return json(res, 200, rooms.ink(code, b.t, b));
+  }
   return json(res, 404, { error: 'Not found' });
 }
 

@@ -571,6 +571,15 @@ ROLES.W_READER = { id: 'W_READER', name: 'Reader', set: 'mirror', alignment: 'IN
 PRESETS.omen = { id: 'omen', name: 'Dead Set: The Omen', min: 4, max: 12, pool: [], dreams: false,
   rulesMin: 0, rulesMax: 0, ruleIds: [], doomsday: false, omen: true,
   blurb: 'An occult wheel points to Life, Death or Rebirth. Everyone may secretly turn it; guess where it stops.' };
+ROLES.D_WITNESS = { id: 'D_WITNESS', name: 'Witness', set: 'sketches', alignment: 'NON_DEATH', glyph: 'witness', when: 'Always',
+  summary: 'You saw the thing. Draw one stroke of it at a time, and find the Forger.',
+  detail: 'Everyone but the Forger sees the word. On your turn add one continuous stroke to the police sketch: clear enough to show you know it, vague enough that the Forger can\'t work it out. Then point at the Forger.' };
+ROLES.D_FORGER = { id: 'D_FORGER', name: 'Forger', set: 'sketches', alignment: 'DEATH', glyph: 'charlatan', when: 'Always',
+  summary: 'You saw nothing. Draw as if you did.',
+  detail: 'You know only the category. Watch the sketch grow, add strokes that look like they belong, and don\'t get pointed at. Caught, you can still name the word from eight of its category.' };
+PRESETS.sketches = { id: 'sketches', name: 'Dead Set: Criminal Sketches', min: 5, max: 10, pool: [], dreams: false,
+  rulesMin: 0, rulesMax: 0, ruleIds: [], doomsday: false, sketches: true,
+  blurb: 'A police sketch drawn one stroke at a time. Every witness saw the thing, except the Forger.' };
 PRESETS.mirror = { id: 'mirror', name: 'Dead Set: The Mirror', min: 4, max: 12, pool: [], dreams: false,
   rulesMin: 0, rulesMax: 0, ruleIds: [], doomsday: false, mirror: true,
   blurb: 'The haunted mirror shows what your friends think you will do. Answer the dilemma, and read the person you face.' };
@@ -587,8 +596,9 @@ export const MODES = {
   mimic: { id: 'mimic', roleSets: ['mimic'], rules: false, dreams: false },
   omen: { id: 'omen', roleSets: ['omen'], rules: false, dreams: false },
   mirror: { id: 'mirror', roleSets: ['mirror'], rules: false, dreams: false },
+  sketches: { id: 'sketches', roleSets: ['sketches'], rules: false, dreams: false },
 };
 /** The mode a preset belongs to. */
-export const modeOf = (presetId) => (PRESETS[presetId]?.missions ? 'missions' : PRESETS[presetId]?.exorcism ? 'exorcism' : PRESETS[presetId]?.coffins ? 'coffins' : PRESETS[presetId]?.carnival ? 'carnival' : PRESETS[presetId]?.midnight ? 'midnight' : PRESETS[presetId]?.seance ? 'seance' : PRESETS[presetId]?.graverobbers ? 'graverobbers' : PRESETS[presetId]?.mimic ? 'mimic' : PRESETS[presetId]?.omen ? 'omen' : PRESETS[presetId]?.mirror ? 'mirror' : 'classic');
+export const modeOf = (presetId) => (PRESETS[presetId]?.missions ? 'missions' : PRESETS[presetId]?.exorcism ? 'exorcism' : PRESETS[presetId]?.coffins ? 'coffins' : PRESETS[presetId]?.carnival ? 'carnival' : PRESETS[presetId]?.midnight ? 'midnight' : PRESETS[presetId]?.seance ? 'seance' : PRESETS[presetId]?.graverobbers ? 'graverobbers' : PRESETS[presetId]?.mimic ? 'mimic' : PRESETS[presetId]?.omen ? 'omen' : PRESETS[presetId]?.mirror ? 'mirror' : PRESETS[presetId]?.sketches ? 'sketches' : 'classic');
 /** Can this role be dealt in this mode? */
 export const roleInMode = (roleId, mode) => !!ROLES[roleId] && MODES[mode].roleSets.includes(ROLES[roleId].set);

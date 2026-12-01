@@ -9,6 +9,7 @@ import {
 } from '../engine/game.js';
 import { playerView, publicView, moderatorView } from '../engine/views.js';
 import { mimicBoardHint } from '../engine/mimic.js';
+import { sketchInkTurn } from '../engine/sketches.js';
 import { secureRng } from '../engine/rng.js';
 import { ROLES, PRESETS, LANGS, modeOf, roleInMode } from '../engine/content.js';
 import { byId, pub } from '../engine/state.js';
@@ -138,6 +139,27 @@ export class RoomManager {
   }
 
   // ── Commands ─────────────────────────────────────────────────────────────
+  /**
+   * Live ink: a chunk of the stroke being drawn ({ turn, seq, pts }), from the artist whose turn it is, relayed as an
+   * `ink` event to every screen in the room. Never stored (the finished stroke arrives as the `d.stroke` command).
+   * A chunk carries at most 240 points; one seat may send at most 25 chunks a second.
+   */
+  ink(code, token, { turn, seq, pts } = {}) {
+    const room = this.room(code);
+    const pid = this.auth(room, token);
+    const m = room.match;
+    const live = sketchInkTurn(m, pid);
+    if (live == null || Number(turn) !== live || this.holding(room)) return { ok: false };
+    if (!Array.isArray(pts) || pts.length < 2 || pts.length % 2 || pts.length > 480 || !pts.every((v) => Number.isInteger(v) && v >= 0 && v <= 1000)) return { ok: false };
+    const now = this.clock();
+    const gate = (room.inkGate ||= { at: 0, n: 0 });
+    if (now - gate.at > 1000) { gate.at = now; gate.n = 0; }
+    if (++gate.n > 25) return { ok: false };
+    const data = `event: ink\ndata: ${JSON.stringify({ by: pid, turn: live, seq: Number(seq) || 0, pts })}\n\n`;
+    for (const c of room.clients) if (writable(c.res)) { try { c.res.write(data); } catch { this.dropClient(room, c); } }
+    return { ok: true };
+  }
+
   command(code, token, cmd) {
     const room = this.room(code);
     const pid = this.auth(room, token);
@@ -534,8 +556,8 @@ export class RoomManager {
     const ev = (room.evening ||= { games: [], rows: {} });
     const mode = modeOf(m.settings.preset);
     const now = this.clock();
-    const ranked = ['omen', 'mirror', 'carnival', 'coffins'].includes(mode);
-    const scores = (v) => (mode === 'omen' ? v.omen?.scores : mode === 'mirror' ? v.mirror?.scores : mode === 'carnival' ? Object.fromEntries((v.carnival?.seats ?? []).filter((x) => !x.chair).map((x) => [x.id, x.souls ?? 0])) : mode === 'coffins' ? Object.fromEntries((v.coffins?.plots ?? []).map((x) => [x.id, x.wins ?? 0])) : null);
+    const ranked = ['omen', 'mirror', 'carnival', 'coffins', 'sketches'].includes(mode);
+    const scores = (v) => (mode === 'omen' ? v.omen?.scores : mode === 'mirror' ? v.mirror?.scores : mode === 'sketches' ? v.sketches?.scores : mode === 'carnival' ? Object.fromEntries((v.carnival?.seats ?? []).filter((x) => !x.chair).map((x) => [x.id, x.souls ?? 0])) : mode === 'coffins' ? Object.fromEntries((v.coffins?.plots ?? []).map((x) => [x.id, x.wins ?? 0])) : null);
     const winners = [];
     const called = new Set(calledIt(m).map((h) => h.by));
     for (const p of m.players) {

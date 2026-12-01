@@ -11,6 +11,7 @@ export function didIWin(v, winner) {
   if (winner === 'SEANCE') return !!v.seance?.winners?.includes(me.id);
   if (winner === 'OMEN') return !!v.omen?.winners?.includes(me.id);
   if (winner === 'MIRROR') return !!v.mirror?.winners?.includes(me.id);
+  if (winner === 'SKETCHES') return !!v.sketches?.winners?.includes(me.id);
   if (winner === 'MIMIC') { const r = v.mimic?.result; return r ? (r.side === 'LIVING') !== (r.mimic === me.id) : null; }
   if (winner === 'GRAVEROBBERS') return !!v.graverobbers?.crews?.[v.graverobbers?.winner]?.includes(me.id);
   if (winner === 'JESTER') return v.jesterId === me.id;

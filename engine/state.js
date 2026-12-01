@@ -61,6 +61,7 @@ export function stamp(m) {
   if (m.X && m.phase.startsWith('X_')) return `Round ${m.X.round}`;
   if (m.O && m.phase.startsWith('O_') && m.O.round) return `Round ${m.O.round}`;
   if (m.W && m.phase.startsWith('W_') && m.W.round) return `Round ${m.W.round}`;
+  if (m.D && m.phase.startsWith('D_') && m.D.round) return `Round ${m.D.round}`;
   if (m.Q && m.phase.startsWith('Q_')) return 'Day';
   if (m.phase === 'ENDED') return 'End';
   return `Day ${m.dayNumber}`;

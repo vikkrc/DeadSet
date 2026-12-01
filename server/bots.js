@@ -45,7 +45,7 @@ export function botDecide(m, botId, rng) {
       if (a.type === 'swap' && a.snatcher && a.choice == null && a.targets?.length && chance(rng, 0.5)) return { cmd: { type: 'dream.swap', payload: { target: pick(rng, a.targets) } } };
       return null;
     case 'NIGHT_ACTIONS': return nightMove(m, v, rng);
-    default: return m.O && m.phase?.startsWith('O_') ? omenMove(m, v, rng) : m.W && m.phase?.startsWith('W_') ? mirrorMove(m, v, rng) : m.Q && m.phase?.startsWith('Q_') ? mimicMove(m, v, rng) : m.X ? exorcismMove(m, v, rng) : m.G ? graveMove(m, v, rng) : m.S ? seanceMove(m, v, rng) : m.N ? midnightMove(m, v, rng) : m.K ? carnivalMove(m, v, rng) : m.C ? coffinsMove(m, v, rng) : m.M ? missionMove(m, v, rng) : null;
+    default: return m.D && m.phase?.startsWith('D_') ? sketchMove(m, v, rng) : m.O && m.phase?.startsWith('O_') ? omenMove(m, v, rng) : m.W && m.phase?.startsWith('W_') ? mirrorMove(m, v, rng) : m.Q && m.phase?.startsWith('Q_') ? mimicMove(m, v, rng) : m.X ? exorcismMove(m, v, rng) : m.G ? graveMove(m, v, rng) : m.S ? seanceMove(m, v, rng) : m.N ? midnightMove(m, v, rng) : m.K ? carnivalMove(m, v, rng) : m.C ? coffinsMove(m, v, rng) : m.M ? missionMove(m, v, rng) : null;
   }
 }
 
@@ -82,6 +82,27 @@ function exorcismMove(m, v, rng) {
 // early, so it gets dug), bid what they believe is safe (their own buried gold
 // plus a share of the table) and sometimes bluff a raise, dig the plots of
 // players who passed rather than those who bid high, and wager like the dice.
+// Criminal Sketches: a bot draws one wandering, smooth line (a practice stroke, not a picture), points at a random
+// other player, and a caught Forger bot names one of the eight words at random. For pacing, not strategy.
+export function botStroke(rng) {
+  const pts = [];
+  let x = 250 + rng.int(500); let y = 250 + rng.int(500);
+  let a = rng.int(628) / 100; const n = 18 + rng.int(30);
+  for (let i = 0; i < n; i++) {
+    pts.push(Math.max(0, Math.min(1000, Math.round(x))), Math.max(0, Math.min(1000, Math.round(y))));
+    a += (rng.int(100) - 50) / 120;
+    x += Math.cos(a) * 18; y += Math.sin(a) * 18;
+  }
+  return pts;
+}
+function sketchMove(m, v, rng) {
+  const a = v.action || {};
+  if (a.type === 'ddraw' && chance(rng, 0.5)) return { cmd: { type: 'd.stroke', payload: { turn: a.turn, pts: botStroke(rng) } } };
+  if (a.type === 'dvote' && !a.vote && a.targets?.length && chance(rng, 0.4)) return { cmd: { type: 'd.vote', payload: { target: pick(rng, a.targets) } } };
+  if (a.type === 'dguess' && chance(rng, 0.5) && v.sketches?.options?.length) return { cmd: { type: 'd.guess', payload: { word: pick(rng, v.sketches.options).i } } };
+  return null;
+}
+
 // The Omen: bots predict at random, and turn the wheel now and then while Influence lasts.
 function omenMove(m, v, rng) {
   const a = v.action || {};

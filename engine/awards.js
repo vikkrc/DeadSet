@@ -51,6 +51,7 @@ export function awardsFor(m, mode) {
   if (mode === 'mimic' && m.Q) awardsMimic(m, give);
   if (mode === 'omen' && m.O) awardsOmen(m, give);
   if (mode === 'mirror' && m.W) awardsMirror(m, give);
+  if (mode === 'sketches' && m.D) awardsSketches(m, give);
   return out;
 }
 
@@ -156,6 +157,27 @@ function awardsOmen(m, give) {
   for (const h of O.history ?? []) for (const [id, b] of Object.entries(h.ballots ?? {})) if (b.rot) turns[id] = (turns[id] ?? 0) + 1;
   const hand = top(m, turns, { min: 2 });
   if (hand) give('hand', hand, 'gambler', 'Hand on the wheel', ['{a} turned the wheel {n} times.', { a: nameOf(m, hand), n: turns[hand] }]);
+}
+
+function awardsSketches(m, give) {
+  const D = m.D;
+  const hist = D.history ?? [];
+  // Sharp eye: the Witness who pointed at the Forger most often.
+  const right = {};
+  for (const h of hist) for (const [id, t] of Object.entries(h.votes ?? {})) if (id !== h.forger && t === h.forger) right[id] = (right[id] ?? 0) + 1;
+  const eye = top(m, right, { min: 2 });
+  if (eye) give('eye', eye, 'witness', 'Sharp eye', ['{a} pointed at the Forger {n} times.', { a: nameOf(m, eye), n: right[eye] }]);
+  // Master forger: a Forger who got away clean.
+  const away = hist.find((h) => !h.caught);
+  if (away) give('forger', away.forger, 'charlatan', 'Master forger', ['{a} forged a sketch and walked away.', { a: nameOf(m, away.forger) }]);
+  // Bluffed it: a caught Forger who still named the word.
+  const named = hist.find((h) => h.caught && h.named);
+  if (named && named.forger !== away?.forger) give('named', named.forger, 'maskedvote', 'Bluffed it', ['{a} was caught, and named the word anyway.', { a: nameOf(m, named.forger) }]);
+  // Too honest: the Witness the table suspected most without cause.
+  const wrong = {};
+  for (const h of hist) for (const t of Object.values(h.votes ?? {})) if (t !== h.forger) wrong[t] = (wrong[t] ?? 0) + 1;
+  const honest = top(m, wrong, { min: 3 });
+  if (honest) give('honest', honest, 'innocent', 'Too honest', ['{a} drew {n} votes and saw it all along.', { a: nameOf(m, honest), n: wrong[honest] }]);
 }
 
 function awardsMirror(m, give) {
