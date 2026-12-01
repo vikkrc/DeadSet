@@ -323,15 +323,6 @@ export function omensArt(om, key = 'uomens') {
     ${crack}</g></svg>`;
 }
 
-/** The strikes as candles: one per strike the table can take; a strike snuffs the next, and it smokes. */
-export function strikeCandles(n, max, key = 'ucandles', big = false) {
-  const w = 30;
-  return `<svg class="u-strikec ${big ? 'big' : ''}" viewBox="0 0 ${max * w + 10} 64" data-key="${esc(key)}" role="img" aria-label="${n}/${max}">${ETCH}<g class="u-ink" filter="url(#u-pen)">
-    ${Array.from({ length: max }, (_, i) => { const x = 20 + i * w; const out = i < n; const h = 26 - (i % 2) * 4;
-    return `<g class="u-scandle ${out ? 'out' : ''}" style="--i:${i}"><path class="u-cup" d="M${x - 10} 58h20l-4 5h-12z"/><path class="u-stubwax" d="M${x - 6} 58v-${h}q0-2 2-2h8q2 0 2 2v${h}z"/><path class="u-wick" d="M${x} ${56 - h}v-4"/>
-      ${out ? `<path class="u-smoke" d="M${x} ${50 - h}q-5-8 0-14q5-6 0-12"/>` : `<path class="u-flame lid" d="M${x} ${38 - h}q-6 9 0 14q6-5 0-14z"/>`}</g>`; }).join('')}</g></svg>`;
-}
-
 /**
  * The reliquary itself, for the end of a curse. Bound: the lid is flung open, light pours out and the wax seals fly
  * off. Taken: the box shakes, cracks run across it, chains close round it, and ink rises.
