@@ -372,6 +372,11 @@ const MOODS = {
   //   dPoint  – pointing at the Forger: the pluck stops, a heartbeat and a bell
   dSketch: { root: 58.3, scale: [0, 2, 3, 7, 10], chord: [1, 1.5, 2], cutoff: 520, wind: 0.015, gain: 0.48, tick: 58, pluck: { bpm: 70, pattern: [1, 0, 0, 1, 0, 0, 1, 0], notes: [0, 7, 3, 10] }, motif: { voice: 'box', every: [9, 13], len: [2, 3], beat: 0.9, oct: 4 } },
   dPoint: { root: 55, scale: [0, 1, 3, 6, 7], chord: [1, 1.06, 1.5], cutoff: 480, wind: 0.02, gain: 0.52, heart: 78, tick: 74, motif: { voice: 'bell', every: [6, 9], len: [1, 2], beat: 1, oct: 3 } },
+  // Dead Set: The Curse. A crypt and a clock: the box hums, the clock ticks, and under pressure the heart joins in.
+  //   uWait  – before and after the clock: a low drone, a slow bell
+  //   uCurse – the clock running: a quick tick, a heartbeat, a nervous box tune
+  uWait: { root: 55, scale: [0, 1, 3, 7, 8], chord: [1, 1.5, 2], cutoff: 440, wind: 0.025, gain: 0.5, choir: 0.012, tick: 54, motif: { voice: 'bell', every: [9, 13], len: [1, 2], beat: 1.2, oct: 2 } },
+  uCurse: { root: 58.3, scale: [0, 1, 3, 6, 7, 8], chord: [1, 1.06, 1.5], cutoff: 540, wind: 0.015, gain: 0.52, tick: 96, heart: 84, motif: { voice: 'box', every: [5, 8], len: [2, 3], beat: 0.5, oct: 4 } },
   // Lobby themes for the modes that borrow other modes' moods in play.
   //   xLobby – Exorcism: a crystal ball hums, a slow choir under it
   //   cLobby – Coffins: a churchyard at dusk, a spade knock and a lazy box tune

@@ -16,6 +16,7 @@ import { mimicPublic, mimicAction, mimicProgress, mimicSecrets, mimicMe, isMimic
 import { omenPublic, omenAction, omenProgress, omenSecrets, omenMe, isOmenPhase, O_ADVANCE_LABEL } from './omen.js';
 import { mirrorPublic, mirrorAction, mirrorProgress, mirrorSecrets, mirrorMe, isMirrorPhase, W_ADVANCE_LABEL } from './mirror.js';
 import { sketchesPublic, sketchesAction, sketchesProgress, sketchesSecrets, sketchesMe, isSketchPhase, D_ADVANCE_LABEL } from './sketches.js';
+import { cursePublic, curseAction, curseProgress, curseSecrets, curseMe, isCursePhase, U_ADVANCE_LABEL } from './curse.js';
 import { seancePublic, seanceAction, seanceProgress, seanceSecrets, seanceMe, isSeancePhase, S_ADVANCE_LABEL } from './seance.js';
 import { carnivalPublic, carnivalAction, carnivalProgress, carnivalSecrets, carnivalMe, carnivalPrivate, isCarnivalPhase, K_ADVANCE_LABEL } from './carnival.js';
 import { missionPublic, missionAction, missionMe, missionSecrets, isMissionPhase, MISSION_ADVANCE_LABEL } from './missions.js';
@@ -61,6 +62,7 @@ function progressOf(m) {
   if (isOmenPhase(m.phase)) return omenProgress(m);
   if (isMirrorPhase(m.phase)) return mirrorProgress(m);
   if (isSketchPhase(m.phase)) return sketchesProgress(m);
+  if (isCursePhase(m.phase)) return curseProgress(m);
   const N = m.night;
   switch (m.phase) {
     case 'LOBBY': return { label: 'ready', done: m.players.filter((p) => p.ready).length, total: m.players.length };
@@ -102,6 +104,7 @@ const ADVANCE_LABEL = {
   ...O_ADVANCE_LABEL,
   ...W_ADVANCE_LABEL,
   ...D_ADVANCE_LABEL,
+  ...U_ADVANCE_LABEL,
 };
 
 export function publicView(m, now = Date.now()) {
@@ -158,6 +161,7 @@ export function publicView(m, now = Date.now()) {
   if (m.O && m.phase !== 'LOBBY') v.omen = omenPublic(m);
   if (m.W && m.phase !== 'LOBBY') v.mirror = mirrorPublic(m);
   if (m.D && m.phase !== 'LOBBY') v.sketches = sketchesPublic(m);
+  if (m.U && m.phase !== 'LOBBY') v.curse = cursePublic(m);
   if (m.phase === 'LOBBY' && m.oScores) v.oScores = m.oScores;
   if (m.phase === 'LOBBY' && m.wScores) v.wScores = m.wScores;
   if (m.phase === 'LOBBY' && m.dScores) v.dScores = m.dScores;
@@ -243,6 +247,7 @@ export function playerView(m, pid, now = Date.now()) {
   if (m.O && started) me.o = omenMe(m, p);
   if (m.W && started) me.w = mirrorMe(m, p);
   if (m.D && started) me.d = sketchesMe(m, p);
+  if (m.U && started) me.u = curseMe(m, p);
   if (started && p.lover) me.lover = { id: p.lover, name: nameOf(m, p.lover), alive: !!byId(m, p.lover)?.alive };
   if (started && p.alignment === 'CULT') me.cultmates = m.players.filter((x) => x.alignment === 'CULT' && x.id !== p.id).map((x) => ({ id: x.id, name: x.name, alive: x.alive }));
   // Death teammates: only for currently active (or about-to-be-active) members.
@@ -283,6 +288,7 @@ function actionFor(m, p) {
   if (isOmenPhase(m.phase)) return omenAction(m, p);
   if (isMirrorPhase(m.phase)) return mirrorAction(m, p);
   if (isSketchPhase(m.phase)) return sketchesAction(m, p);
+  if (isCursePhase(m.phase)) return curseAction(m, p);
   const N = m.night;
   const d = m.day;
   switch (m.phase) {
@@ -398,6 +404,7 @@ export function moderatorView(m, now = Date.now()) {
   if (m.O && m.phase !== 'LOBBY') v.oSecrets = omenSecrets(m);
   if (m.W && m.phase !== 'LOBBY') v.wSecrets = mirrorSecrets(m);
   if (m.D && m.phase !== 'LOBBY') v.dSecrets = sketchesSecrets(m);
+  if (m.U && m.phase !== 'LOBBY') v.uSecrets = curseSecrets(m);
   if (N?.death) v.deathTeam = { members: N.death.members, capacity: N.death.capacity, proposals: N.death.proposals, confirmed: N.death.confirmed };
   v.private = [];
   v.action = { type: 'moderator' };

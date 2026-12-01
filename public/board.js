@@ -12,6 +12,7 @@ import { graveBoard, lobbyCrews, graveLobbyCenter } from './graverobbers.js';
 import { mimicBoard } from './mimic.js';
 import { omenBoard } from './omen.js';
 import { sketchesBoard } from './sketches.js';
+import { curseBoard } from './curse.js';
 import { mirrorBoard } from './mirror.js';
 import { cardArt, roleEmblemId } from './cards.js';
 import { missionBoardStage, missionBoardRing, gridHtml, hunchArrowsSvg, hunchLegend, trackHtml, cardBanner } from './missions.js';
@@ -53,6 +54,7 @@ export function moodFor(v) {
     // The lobby plays the chosen mode's own calm theme; switching mode crossfades into it.
     case 'LOBBY': return modeInfo(v.mode).lobbyMood ?? 'lobby';
     case 'ENDED': if (v.winner === 'OMEN' || v.winner === 'MIRROR' || v.winner === 'SKETCHES') return 'endLiving';
+      if (v.winner === 'CURSE') return v.curse?.winners?.length ? 'endLiving' : 'endDeath';
       if (v.winner === 'MIMIC') return v.mimic?.result?.side === 'LIVING' ? 'endLiving' : 'endDeath';
       if (v.winner === 'GRAVEROBBERS') return v.graverobbers?.cause === 'death' ? 'endDeath' : 'endLiving';
       if (v.winner === 'SEANCE') return { full: 'endLiving', hollow: 'endDraw', deceiver: 'endDeath', lost: 'endDraw' }[v.seance?.result] ?? 'endDraw';
@@ -76,6 +78,8 @@ export function moodFor(v) {
     case 'W_REVEAL': return 'wTalk';
     case 'D_WORD': case 'D_DRAW': case 'D_REVEAL': return 'dSketch';
     case 'D_VOTE': case 'D_GUESS': return 'dPoint';
+    case 'U_BRIEF': case 'U_END': case 'F_BRIEF': case 'F_END': return 'uWait';
+    case 'U_CURSE': case 'F_CURSE': return 'uCurse';
     case 'Q_INTRO': return 'qDeal';
     case 'Q_ASK': return 'qAsk';
     case 'Q_VOTE': case 'Q_GUESS': return 'qAccuse';
@@ -174,6 +178,7 @@ export function boardScreen(v, h) {
   if (v.mode === 'omen' && v.omen) return omenBoard(v, { ...h, header, ring });
   if (v.mode === 'mirror' && v.mirror) return mirrorBoard(v, { ...h, header, ring });
   if (v.mode === 'sketches' && v.sketches) return sketchesBoard(v, { ...h, header, ring });
+  if ((v.mode === 'curse' || v.mode === 'fragments') && v.curse) return curseBoard(v, { ...h, header, ring });
 
   // ── 1 · Living table + 2 · sky + 6 · threads + 17 · plaques ────────────
   const players = [...v.players].sort((a, b) => a.seat - b.seat);

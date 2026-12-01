@@ -51,6 +51,9 @@ export function sceneMs(type, d = {}) {
     case 'dstart': return 5200; // the sketch's number, its category, who draws first
     case 'dvotes': return 4600; // the pointing, then the accused (or nobody)
     case 'dreveal': return 7600; // the word stamped, the Forger unmasked, the sketch replayed
+    // The Curse and Fragmented Curse
+    case 'ustart': return 5600; // the curse's number, who holds the reliquary (or: every hand)
+    case 'uend': return 6400; // bound (the lid opens, the time left) or taken (the clock stops at zero)
     case 'qstart': return 5200;
     case 'qaccuse': return 3400;
     case 'qverdict': return 4400;
@@ -108,6 +111,8 @@ export function scenesFor(l, batch = [], ctx = {}) {
     case 'd-start': return [['dstart']];
     case 'd-votes': return [['dvotes']];
     case 'd-reveal': return [['dreveal']];
+    case 'u-start': return [['ustart']];
+    case 'u-end': return [['uend']];
     case 'q-start': return [['qstart']];
     case 'q-accuse': return [['qaccuse']];
     case 'q-verdict': return [['qverdict']];

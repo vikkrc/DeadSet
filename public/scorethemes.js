@@ -29,6 +29,8 @@ const ENERGY = {
   oShow: 0, oSecret: 1, wTalk: 0, wSeal: 1,
   // Criminal Sketches
   dSketch: 0, dPoint: 1,
+  // The Curse
+  uWait: 0, uCurse: 2,
   // lobby themes
   xLobby: 0, cLobby: 0,
 };

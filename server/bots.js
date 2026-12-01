@@ -8,6 +8,7 @@ import { randomTeam } from '../engine/missions.js';
 import { carnivalBelief } from '../engine/carnival.js';
 import { fit, VISIONS } from '../engine/seancecontent.js';
 import { tileKeys, keySign, signKey, signProblem } from '../engine/graverobbers.js';
+import { SEALS } from '../public/cursebank.js';
 
 export const BOT_NAMES = ['Ash', 'Bram', 'Cass', 'Dorian', 'Edda', 'Finch', 'Greer', 'Hollis', 'Isolde', 'Jem', 'Kestrel', 'Lark',
   'Mabel', 'Nell', 'Orrin', 'Perpetua', 'Quill', 'Rook', 'Silas', 'Tamsin', 'Ursa', 'Vesper', 'Wren', 'Yarrow', 'Zeke'];
@@ -45,7 +46,7 @@ export function botDecide(m, botId, rng) {
       if (a.type === 'swap' && a.snatcher && a.choice == null && a.targets?.length && chance(rng, 0.5)) return { cmd: { type: 'dream.swap', payload: { target: pick(rng, a.targets) } } };
       return null;
     case 'NIGHT_ACTIONS': return nightMove(m, v, rng);
-    default: return m.D && m.phase?.startsWith('D_') ? sketchMove(m, v, rng) : m.O && m.phase?.startsWith('O_') ? omenMove(m, v, rng) : m.W && m.phase?.startsWith('W_') ? mirrorMove(m, v, rng) : m.Q && m.phase?.startsWith('Q_') ? mimicMove(m, v, rng) : m.X ? exorcismMove(m, v, rng) : m.G ? graveMove(m, v, rng) : m.S ? seanceMove(m, v, rng) : m.N ? midnightMove(m, v, rng) : m.K ? carnivalMove(m, v, rng) : m.C ? coffinsMove(m, v, rng) : m.M ? missionMove(m, v, rng) : null;
+    default: return m.U && /^[UF]_/.test(m.phase ?? '') ? curseMove(m, v, rng) : m.D && m.phase?.startsWith('D_') ? sketchMove(m, v, rng) : m.O && m.phase?.startsWith('O_') ? omenMove(m, v, rng) : m.W && m.phase?.startsWith('W_') ? mirrorMove(m, v, rng) : m.Q && m.phase?.startsWith('Q_') ? mimicMove(m, v, rng) : m.X ? exorcismMove(m, v, rng) : m.G ? graveMove(m, v, rng) : m.S ? seanceMove(m, v, rng) : m.N ? midnightMove(m, v, rng) : m.K ? carnivalMove(m, v, rng) : m.C ? coffinsMove(m, v, rng) : m.M ? missionMove(m, v, rng) : null;
   }
 }
 
@@ -106,6 +107,43 @@ function sketchMove(m, v, rng) {
   if (a.type === 'dvote' && !a.vote && a.targets?.length) return chance(rng, 0.4) ? { cmd: { type: 'd.vote', payload: { target: pick(rng, a.targets) } } } : { wait: true };
   if (a.type === 'dguess' && v.sketches?.options?.length) return chance(rng, 0.5) ? { cmd: { type: 'd.guess', payload: { word: pick(rng, v.sketches.options).i } } } : { wait: true };
   return null;
+}
+
+// The Curse and Fragmented Curse: a bot holder breaks its seals one at a time (now and then wrongly); a bot reader
+// reads its pages aloud, rule by rule, to a human holder whose seal they concern (humans just talk).
+function curseMove(m, v, rng) {
+  const st = m.U;
+  const me = v.me?.id;
+  if (!st || !me || !/_CURSE$/.test(m.phase)) return null;
+  const mine = (st.holders[me]?.seals ?? []).filter((s) => !s.broken);
+  if (mine.length) {
+    if (!chance(rng, 0.12)) return { wait: true };
+    const s = pick(rng, mine);
+    const kind = SEALS[s.type].kind;
+    if (kind === 'time') {
+      const digit = Math.ceil(Math.max(0, m.deadline - Date.now()) / 1000) % 10;
+      return s.ans === 'any' || digit === s.ans ? { cmd: { type: 'u.act', payload: { seal: s.id, ans: null } } } : { wait: true };
+    }
+    return { cmd: { type: 'u.act', payload: { seal: s.id, ans: chance(rng, 0.9) ? s.ans : wrongAnswer(kind, s, rng) } } };
+  }
+  const mineFrags = st.frags[me] ?? [];
+  const wants = Object.entries(st.holders).filter(([pid]) => !m.players.find((p) => p.id === pid)?.bot)
+    .flatMap(([pid, h]) => h.seals.filter((s) => !s.broken).map((s) => ({ pid, type: s.type })));
+  const todo = wants.flatMap(({ pid, type }) => mineFrags.filter((f) => f.startsWith(`${type}:`) && !(st.heard[pid] ?? []).some((x) => x.frag === f)).map((f) => ({ pid, f })));
+  if (!todo.length) return null;
+  if (!chance(rng, 0.2)) return { wait: true };
+  const x = todo[0];
+  return { cmd: { type: 'u.read', payload: { to: x.pid, frag: x.f } } };
+}
+function wrongAnswer(kind, s, rng) {
+  switch (kind) {
+    case 'pick': return (s.ans + 1 + rng.int(Math.max(1, s.items.length - 1))) % s.items.length;
+    case 'seq': return [...s.ans].reverse();
+    case 'ring': return (s.ans % SEALS[s.type].ring) + 1;
+    case 'set': return s.ans.map((x, i) => (i === 0 ? !x : x));
+    case 'code': return s.ans.map((x) => (x + 1) % 10);
+    default: return null;
+  }
 }
 
 // The Omen: bots predict at random, and turn the wheel now and then while Influence lasts.

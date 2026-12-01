@@ -355,13 +355,42 @@ export const GUIDE_EN = {
 <li>After the last sketch the most points wins; ties share the victory.</li>
 </ul>`,
   sketchesOpts: `<p><b>Sketches:</b> 3, 4 or 5 rounds. <b>Strokes per player:</b> how many times the pencil goes round the table for each sketch (1–3). Timers for reading the word, each stroke, pointing, the Forger's guess and the reveal. A stroke that runs out of time is lost; the pencil passes on.</p>`,
+  // ── The Curse ──
+  curseSetup: `<p>3–10 players, 10–20 minutes. Co-operative: the table wins or loses together. A cursed reliquary has come up from the crypt, sealed with three to six seals: wires, candles, a clock, a talking board, a coffin lock… Each curse, one player is the <b>Breaker</b> and holds it; only their phone shows it. Everyone else is an <b>Archivist</b> holding torn pages of the grimoire, the only book that says how each seal is broken.</p>
+<p>The grimoire is written anew every game from 23 kinds of seal, so nothing carries over from last time. Every page is true. Most of it does not concern this box: pages for seals that are not on it, and rules that do not apply.</p>`,
+  curseLoop: `<ol>
+<li><b>Before the clock.</b> The Breaker studies the reliquary: its seals, and its omens (the moon on the clasp, the candle stubs on the lid, a crack, a six-character inscription). The Archivists sort their pages.</li>
+<li><b>The clock runs.</b> The Breaker says what they see. The Archivists find that seal's page. A page is a numbered list of rules: check them <b>in order</b>; the first rule whose <b>every line</b> is true is the one, and it says what to do. Many rules need two or three things at once, and the lines are scattered over several players' pages, so read them out by number.</li>
+<li><b>Act.</b> The Breaker does it on the seal (tap, sequence, dial, switches, wheels, or toll the bell when the clock shows the right digit) and breaks it. A wrong move is a <b>strike</b>: the clock loses a fifth of what is left.</li>
+<li><b>Bound or taken.</b> Every seal broken binds the curse. The clock at zero, or three strikes, and the curse takes the box. The next curse has a new Breaker.</li>
+</ol>`,
+  curseWin: `<ul>
+<li>The table wins if it binds at least half of its curses.</li>
+<li>Count from the left, or from the top. On a tie (the highest weight, say), the first one counts.</li>
+<li>Honours: <i>Steady hand</i> (the fastest binding), <i>The Librarian</i> (whose pages held the rule that broke the most seals), <i>By a thread</i> (bound in the last fifteen seconds).</li>
+</ul>`,
+  curseOpts: `<p><b>Curses:</b> 1 to 5. <b>Minutes on the clock:</b> 3 to 8. <b>Seals on the reliquary:</b> 3 to 6. Timers for the moments before and after each clock.</p>`,
+  // ── Fragmented Curse ──
+  fragmentsSetup: `<p>3–10 players, 10–20 minutes. Co-operative. Everyone keeps a small reliquary of their own with two seals (three at a table of four or fewer), and torn pages of the grimoire. Your pages <b>never</b> concern your own seals: someone else holds those. Every seal at the table must break before one shared clock runs out.</p>
+<p>It uses the same 23 kinds of seal and the same kind of grimoire as The Curse, written anew every game.</p>`,
+  fragmentsLoop: `<ol>
+<li><b>Before the clock.</b> Look at your seals and your reliquary's omens; sort your pages.</li>
+<li><b>The clock runs.</b> Everyone does two jobs at once: describe your seals and find who holds their pages, and listen for seals your pages describe and read them out. Rules are checked in order; the first whose every line is true is the one.</li>
+<li><b>Act.</b> Break your own seals on your phone. A wrong move is a strike that costs a fifth of the time left; the table can take three strikes plus one for every four players.</li>
+<li><b>Bound or taken.</b> Every seal broken binds the curse; the clock at zero or too many strikes, and it is taken.</li>
+</ol>`,
+  fragmentsWin: `<ul>
+<li>The table wins if it binds at least half of its curses.</li>
+<li>Honours: <i>Steady hand</i> (most seals broken), <i>The Librarian</i> (whose pages broke the most seals).</li>
+</ul>`,
+  fragmentsOpts: `<p><b>Curses:</b> 1 to 5. <b>Minutes on the clock:</b> 3 to 8. Timers for the moments before and after each clock.</p>`,
 };
 
 /** The guide's chapters (polish pass): the basics describe the platform; then every game, Classic
  * included, has its own chapter laid out like a rule book: at a glance, how it works, setup, the cast,
  * how a game goes, winning and scores, lobby options. */
 const GAME_KEY = { graverobbers: 'grave' };
-const PLAIN_CAST = { missions: 'missions', exorcism: 'exorcism', seance: 'seance', graverobbers: 'graverobbers', mimic: 'mimic', sketches: 'sketches' };
+const PLAIN_CAST = { missions: 'missions', exorcism: 'exorcism', seance: 'seance', graverobbers: 'graverobbers', mimic: 'mimic', sketches: 'sketches', curse: 'curse', fragments: 'curse' };
 
 export function renderGuide(c, { glyph, dreamGlyph, esc, t, roleF, dreamF, ruleF, presetF, tx, mcardF, FAMILIES, MODES, howFor = () => '', castFor = () => '', chapter = 'basics', cover = null }) {
   const G = { ...GUIDE_EN, ...(tx('guide', null) ?? {}) };

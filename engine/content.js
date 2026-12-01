@@ -580,6 +580,21 @@ ROLES.D_FORGER = { id: 'D_FORGER', name: 'Forger', set: 'sketches', alignment: '
 PRESETS.sketches = { id: 'sketches', name: 'Dead Set: Criminal Sketches', min: 5, max: 10, pool: [], dreams: false,
   rulesMin: 0, rulesMax: 0, ruleIds: [], doomsday: false, sketches: true,
   blurb: 'A police sketch drawn one stroke at a time. Every witness saw the thing, except the Forger.' };
+ROLES.U_BREAKER = { id: 'U_BREAKER', name: 'Breaker', set: 'curse', alignment: 'NON_DEATH', glyph: 'necro', when: 'Always',
+  summary: 'The reliquary is in your hands. Describe its seals; do what the grimoire says.',
+  detail: 'Only your phone shows the cursed reliquary: its omens (the moon, the candle stubs, the crack, the inscription) and its seals. Tell the others what you see; they hold the torn pages that say how each seal breaks. A wrong move costs time.' };
+ROLES.U_ARCHIVIST = { id: 'U_ARCHIVIST', name: 'Archivist', set: 'curse', alignment: 'NON_DEATH', glyph: 'whispers', when: 'Always',
+  summary: 'You hold torn pages of the grimoire. Find the rules that matter and read them out.',
+  detail: 'Your pages are true, but most concern seals that are not on this box, or rules that do not apply. Listen to the Breaker, find the right page, and check its rules in order with the others: the first rule whose every line holds is the one.' };
+ROLES.U_KEEPER = { id: 'U_KEEPER', name: 'Keeper', set: 'curse', alignment: 'NON_DEATH', glyph: 'medium', when: 'Always',
+  summary: 'You keep two or three seals, and pages that only concern other people\'s seals.',
+  detail: 'Describe your seals to the table and ask who holds their pages; at the same time, listen for seals your pages describe and read them out. Every seal at the table must break before the clock runs out.' };
+PRESETS.curse = { id: 'curse', name: 'Dead Set: The Curse', min: 3, max: 10, pool: [], dreams: false,
+  rulesMin: 0, rulesMax: 0, ruleIds: [], doomsday: false, curse: true,
+  blurb: 'One of you holds a cursed reliquary; the rest hold its torn grimoire. Break every seal before the clock runs out.' };
+PRESETS.fragments = { id: 'fragments', name: 'Dead Set: Fragmented Curse', min: 3, max: 10, pool: [], dreams: false,
+  rulesMin: 0, rulesMax: 0, ruleIds: [], doomsday: false, fragments: true,
+  blurb: 'Everyone holds two seals and pages that only concern someone else\'s. Talk, all at once, before the clock runs out.' };
 PRESETS.mirror = { id: 'mirror', name: 'Dead Set: The Mirror', min: 4, max: 12, pool: [], dreams: false,
   rulesMin: 0, rulesMax: 0, ruleIds: [], doomsday: false, mirror: true,
   blurb: 'The haunted mirror shows what your friends think you will do. Answer the dilemma, and read the person you face.' };
@@ -597,8 +612,10 @@ export const MODES = {
   omen: { id: 'omen', roleSets: ['omen'], rules: false, dreams: false },
   mirror: { id: 'mirror', roleSets: ['mirror'], rules: false, dreams: false },
   sketches: { id: 'sketches', roleSets: ['sketches'], rules: false, dreams: false },
+  curse: { id: 'curse', roleSets: ['curse'], rules: false, dreams: false },
+  fragments: { id: 'fragments', roleSets: ['curse'], rules: false, dreams: false },
 };
 /** The mode a preset belongs to. */
-export const modeOf = (presetId) => (PRESETS[presetId]?.missions ? 'missions' : PRESETS[presetId]?.exorcism ? 'exorcism' : PRESETS[presetId]?.coffins ? 'coffins' : PRESETS[presetId]?.carnival ? 'carnival' : PRESETS[presetId]?.midnight ? 'midnight' : PRESETS[presetId]?.seance ? 'seance' : PRESETS[presetId]?.graverobbers ? 'graverobbers' : PRESETS[presetId]?.mimic ? 'mimic' : PRESETS[presetId]?.omen ? 'omen' : PRESETS[presetId]?.mirror ? 'mirror' : PRESETS[presetId]?.sketches ? 'sketches' : 'classic');
+export const modeOf = (presetId) => (PRESETS[presetId]?.missions ? 'missions' : PRESETS[presetId]?.exorcism ? 'exorcism' : PRESETS[presetId]?.coffins ? 'coffins' : PRESETS[presetId]?.carnival ? 'carnival' : PRESETS[presetId]?.midnight ? 'midnight' : PRESETS[presetId]?.seance ? 'seance' : PRESETS[presetId]?.graverobbers ? 'graverobbers' : PRESETS[presetId]?.mimic ? 'mimic' : PRESETS[presetId]?.omen ? 'omen' : PRESETS[presetId]?.mirror ? 'mirror' : PRESETS[presetId]?.sketches ? 'sketches' : PRESETS[presetId]?.curse ? 'curse' : PRESETS[presetId]?.fragments ? 'fragments' : 'classic');
 /** Can this role be dealt in this mode? */
 export const roleInMode = (roleId, mode) => !!ROLES[roleId] && MODES[mode].roleSets.includes(ROLES[roleId].set);

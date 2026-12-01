@@ -25,6 +25,7 @@ import { startMimic, mimicCommand, mimicAdvance, isMimicPhase } from './mimic.js
 import { startOmen, omenCommand, omenAdvance, isOmenPhase } from './omen.js';
 import { startMirror, mirrorCommand, mirrorAdvance, isMirrorPhase } from './mirror.js';
 import { startSketches, sketchesCommand, sketchesAdvance, isSketchPhase } from './sketches.js';
+import { startCurse, curseCommand, curseAdvance, isCursePhase } from './curse.js';
 
 export { GameError };
 
@@ -175,11 +176,13 @@ export function startMatch(m, rng, now, { forceRoles = null, forceWord = null } 
   if (PRESETS[m.settings.preset]?.carnival) { m.N = null; m.S = null; startCarnival(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.midnight) { m.S = null; startMidnight(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.seance) { m.G = null; startSeance(m, rng, now); return; }
-  m.Q = null; m.O = null; m.W = null; m.D = null;
+  m.Q = null; m.O = null; m.W = null; m.D = null; m.U = null;
   if (PRESETS[m.settings.preset]?.mimic) { startMimic(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.omen) { startOmen(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.mirror) { startMirror(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.sketches) { startSketches(m, rng, now); return; }
+  if (PRESETS[m.settings.preset]?.curse) { startCurse(m, rng, now, 'curse'); return; }
+  if (PRESETS[m.settings.preset]?.fragments) { startCurse(m, rng, now, 'fragments'); return; }
   if (PRESETS[m.settings.preset]?.graverobbers) { m.S = null; m.N = null; startGrave(m, rng, now); return; }
   m.ghostHunches = [];
   m.N = null;
@@ -677,8 +680,9 @@ export function hostAdvance(m, rng, now, { skipAll = false } = {}) {
   if (isOmenPhase(m.phase)) { omenAdvance(m, rng, now); return; }
   if (isMirrorPhase(m.phase)) { mirrorAdvance(m, rng, now); return; }
   if (isSketchPhase(m.phase)) { sketchesAdvance(m, rng, now); return; }
+  if (isCursePhase(m.phase)) { curseAdvance(m, rng, now); return; }
   // Exorcism: the end screen returns the table to the same lobby (settings and scores kept).
-  if (m.phase === 'ENDED' && ['exorcism', 'coffins', 'carnival', 'midnight', 'seance', 'graverobbers', 'mimic', 'omen', 'mirror', 'sketches'].includes(m.config?.mode)) { rematch(m, { ready: true }); return; }
+  if (m.phase === 'ENDED' && ['exorcism', 'coffins', 'carnival', 'midnight', 'seance', 'graverobbers', 'mimic', 'omen', 'mirror', 'sketches', 'curse', 'fragments'].includes(m.config?.mode)) { rematch(m, { ready: true }); return; }
   switch (m.phase) {
     case 'NIGHT_0_REVEAL': pub(m, 'Night 0 ends.', 'phase'); beginDay(m, now); break;
     case 'DAY_PREP': closeMorning(m, now); break;
@@ -778,6 +782,11 @@ export function playerCommand(m, actorId, cmd, rng, now) {
   if (type.startsWith('o.')) {
     if (!m.O || !isOmenPhase(m.phase)) throw new GameError('That window has closed.', 'STALE');
     omenCommand(m, p, type, payload, rng, now);
+    return;
+  }
+  if (type.startsWith('u.')) {
+    if (!m.U || !isCursePhase(m.phase)) throw new GameError('That window has closed.', 'STALE');
+    curseCommand(m, p, type, payload, rng, now);
     return;
   }
   if (type.startsWith('d.')) {
@@ -1042,7 +1051,7 @@ export function chatChannels(m, p) {
   if (!p || m.phase === 'LOBBY' || m.phase === 'ENDED') return out;
   const remote = m.settings.transport === 'remote';
   const muted = p.statuses.some((s) => s.type === 'MUTE');
-  const inDay = isDayPhase(m.phase) || (isMissionPhase(m.phase) && !['M_REVEAL', 'M_NIGHT'].includes(m.phase)) || isExorcismPhase(m.phase) || isCoffinsPhase(m.phase) || isCarnivalPhase(m.phase) || m.phase === 'N_DAY' || m.phase === 'N_VOTE' || (isSeancePhase(m.phase) && m.phase !== 'S_INTRO') || (isGravePhase(m.phase) && m.phase !== 'G_INTRO') || (isMimicPhase(m.phase) && m.phase !== 'Q_INTRO') || isOmenPhase(m.phase) || isMirrorPhase(m.phase) || isSketchPhase(m.phase);
+  const inDay = isDayPhase(m.phase) || (isMissionPhase(m.phase) && !['M_REVEAL', 'M_NIGHT'].includes(m.phase)) || isExorcismPhase(m.phase) || isCoffinsPhase(m.phase) || isCarnivalPhase(m.phase) || m.phase === 'N_DAY' || m.phase === 'N_VOTE' || (isSeancePhase(m.phase) && m.phase !== 'S_INTRO') || (isGravePhase(m.phase) && m.phase !== 'G_INTRO') || (isMimicPhase(m.phase) && m.phase !== 'Q_INTRO') || isOmenPhase(m.phase) || isMirrorPhase(m.phase) || isSketchPhase(m.phase) || isCursePhase(m.phase);
   if (remote && inDay) {
     if (hasRule(m, 'FOG_OF_WAR')) {
       const seats = [...m.players].sort((a, b) => a.seat - b.seat);

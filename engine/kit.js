@@ -36,7 +36,7 @@ export function resetForMode(m, { roleId, alignment, config }) {
   });
   m.config = config;
   Object.assign(m, { activeRules: [], scenario: null, history: [], publicLog: [], privateLog: {}, chats: {}, day: null, night: null,
-    dayNumber: 0, nightNumber: 0, winner: null, endReason: null, M: null, X: null, C: null, K: null, N: null, S: null, G: null, Q: null, O: null, W: null, D: null });
+    dayNumber: 0, nightNumber: 0, winner: null, endReason: null, M: null, X: null, C: null, K: null, N: null, S: null, G: null, Q: null, O: null, W: null, D: null, U: null });
 }
 
 /** A sealed ballot: stored privately, replaceable until the ballot closes; true once everyone has one. */

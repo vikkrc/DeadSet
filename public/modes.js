@@ -11,6 +11,7 @@ export const FAMILIES = [
   { id: 'reading', title: 'Reading the Room', sub: 'No hidden sides: read the people around you, and outguess them.' },
   { id: 'signs', title: 'Signs & Riddles', sub: 'Someone knows the secret and may only hint. Read the signs.' },
   { id: 'wager', title: 'Bluff & Wager', sub: 'Bury, bid and dare. A quick game of nerve.' },
+  { id: 'clock', title: 'Against the Clock', sub: 'Co-operative, under the clock. Talk fast, read carefully.' },
 ];
 
 /**
@@ -55,6 +56,10 @@ export const MODES = {
     prefix: 'G_', rematchReady: true, draw: 'coin', lobbyMood: 'gYard', unit: 'Turn', count: 'graverobbers.turnNo' },
   mimic: { family: 'signs', emblem: 'mimic', accent: '#a2b8a9', minutes: 10, tags: ['words','bluff','nodeath','quick','easy'], blurb: 'Everyone knows the place except the Mimic. Ask, answer, accuse. 4–12 players.', min: 4, max: 12,
     prefix: 'Q_', rematchReady: true, draw: 'fan', lobbyMood: 'qDeal', unit: 'Question', count: 'mimic.askCount', offset: 1 },
+  curse: { family: 'clock', emblem: 'curse', accent: '#a8423c', minutes: 20, tags: ['nodeath'], blurb: 'One of you holds a cursed reliquary; the rest hold its torn grimoire. Break every seal before the clock runs out. 3–10 players.', min: 3, max: 10,
+    prefix: 'U_', rematchReady: true, draw: null, lobbyMood: 'uWait', unit: 'Curse', count: 'curse.round' },
+  fragments: { family: 'clock', emblem: 'whispers', accent: '#a8423c', minutes: 20, tags: ['nodeath'], blurb: 'Everyone holds two seals and pages that only concern someone else\'s. Talk, all at once, before the clock runs out. 3–10 players.', min: 3, max: 10,
+    prefix: 'F_', rematchReady: true, draw: null, lobbyMood: 'uWait', unit: 'Curse', count: 'curse.round' },
   coffins: { family: 'wager', emblem: 'undertaker', accent: '#a3b4c2', minutes: 15, tags: ['bluff','nodeath','easy'], blurb: 'A quick bluffing game: bury gold, hide your curse, bid and dig. 3–10 players.', min: 3, max: 10,
     prefix: 'C_', rematchReady: true, draw: 'wheel', lobbyMood: 'cLobby', unit: 'Round', count: 'coffins.round', utility: { card: true, notes: '*' } },
 };

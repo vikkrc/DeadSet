@@ -7321,3 +7321,228 @@ body.is-board .moment .d-tally .k-disc.lg { width: calc(var(--tvu) * 96); height
 
 /* the word during play: the case card in the ornate frame */
 .d-case { border: 1px solid var(--gilt-2); border-image: var(--frame) 32 / 22px stretch; border-radius: 0; padding: 16px 20px; background: color-mix(in srgb, var(--ink-2) 85%, transparent); }
+
+/* ── The Curse and Fragmented Curse (CURSE.md): the reliquary, its seals, the torn grimoire ─────────────────── */
+/* Seals are objects drawn in sepia on vellum: brass, wax, glass and iron, each item in its own colour (set by the art). */
+.u-reliq { display: grid; gap: 10px; margin: 6px 0 8px; }
+.u-lid { display: block; width: 100%; height: auto; }
+.u-lidbody { fill: color-mix(in srgb, var(--gilt-2) 45%, var(--sepia)); stroke: var(--gilt); stroke-width: 1.5; }
+.u-moon { fill: var(--bone); stroke: var(--gilt); stroke-width: 1; }
+.u-moon.dark { fill: var(--ink); }
+.u-ins { fill: var(--bone); font: 600 22px/1 var(--mono); letter-spacing: 0.04em; text-anchor: middle; }
+.u-stub { fill: var(--bone); stroke: var(--sepia); }
+.u-stub-mark { fill: none; stroke: color-mix(in srgb, var(--bone) 35%, transparent); stroke-dasharray: 2 2; }
+.u-crack { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.u-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+.u-tile { position: relative; display: grid; justify-items: center; gap: 2px; padding: 4px 4px 6px; border: 1px solid var(--iron); border-radius: 3px; background: var(--ink-2); color: var(--bone-2); font: 500 11px/1.15 var(--text); text-align: center; cursor: pointer; }
+.u-tile.on { border-color: var(--gilt); color: var(--bone); box-shadow: inset 0 0 0 1px var(--gilt-2); }
+.u-tile.broken { opacity: 0.55; }
+.u-tile .wseal { position: absolute; top: 2px; right: 2px; }
+.u-tile .u-art { border-radius: 2px; }
+.u-focus { border: 1px solid var(--gilt-2); border-image: var(--frame) 32 / 22px stretch; padding: 16px 14px 12px; background: color-mix(in srgb, var(--ink-2) 85%, transparent); }
+.u-focus header { display: grid; gap: 2px; margin-bottom: 8px; text-align: center; }
+.u-focus header b { font: 400 24px/1.05 var(--black); color: var(--gilt); }
+.u-focus header small { font: italic 13px/1.3 var(--text); color: var(--ash); }
+.u-focus header em { font: 600 12px/1 var(--text); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ok); font-style: normal; }
+.u-focus.broken .u-art { opacity: 0.5; filter: grayscale(0.6); }
+
+.u-art { display: block; width: 100%; height: auto; border-radius: 3px; background: radial-gradient(120% 90% at 30% 20%, var(--vellum), var(--vellum-2)); box-shadow: inset 0 0 0 1px var(--paper-edge); }
+.u-art :is(path, circle, rect, ellipse, polygon) { stroke: var(--sepia); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.u-art text { fill: var(--sepia); font: 600 14px/1 var(--text); text-anchor: middle; stroke: none; }
+.u-art .u-hit { fill: transparent; stroke: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.u-art .u-hit:focus-visible { outline: none; stroke: var(--blood); stroke-dasharray: 3 3; }
+.u-sym { fill: none; stroke-width: 1.6; }
+.u-sym.u-onglass { stroke: var(--vellum); }
+.u-sym.u-stamp, .u-sym.u-inlay { stroke: var(--vellum); stroke-width: 1.4; }
+.u-rune { fill: none; stroke-width: 1.2; }
+.u-ord circle { fill: var(--blood); stroke: var(--vellum); }
+.u-ord text { fill: var(--vellum); font-size: 12px; }
+/* spirit box */
+.u-box { fill: color-mix(in srgb, var(--gilt-2) 55%, var(--sepia)); }
+.u-box-in { fill: var(--vellum); }
+.u-rivet { fill: var(--gilt); }
+.u-post { fill: var(--gilt-2); }
+.u-wire { fill: none; stroke-width: 5 !important; }
+.u-wire.sel { stroke-dasharray: 10 8; filter: drop-shadow(0 0 3px var(--blood)); }
+.u-threads .u-hit { fill: none; stroke: transparent; stroke-width: 22; pointer-events: stroke; }
+/* candles */
+.u-iron, .u-wick, .u-hook, .u-shaft, .u-arm { fill: none; stroke-width: 2.4; }
+.u-cup { fill: var(--gilt-2); }
+.u-flame { fill: var(--gilt); stroke: var(--rubric); stroke-width: 1; }
+.u-flame.sm { stroke-width: 0.6; }
+.u-smoke { fill: none; stroke: var(--ash); stroke-dasharray: 3 4; }
+/* tarot */
+.u-card-b { fill: var(--sepia); }
+.u-card-in { fill: var(--vellum); }
+.u-suit { fill: none; stroke-width: 1.4; }
+.u-num { font: 600 16px/1 var(--text); }
+.u-card.sel .u-card-b, .u-vial.sel .u-glass, .u-key.sel .u-bow, .u-grave.sel .u-stone, .u-weight.sel .u-wbody, .u-glassh.sel .u-glass { stroke: var(--blood) !important; stroke-width: 3; }
+.u-card.sel .u-card-b { fill: var(--blood); }
+/* mirror */
+.u-shard { stroke: var(--vellum); stroke-width: 1.5; opacity: 0.88; }
+.u-shard.sel { opacity: 1; stroke: var(--blood); stroke-width: 3; }
+.u-frame { fill: none; stroke: var(--gilt-2); stroke-width: 6 !important; }
+.u-frame.in { stroke-width: 2 !important; stroke: var(--sepia); }
+/* vials, keys, wax, graves, scales, ravens, portraits, hourglasses */
+.u-shelf, .u-ground, .u-branch, .u-wood { fill: none; stroke-width: 3; }
+.u-glass { fill: color-mix(in srgb, var(--vellum) 30%, transparent); }
+.u-liquid { stroke: none !important; opacity: 0.9; }
+.u-cork { fill: var(--sepia-2); }
+.u-key { fill: none; }
+.u-key :is(.u-bow, .u-shaft) { stroke: inherit; stroke-width: 4; fill: none; }
+.u-key .u-bow-in { stroke: inherit; fill: none; }
+.u-letter { fill: var(--vellum); }
+.u-fold { fill: none; }
+.u-waxseal.sel .u-waxbody { stroke: var(--blood); stroke-width: 3; }
+.u-stone { fill: color-mix(in srgb, var(--ash) 50%, var(--vellum)); }
+.u-year { font-size: 12px; }
+.u-wnum { fill: var(--vellum); font-size: 14px; }
+.u-bird { fill: var(--sepia); }
+.u-raven.sel .u-bird { stroke: var(--blood); stroke-width: 2.4; }
+.u-pframe { fill: none; stroke-width: 6 !important; }
+.u-canvas { fill: color-mix(in srgb, var(--sepia-2) 40%, var(--vellum)); }
+.u-sitter { fill: var(--sepia); }
+.u-portrait.sel .u-pframe { stroke: var(--blood) !important; }
+/* the talking board */
+.u-board { fill: color-mix(in srgb, var(--gilt-2) 35%, var(--vellum)); }
+.u-ol { font: 400 22px/1 var(--black); fill: color-mix(in srgb, var(--sepia) 45%, transparent); }
+.u-ol.glow { fill: var(--rubric); filter: drop-shadow(0 0 4px var(--gilt)); }
+.u-oyes { font-size: 11px; letter-spacing: 0.2em; }
+/* runes, the chalk circle */
+.u-runestone { fill: color-mix(in srgb, var(--ash) 45%, var(--vellum)); }
+.u-chalk { fill: none; stroke: var(--sepia-2); stroke-dasharray: 4 3; }
+.u-mark circle { fill: var(--vellum); stroke: var(--rubric); stroke-width: 2; }
+.u-pnum { font-size: 13px; }
+/* dials: the clock, the astrolabe, the compass */
+.u-dial { fill: var(--vellum); stroke-width: 3; }
+.u-dial.brass { fill: color-mix(in srgb, var(--gilt-2) 40%, var(--vellum)); }
+.u-dial.in { fill: none; stroke-width: 1; }
+.u-hour { font: 400 18px/1 var(--black); }
+.u-hour.sm { font-size: 15px; }
+.u-hour.sel { fill: var(--rubric); }
+.u-hand-h { stroke-width: 5; }
+.u-hand-m { stroke-width: 3; }
+.u-hand-ghost { stroke: var(--rubric); stroke-width: 4; stroke-dasharray: 5 4; }
+.u-pin { fill: var(--gilt); }
+.u-rete { fill: none; stroke-dasharray: 2 3; }
+.u-rose { fill: none; stroke-width: 2 !important; }
+.u-needle { fill: none; stroke: var(--rubric) !important; stroke-width: 4 !important; }
+/* organ, telegraph, rose window, lock, bell */
+.u-console { fill: color-mix(in srgb, var(--sepia-2) 70%, var(--sepia)); }
+.u-shaft { fill: var(--bone); }
+.u-knob, .u-grip { stroke-width: 2; }
+.u-stopn { fill: var(--vellum); font-size: 11px; }
+.u-slot { fill: var(--sepia); }
+.u-pane { opacity: 0.25; stroke: var(--sepia); stroke-width: 2; }
+.u-pane.lit { opacity: 1; filter: drop-shadow(0 0 4px var(--gilt)); }
+.u-glass .u-stopn, .u-art.u-glass text { fill: var(--sepia); }
+.u-lead { fill: none; stroke-width: 4 !important; }
+.u-shackle { fill: none; stroke-width: 14 !important; }
+.u-lockbody { stroke-width: 2; }
+.u-wheel { fill: var(--vellum); }
+.u-digit { font: 600 30px/1 var(--mono); }
+.u-step { fill: var(--sepia); }
+.u-bell { fill: color-mix(in srgb, var(--gilt-2) 60%, var(--sepia-2)); }
+.u-bell-lip { fill: none; stroke-width: 4; }
+.u-clapper { fill: var(--sepia); }
+.u-bellword { fill: var(--vellum); font: 600 18px/1 var(--text); letter-spacing: 0.2em; }
+.u-ribbon { stroke-width: 1; }
+.u-art.mini { pointer-events: none; }
+.u-art.mini text { display: none; }
+
+/* strikes: three cracks */
+.u-strikes { display: flex; justify-content: center; gap: 6px; margin: 2px 0 4px; }
+.u-strikes i { width: 18px; height: 18px; border: 1px solid var(--iron); border-radius: 50%; background: var(--ink-2); }
+.u-strikes i.hit { border-color: var(--blood); background: radial-gradient(circle, var(--blood) 0 40%, var(--wax) 70%); }
+.u-tabs { margin: 4px 0 6px; }
+
+/* the torn grimoire */
+.u-book, .u-heardlist { display: grid; gap: 10px; }
+.u-index { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.u-tab { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--gilt-2); border-radius: 2px; background: var(--ink-2); color: var(--bone-2); font: 500 13px/1 var(--text); cursor: pointer; }
+.u-tab .glyph { width: 14px; height: 14px; }
+.u-tab b { min-width: 18px; padding: 2px 5px; border-radius: 9px; background: var(--ink-3); color: var(--gilt); font-size: 11px; }
+.u-tab.on { border-color: var(--gilt); background: color-mix(in srgb, var(--gilt) 18%, var(--ink-2)); color: var(--bone); }
+.u-how { margin: 0; color: var(--ash); font-style: italic; }
+.u-page { padding: 16px 16px 12px; background: linear-gradient(var(--vellum), var(--vellum-2)); color: var(--sepia); border: 1px solid var(--paper-edge); border-image: var(--frame-ink) 32 / 18px stretch; box-shadow: inset 0 0 2em rgba(84, 54, 18, 0.2); }
+.u-page header { display: flex; align-items: baseline; gap: 10px; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid color-mix(in srgb, var(--sepia-2) 40%, transparent); }
+.u-initial { font: 400 34px/0.8 var(--black); color: var(--rubric); font-style: normal; }
+.u-page header b { font: 400 22px/1.05 var(--black); color: var(--sepia); }
+.u-rules { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.u-frag { display: grid; gap: 3px; padding: 6px 0 8px; border-bottom: 1px dashed color-mix(in srgb, var(--sepia-2) 35%, transparent); }
+.u-frag:last-child { border-bottom: 0; }
+.u-rn { font: 600 10px/1 var(--text); letter-spacing: 0.22em; text-transform: uppercase; color: var(--rubric); }
+.u-conds { display: grid; gap: 2px; }
+.u-cond { position: relative; padding-left: 14px; font: 500 15px/1.3 var(--text); }
+.u-cond::before { content: '·'; position: absolute; left: 4px; color: var(--rubric); }
+.u-act { font: 600 15px/1.3 var(--text); color: var(--sepia); }
+.u-frag.other .u-act { font-style: italic; }
+.u-heard { font: italic 11px/1 var(--text); color: var(--sepia-2); }
+.u-runerow { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 500 14px/1.3 var(--text); }
+.u-runerow i { font-style: normal; }
+
+/* between and after */
+.u-result { display: grid; justify-items: center; gap: 4px; margin: 20px 0; text-align: center; }
+.u-result b { font: 400 48px/1 var(--black); color: var(--gilt); }
+.u-result.taken b { color: var(--blood-ink); }
+.u-result p { margin: 0; color: var(--bone-2); }
+.u-hist { display: grid; gap: 6px; margin: 6px 0; padding: 0; list-style: none; }
+.u-hist li { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 8px; }
+.u-hist li .glyph { width: 18px; height: 18px; color: var(--gilt); }
+.u-hist b { font: 400 18px/1 var(--black); color: var(--bone); }
+.u-hist span { color: var(--ash); font-size: 14px; }
+.u-hist li.taken b { color: var(--blood-ink); }
+.u-sampler { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 12px; }
+
+/* TV · The Curse: the clock is the hero; beside it, every seal as an emblem, whole or broken, by who holds it. */
+.tvx .u-tvstage { display: grid; grid-template-columns: calc(var(--tvu) * 420) minmax(0, 1fr); gap: calc(var(--tvu) * 40); align-items: center; width: 100%; height: 100%; }
+.tvx .u-tvclock { position: relative; display: grid; place-items: center; width: calc(var(--tvu) * 400); height: calc(var(--tvu) * 400); }
+.tvx .u-tvclock svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.tvx .u-tvclock .trk { fill: none; stroke: var(--iron); stroke-width: 3; }
+.tvx .u-tvclock .burn { fill: none; stroke: var(--gilt); stroke-width: 4; stroke-dasharray: 100; transition: stroke-dashoffset var(--t-ui) linear; }
+.tvx .u-tvclock.quick .burn { stroke: var(--blood); }
+.tvx .u-tvclock > b { font: 400 calc(var(--tvu) * 110)/1 var(--black); color: var(--bone); }
+.tvx .u-tvclock .u-strikes { position: absolute; bottom: calc(var(--tvu) * 70); gap: calc(var(--tvu) * 14); }
+.tvx .u-tvclock .u-strikes i { width: calc(var(--tvu) * 30); height: calc(var(--tvu) * 30); }
+.tvx .u-tvseals { display: grid; gap: calc(var(--tvu) * 14); margin: 0; padding: 0; list-style: none; align-content: center; }
+.tvx .u-tvseals li { display: grid; grid-template-columns: auto calc(var(--tvu) * 180) minmax(0, 1fr); align-items: center; gap: calc(var(--tvu) * 14); }
+.tvx .u-tvseals li > b { font: 600 calc(var(--tvu) * 22)/1.1 var(--text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--bone-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tvx .u-tvseals li > span { display: flex; flex-wrap: wrap; gap: calc(var(--tvu) * 10); }
+.tvx .u-tvseal { display: inline-flex; align-items: center; gap: calc(var(--tvu) * 8); padding: calc(var(--tvu) * 8) calc(var(--tvu) * 14); border: 1px solid var(--gilt-2); background: var(--ink-2); color: var(--bone); font-style: normal; }
+.tvx .u-tvseal .glyph { width: calc(var(--tvu) * 32); height: calc(var(--tvu) * 32); color: var(--blood-ink); }
+.tvx .u-tvseal small { font: 500 calc(var(--tvu) * 26)/1 var(--text); }
+.tvx .u-tvseal.broken { border-color: var(--gilt); background: color-mix(in srgb, var(--gilt) 16%, var(--ink-2)); }
+.tvx .u-tvseal.broken .glyph { color: var(--gilt); }
+.tvx .u-tvres { display: grid; gap: calc(var(--tvu) * 8); margin: 0; padding: 0; list-style: none; }
+.tvx .u-tvres li { display: flex; justify-content: space-between; font: 500 calc(var(--tvu) * 22)/1.2 var(--text); color: var(--bone-2); }
+.tvx .u-tvres li.bound span { color: var(--gilt); }
+.tvx .u-tvres li.taken span { color: var(--blood-ink); }
+.tvx .u-tvend { display: grid; justify-items: center; gap: calc(var(--tvu) * 24); }
+.tvx .u-tvend .u-tvclock { width: calc(var(--tvu) * 240); height: calc(var(--tvu) * 240); }
+.tvx .u-tvend .u-tvclock .emblem { width: calc(var(--tvu) * 200); height: calc(var(--tvu) * 200); color: var(--gilt); }
+.tvx .u-tvend > b { font: 400 calc(var(--tvu) * 64)/1 var(--black); color: var(--bone); }
+.tvx .u-tvend .u-tvres { width: calc(var(--tvu) * 520); }
+.u-draft { margin: 8px 0 0; text-align: center; font: italic 14px/1.3 var(--text); color: var(--ash); }
+.u-draft b { font-style: normal; color: var(--bone); }
+.u-strikes small { align-self: center; margin-right: 4px; font: 600 10px/1 var(--text); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ash); }
+
+/* TV · The Curse: one card per holder (portrait, name, their seals as lines), cards in columns so ten fit. */
+.tvx .u-tvseals { grid-template-columns: repeat(auto-fill, minmax(calc(var(--tvu) * 320), 1fr)); gap: calc(var(--tvu) * 14) calc(var(--tvu) * 18); align-content: center; }
+.tvx .u-tvseals li { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: calc(var(--tvu) * 8) calc(var(--tvu) * 12); align-items: center; padding: calc(var(--tvu) * 12) calc(var(--tvu) * 16); border: 1px solid var(--gilt-2); background: color-mix(in srgb, var(--ink-2) 85%, transparent); }
+.tvx .u-tvseals li > span { grid-column: 1 / -1; display: grid; gap: calc(var(--tvu) * 6); }
+.tvx .u-tvseal { padding: 0; border: 0; background: none; gap: calc(var(--tvu) * 10); }
+.tvx .u-tvseal small { font: 500 calc(var(--tvu) * 22)/1.1 var(--text); }
+.tvx .u-tvseal .glyph { width: calc(var(--tvu) * 24); height: calc(var(--tvu) * 24); }
+.tvx .u-tvseal.broken { background: none; color: var(--gilt); }
+.tvx .u-tvseal.broken small { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--gilt) 60%, transparent); }
+
+.tvx .u-tvstage { grid-template-columns: calc(var(--tvu) * 340) minmax(0, 1fr); gap: calc(var(--tvu) * 30); }
+.tvx .u-tvstage > .u-tvclock { width: calc(var(--tvu) * 340); height: calc(var(--tvu) * 340); }
+.tvx .u-tvstage > .u-tvclock > b { font-size: calc(var(--tvu) * 92); }
+.tvx .u-tvstage > .u-tvclock .u-strikes { bottom: calc(var(--tvu) * 56); }
+.tvx .u-tvseals { grid-template-columns: repeat(auto-fill, minmax(calc(var(--tvu) * 300), 1fr)); gap: calc(var(--tvu) * 12) calc(var(--tvu) * 14); max-height: 100%; }
+.tvx .u-tvseals li { padding: calc(var(--tvu) * 10) calc(var(--tvu) * 14); gap: calc(var(--tvu) * 6) calc(var(--tvu) * 10); }
+.tvx .u-tvseals li > span { grid-column: auto; }
+.tvx .u-tvseals li > span:last-child { grid-column: 1 / -1; gap: calc(var(--tvu) * 4); }
+.tvx .u-tvseals li > b { font-size: calc(var(--tvu) * 20); }
+.tvx .u-tvseal small { font-size: calc(var(--tvu) * 21); }

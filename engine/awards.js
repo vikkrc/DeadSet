@@ -52,6 +52,7 @@ export function awardsFor(m, mode) {
   if (mode === 'omen' && m.O) awardsOmen(m, give);
   if (mode === 'mirror' && m.W) awardsMirror(m, give);
   if (mode === 'sketches' && m.D) awardsSketches(m, give);
+  if ((mode === 'curse' || mode === 'fragments') && m.U) awardsCurse(m, give);
   return out;
 }
 
@@ -178,6 +179,24 @@ function awardsSketches(m, give) {
   for (const h of hist) for (const t of Object.values(h.votes ?? {})) if (t !== h.forger) wrong[t] = (wrong[t] ?? 0) + 1;
   const honest = top(m, wrong, { min: 3 });
   if (honest) give('honest', honest, 'innocent', 'Too honest', ['{a} drew {n} votes and saw it all along.', { a: nameOf(m, honest), n: wrong[honest] }]);
+}
+
+function awardsCurse(m, give) {
+  const U = m.U;
+  // Steady hand: the Breaker of the fastest binding (The Curse), or whoever broke the most seals (Fragmented Curse).
+  if (U.variant === 'curse') {
+    const best = [...U.results].filter((r) => r.bound).sort((a, b) => b.left - a.left)[0];
+    if (best) give('steady', best.breaker, 'necro', 'Steady hand', ['{a} bound a curse with {n} seconds to spare.', { a: nameOf(m, best.breaker), n: Math.ceil(best.left / 1000) }]);
+  } else {
+    const by = top(m, tally(U.breaks.map((b) => b.by)), { min: 2 });
+    if (by) give('steady', by, 'medium', 'Steady hand', ['{a} broke {n} seals.', { a: nameOf(m, by), n: U.breaks.filter((b) => b.by === by).length }]);
+  }
+  // The Librarian: whose pages held the rule that broke the most seals.
+  const lib = top(m, tally(U.breaks.flatMap((b) => b.readers)), { min: 2 });
+  if (lib) give('librarian', lib, 'whispers', 'The Librarian', ['{a} held the right page {n} times.', { a: nameOf(m, lib), n: U.breaks.filter((b) => b.readers.includes(lib)).length }]);
+  // By a thread: a curse bound in its last fifteen seconds.
+  const close = U.results.find((r) => r.bound && r.left < 15000);
+  if (close && U.variant === 'curse') give('thread', close.breaker, 'hourglass', 'By a thread', ['{a} broke the last seal with {n} seconds left.', { a: nameOf(m, close.breaker), n: Math.ceil(close.left / 1000) }]);
 }
 
 function awardsMirror(m, give) {

@@ -9,6 +9,7 @@ import { Q_DEFAULTS, applyMimicPatch, validateMimic } from './mimic.js';
 import { O_DEFAULTS, applyOmenPatch, validateOmen } from './omen.js';
 import { W_DEFAULTS, applyMirrorPatch, validateMirror } from './mirror.js';
 import { D_DEFAULTS, applySketchPatch, validateSketches } from './sketches.js';
+import { U_DEFAULTS, applyCursePatch, validateCurse } from './curse.js';
 import {
   ROLES, PRESETS, RULE_CARDS, RULE_IDS, COPY_SENSITIVE, SCENARIO, MIN_PLAYERS, ABS_MAX_PLAYERS, LANGS,
   DREAM_WEIGHTS, DREAM_WEIGHT_MAX, SMALL_TABLE, STANDARD_EXTENDED, FULL_EXTENDED,
@@ -59,7 +60,8 @@ export function defaultSettings() {
       qIntro: 20, qRound: 480, qVote: 30, qGuess: 30, qFinal: 45,
       oShow: 8, oSecret: 40, oReveal: 12,
       wTalk: 75, wChoose: 30, wReveal: 12,
-      dWord: 12, dTurn: 15, dVote: 60, dGuess: 30, dReveal: 14 },
+      dWord: 12, dTurn: 15, dVote: 60, dGuess: 30, dReveal: 14,
+      uBrief: 12, uEnd: 12 },
     transport: 'in-person',
     revealOnDeath: false,
     endReveal: true,
@@ -110,6 +112,8 @@ export function defaultSettings() {
     w: { ...W_DEFAULTS, packs: [...W_DEFAULTS.packs] },
     // Criminal Sketches
     d: { ...D_DEFAULTS },
+    // The Curse and Fragmented Curse
+    u: { ...U_DEFAULTS },
   };
 }
 
@@ -123,7 +127,7 @@ export function applySettingsPatch(settings, patch = {}) {
   const s = structuredClone(settings);
   // Switching modes (Classic / Missions / Exorcism): each mode keeps its own
   // last preset and options, so going there and back loses nothing.
-  if (patch.mode && ['classic', 'missions', 'exorcism', 'coffins', 'carnival', 'midnight', 'seance', 'graverobbers', 'mimic', 'omen', 'mirror', 'sketches'].includes(patch.mode) && patch.mode !== modeOf(s.preset)) {
+  if (patch.mode && ['classic', 'missions', 'exorcism', 'coffins', 'carnival', 'midnight', 'seance', 'graverobbers', 'mimic', 'omen', 'mirror', 'sketches', 'curse', 'fragments'].includes(patch.mode) && patch.mode !== modeOf(s.preset)) {
     const from = modeOf(s.preset);
     s.memory = { ...(s.memory || {}) };
     s.memory[from] = { preset: s.preset, dreams: s.dreams, doomsday: s.doomsday, rules: structuredClone(s.rules) };
@@ -215,6 +219,7 @@ export function applySettingsPatch(settings, patch = {}) {
   if (patch.o) applyOmenPatch(s, patch.o);
   if (patch.w) applyMirrorPatch(s, patch.w);
   if (patch.d) applySketchPatch(s, patch.d);
+  if (patch.u) applyCursePatch(s, patch.u);
   if (typeof patch.twins === 'boolean') s.twins = patch.twins;
   if (typeof patch.sideMissions === 'boolean') s.sideMissions = patch.sideMissions;
   if (patch.missionCards !== undefined) s.missionCards = clampInt(patch.missionCards, 0, 2, 1);
@@ -324,6 +329,7 @@ export function validateSetup(n, settings, players = []) {
   if (PRESETS[settings.preset]?.omen) return validateOmen(n, settings);
   if (PRESETS[settings.preset]?.mirror) return validateMirror(n, settings);
   if (PRESETS[settings.preset]?.sketches) return validateSketches(n, settings);
+  if (PRESETS[settings.preset]?.curse || PRESETS[settings.preset]?.fragments) return validateCurse(n, settings);
   const errors = [];
   const warnings = [];
   const preset = PRESETS[settings.preset];

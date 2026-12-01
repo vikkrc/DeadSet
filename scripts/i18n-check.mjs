@@ -2,6 +2,7 @@
 // English key, and content tables must have the same shape as engine/content.js.
 import { SIDE_MISSIONS } from '../engine/sidemissions.js';
 import { DILEMMAS } from '../public/dilemmas.js';
+import { VOCAB } from '../public/cursebank.js';
 import { ROLES, DREAMS, RULE_CARDS, PRESETS, SCENARIO, PRODUCTS, LANGS, MISSION_CARDS, MISSION_STORY } from '../engine/content.js';
 
 let bad = 0;
@@ -33,6 +34,12 @@ for (const code of LANGS.filter((c) => c !== 'en')) {
     else if (new Set(tr.slice(1, 4)).size !== 3) err(`dilemma ${x.id}: answers not distinct`);
   }
   if (!d.and) err('and missing');
+  // The Curse: every grimoire word, with the same placeholders.
+  for (const [k, v] of Object.entries(VOCAB)) {
+    const tr = d.curse?.[k];
+    if (!tr) err(`curse ${k} missing`);
+    else if (ph(tr) !== ph(v)) err(`curse ${k}: placeholders differ`);
+  }
 }
 console.log(bad ? `${bad} problem(s)` : 'translations ok');
 process.exitCode = bad ? 1 : 0;

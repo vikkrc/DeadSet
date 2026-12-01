@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const BASE = `http://localhost:${process.env.PORT || 3123}`;
-const MODES = process.argv.slice(2).length ? process.argv.slice(2) : ['classic', 'missions', 'exorcism', 'coffins', 'carnival', 'midnight', 'seance', 'graverobbers', 'mimic', 'omen', 'mirror', 'sketches'];
+const MODES = process.argv.slice(2).length ? process.argv.slice(2) : ['classic', 'missions', 'exorcism', 'coffins', 'carnival', 'midnight', 'seance', 'graverobbers', 'mimic', 'omen', 'mirror', 'sketches', 'curse', 'fragments'];
 const SAMPLES = +(process.env.SAMPLES || 14);
 const EVERY = +(process.env.EVERY || 2500);
 const OUT = process.env.OUT || '';
