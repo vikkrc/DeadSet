@@ -34,10 +34,14 @@ Everything else in Dead Set sends a full snapshot per change. A stroke cannot tr
 
 ## Screens
 
-- **Phone:** the case file (category, and the word behind a tap), the sheet full width when it is your turn, the order of artists in their inks; at the vote, the sketch small and the suspects as a grid; a caught Forger picks from eight word cards.
+- **Phone:** the case file (a manila folder: tap it and the cover swings half open while the statement slides out with the word; for the Forger, a blacked-out page), then during play the word in an ornate frame behind a tap, the sheet full width when it is your turn, the order of artists in their inks; at the vote, the sketch small and the suspects as a grid; a caught Forger picks from eight word cards.
 - **TV:** the sheet as the hero, the table beside it with each seat ringed in its ink and the turn bead on the artist, the Now card and the score ledger. Strokes appear live, in pencil.
 - **Scenes:** the sketch's number, category and first artist; the table pointing (the tally, then the accused); the reveal (the word, the Forger, the sketch drawn again).
 - **Privacy:** the TV never shows the word before the reveal; the Forger's phone looks the same as a Witness's until it is opened; the quill sound follows a stroke's length, never what it draws.
+
+## Keepsakes
+
+At each reveal, and for every sketch on the end screen, a phone can save the sketch as an image (`drawSketchCard` in `public/share.js`): the drawing on vellum in its inks, the word, how the round ended, and the Dead Set wordmark and seal. It is shared where the phone can, downloaded elsewhere.
 
 ## Bots
 
@@ -45,4 +49,4 @@ Practice bots draw a random smooth walk that stays on the sheet, point at random
 
 ## Not built yet
 
-- *Veil the sheet* (the host hides a drawing on the TV for the rest of the round) and the PNG export of the best drawing for the evening's front page (design §3.6, items 6–7).
+- *Veil the sheet* (the host hides a drawing on the TV for the rest of the round; design §3.6, item 7).
