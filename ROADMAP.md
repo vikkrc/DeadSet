@@ -133,6 +133,7 @@ Other Missions ideas kept for later:
 | **Hidden Allegiances** | Classic Dead Set, Missions | Secret sides; a town hunts its killers over days and votes |
 | **Changing Hands** | Carnival, Midnight | Role cards change owners in secret; memory and bluff |
 | **Signs & Riddles** | Exorcism, Séance, Graverobbers, Mimic, Criminal Sketches | One side knows the secret and may only hint |
+| **Against the Clock** | The Curse, Fragmented Curse | Co-operative, under a clock: one shared bank of 23 seals and a torn grimoire |
 | **Reading the Room** | The Omen, The Mirror (Beta 9) | No hidden sides: read the people around you and outguess them |
 | **Bluff & Wager** | Coffins | Bury, bid and dare: a quick game of nerve |
 
@@ -162,7 +163,7 @@ Séance needed by far the most new art, so it moved back behind the lighter mode
 | 18 | **Lifeboat** | Survival with a traitor; a lot still to design | Pitch, needs design |
 | 19 | **The big final update:** The Wake (8–25 players) or Hollow Manor | The last big game before release | Pitch |
 
-**Worked out in detail (2026-12-01):** Treasure Hunters, The Ritual, The Vault, Sketches (named *Ectoplasm* there, built as **Criminal Sketches**, SKETCHES.md) and two new co-operative modes, **The Binding** (one player breaks a curse while the others hold a scattered grimoire) and **Poltergeist** (everyone has controls and orders for each other's controls), with the new technology they need: see **design/NEXT-SIX-MODES.md**. Design only; not scheduled yet.
+**Worked out in detail (2026-12-01):** Treasure Hunters, The Ritual, The Vault, Sketches (named *Ectoplasm* there, built as **Criminal Sketches**, SKETCHES.md) and two new co-operative modes, **The Binding** (one player breaks a curse while the others hold a scattered grimoire; built as **The Curse**, CURSE.md) and **Poltergeist** (everyone has controls and orders for each other's controls; built as **Fragmented Curse**, everyone holding seals and pages of each other's, CURSE.md), with the new technology they need: see **design/NEXT-SIX-MODES.md**. Treasure Hunters, The Ritual and The Vault are design only, not scheduled yet.
 
 **Next: a polish pass across the game (before Beta 10).** Preceded by the consistency pass (design/deadset-consistency/CONSISTENCY-PASS.md, all 11 steps done).
 - **The lobby, guided** · done: every lobby walks through the same numbered steps (the game, how it works, the deck, its rules, the table, the timers); every mode has a "How it works" explainer; each mode's switches sit under one Rules heading; a guest sees only the chosen mode.
