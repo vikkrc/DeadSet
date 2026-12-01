@@ -607,5 +607,23 @@ export default {
 <li>Vyhrává nejlepší čtenář; při rovnosti se vítězství dělí.</li>
 </ul>`,
     mirrorOpts: `<p>Kromě časovačů žádné přepínače. Až bude víc balíčků dilemat, lobby vám dovolí vybrat, ze kterých se osm táhne.</p>`,
+    sketchesSetup: `<p>5–10 hráčů, asi 15 minut. U stolu vzniká policejní portrét, čára po čáře. Každý Svědek tu věc viděl a čte její jméno na telefonu. Jeden hráč, Padělatel, neviděl nic: zná jen kategorii a musí kreslit, jako by věděl.</p>
+<p>Každé slovo jde nakreslit: pojmy, počasí, zvuky a barvy vypadly. Slova jsou v jazyce stolu, proto během hry každý telefon ukazuje jazyk stolu.</p>`,
+    sketchesLoop: `<ol>
+<li><b>Přečti si slovo.</b> Zakryj obrazovku a klepni na spis. Kategorie je veřejná, slovo ne.</li>
+<li><b>Každý jednu čáru.</b> Od náhodného prvního kreslíře, v pořadí sezení, každý nakreslí na telefonu jednu souvislou čáru: prst dolů, kresli, prst nahoru, nejvýš šest vteřin inkoustu. Všichni ji živě vidí na televizi i ostatních telefonech. Mezi tahy se radíte. Obvykle tužka obejde stůl dvakrát.</li>
+<li><b>Ukaž na Padělatele.</b> Každý tajně ukáže na jiného hráče. Jediný hráč s nejvíce hlasy je obviněn; při rovnosti Padělatel uteče.</li>
+<li><b>Jeden tip.</b> Chycený Padělatel může ještě uhodnout slovo z osmi slov kategorie.</li>
+<li><b>Odhalení:</b> slovo, Padělatel a portrét nakreslený znovu, čáru po čáře.</li>
+</ol>
+<p>Další portrét má nové slovo a nového Padělatele; nikdo není Padělatelem dvakrát po sobě.</p>`,
+    sketchesWin: `<ul>
+<li>Padělatel uteče (není obviněn, nebo je obviněn někdo jiný): Padělatel +2.</li>
+<li>Chycen, ale uhodne slovo: Padělatel +1.</li>
+<li>Chycen a splete se: každý Svědek +1.</li>
+<li>Svědek, který ukázal na Padělatele: +1 navíc, ať se stane cokoli.</li>
+<li>Po posledním portrétu vyhrává nejvíc bodů; při rovnosti se vítězství dělí.</li>
+</ul>`,
+    sketchesOpts: `<p><b>Portréty:</b> 3, 4 nebo 5 kol. <b>Čar na hráče:</b> kolikrát obejde tužka stůl u každého portrétu (1–3). Časovače pro čtení slova, každou čáru, ukazování, tip Padělatele a odhalení. Čára, které dojde čas, propadá; tužka putuje dál.</p>`,
   },
 };

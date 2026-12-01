@@ -336,13 +336,32 @@ export const GUIDE_EN = {
 <li>The best reader wins; ties share the victory.</li>
 </ul>`,
   mirrorOpts: `<p>No switches beyond the timers. When more dilemma packs exist, the lobby lets you choose which ones the eight are drawn from.</p>`,
+  // ── Criminal Sketches ──
+  sketchesSetup: `<p>5–10 players, about 15 minutes. A police sketch is drawn at the table, one line at a time. Every Witness saw the thing and reads its name on their phone. One player, the Forger, saw nothing: they read only the category, and must draw as if they knew.</p>
+<p>Every word can be drawn: words that are ideas, weather, sounds or colours are left out. The words come in the table's language, so every phone shows the table's language during the game.</p>`,
+  sketchesLoop: `<ol>
+<li><b>Read your word.</b> Shield your screen and tap the case file. The category is public; the word is not.</li>
+<li><b>One stroke each.</b> From a random first artist, in seat order, each player draws one continuous line on their phone: finger down, draw, finger up, at most six seconds of ink. Everyone sees it appear live on the TV and the other phones. Talk between turns. Usually the pencil goes round the table twice.</li>
+<li><b>Point at the Forger.</b> Everyone secretly points at one other player. A single player with the most votes is accused; a tie lets the Forger go.</li>
+<li><b>One guess.</b> A caught Forger may still name the word, choosing from eight words of the category.</li>
+<li><b>The reveal:</b> the word, the Forger, and the sketch drawn again, stroke by stroke.</li>
+</ol>
+<p>The next sketch has a new word and a new Forger; nobody is the Forger twice in a row.</p>`,
+  sketchesWin: `<ul>
+<li>The Forger gets away (not accused, or someone else accused): Forger +2.</li>
+<li>Caught, but names the word: Forger +1.</li>
+<li>Caught and wrong: every Witness +1.</li>
+<li>A Witness who pointed at the Forger: +1 more, whatever happens.</li>
+<li>After the last sketch the most points wins; ties share the victory.</li>
+</ul>`,
+  sketchesOpts: `<p><b>Sketches:</b> 3, 4 or 5 rounds. <b>Strokes per player:</b> how many times the pencil goes round the table for each sketch (1–3). Timers for reading the word, each stroke, pointing, the Forger's guess and the reveal. A stroke that runs out of time is lost; the pencil passes on.</p>`,
 };
 
 /** The guide's chapters (polish pass): the basics describe the platform; then every game, Classic
  * included, has its own chapter laid out like a rule book: at a glance, how it works, setup, the cast,
  * how a game goes, winning and scores, lobby options. */
 const GAME_KEY = { graverobbers: 'grave' };
-const PLAIN_CAST = { missions: 'missions', exorcism: 'exorcism', seance: 'seance', graverobbers: 'graverobbers', mimic: 'mimic' };
+const PLAIN_CAST = { missions: 'missions', exorcism: 'exorcism', seance: 'seance', graverobbers: 'graverobbers', mimic: 'mimic', sketches: 'sketches' };
 
 export function renderGuide(c, { glyph, dreamGlyph, esc, t, roleF, dreamF, ruleF, presetF, tx, mcardF, FAMILIES, MODES, howFor = () => '', castFor = () => '', chapter = 'basics', cover = null }) {
   const G = { ...GUIDE_EN, ...(tx('guide', null) ?? {}) };

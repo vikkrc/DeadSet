@@ -160,6 +160,7 @@ export function publicView(m, now = Date.now()) {
   if (m.D && m.phase !== 'LOBBY') v.sketches = sketchesPublic(m);
   if (m.phase === 'LOBBY' && m.oScores) v.oScores = m.oScores;
   if (m.phase === 'LOBBY' && m.wScores) v.wScores = m.wScores;
+  if (m.phase === 'LOBBY' && m.dScores) v.dScores = m.dScores;
   if (m.xScores && Object.keys(m.xScores).length) v.xScores = m.xScores;
   // The end-of-game recap reveals every action, so it follows the role reveal.
   if (revealAll && m.history?.length) v.recap = m.history;

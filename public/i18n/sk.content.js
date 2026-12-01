@@ -607,5 +607,23 @@ export default {
 <li>Vyhráva najlepší čitateľ; pri rovnosti sa víťazstvo delí.</li>
 </ul>`,
     mirrorOpts: `<p>Okrem časovačov žiadne prepínače. Keď bude viac balíkov dilem, lobby vám dovolí vybrať, z ktorých sa osem ťahá.</p>`,
+    sketchesSetup: `<p>5–10 hráčov, asi 15 minút. Pri stole vzniká policajný portrét, čiara po čiare. Každý Svedok tú vec videl a číta jej meno na telefóne. Jeden hráč, Falšovateľ, nevidel nič: pozná len kategóriu a musí kresliť, akoby vedel.</p>
+<p>Každé slovo sa dá nakresliť: pojmy, počasie, zvuky a farby vypadli. Slová sú v jazyku stola, preto počas hry každý telefón ukazuje jazyk stola.</p>`,
+    sketchesLoop: `<ol>
+<li><b>Prečítaj si slovo.</b> Zakry obrazovku a ťukni na spis. Kategória je verejná, slovo nie.</li>
+<li><b>Každý jednu čiaru.</b> Od náhodného prvého kresliara, v poradí sedenia, každý nakreslí na telefóne jednu súvislú čiaru: prst dole, kresli, prst hore, najviac šesť sekúnd atramentu. Všetci ju naživo vidia na televízore aj ostatných telefónoch. Medzi ťahmi sa radíte. Zvyčajne ceruzka obíde stôl dvakrát.</li>
+<li><b>Ukáž na Falšovateľa.</b> Každý tajne ukáže na iného hráča. Jediný hráč s najviac hlasmi je obvinený; pri rovnosti Falšovateľ ujde.</li>
+<li><b>Jeden tip.</b> Chytený Falšovateľ môže ešte uhádnuť slovo z ôsmich slov kategórie.</li>
+<li><b>Odhalenie:</b> slovo, Falšovateľ a portrét nakreslený znova, čiaru po čiare.</li>
+</ol>
+<p>Ďalší portrét má nové slovo a nového Falšovateľa; nikto nie je Falšovateľom dvakrát po sebe.</p>`,
+    sketchesWin: `<ul>
+<li>Falšovateľ ujde (nie je obvinený, alebo je obvinený niekto iný): Falšovateľ +2.</li>
+<li>Chytený, ale uhádne slovo: Falšovateľ +1.</li>
+<li>Chytený a pomýli sa: každý Svedok +1.</li>
+<li>Svedok, ktorý ukázal na Falšovateľa: +1 navyše, nech sa stane čokoľvek.</li>
+<li>Po poslednom portréte vyhráva najviac bodov; pri rovnosti sa víťazstvo delí.</li>
+</ul>`,
+    sketchesOpts: `<p><b>Portréty:</b> 3, 4 alebo 5 kôl. <b>Čiar na hráča:</b> koľkokrát obíde ceruzka stôl pri každom portréte (1–3). Časovače na čítanie slova, každú čiaru, ukazovanie, tip Falšovateľa a odhalenie. Čiara, ktorej dôjde čas, prepadá; ceruzka putuje ďalej.</p>`,
   },
 };

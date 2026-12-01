@@ -4838,6 +4838,11 @@ body[data-mode='mirror']:not([data-time='night']) {
   --ink: #0a0b0d; --ink-2: #121418; --ink-3: #1c1f25; --iron: #363b45;
   --glow: rgba(170, 190, 220, 0.12); --accent: #bccadb;
 }
+/* Criminal Sketches: graphite and a sepia case-file accent. */
+body[data-mode='sketches']:not([data-time='night']) {
+  --ink: #0c0b0a; --ink-2: #151311; --ink-3: #201d1a; --iron: #3d3833;
+  --glow: rgba(200, 160, 120, 0.12); --accent: #c99a6e;
+}
 /* Where the accent shows: the header rule and its emblem, the chosen mode card, the TV's phase rule. */
 .topbar { border-bottom-color: color-mix(in srgb, var(--accent) 45%, var(--iron)); }
 .topbar .tb-emblem { color: var(--accent); }
@@ -7172,3 +7177,104 @@ button.tvx-bell:hover, button.tvx-bell:focus-visible { border-color: var(--gilt-
 .ring > .b-threads { z-index: 1; }
 .ring > .ring-center { z-index: 2; }
 .b-threads path { stroke-linejoin: round; }
+
+/* ── Criminal Sketches (SKETCHES.md): the case file, the sheet, the pointing ─────────────────────────── */
+/* Every stroke is drawn in its artist's ink (--pen, set per seat by public/ink.js) on vellum under a pencil filter. */
+.d-case { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 14px; width: 100%; margin: 4px 0 8px; padding: 10px 14px; text-align: left;
+  background: var(--ink-2); color: var(--bone); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--iron)); border-radius: 4px; cursor: pointer; }
+.d-case-k { grid-column: 1; font: 600 10px/1 var(--text); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ash); }
+.d-case-cat { grid-column: 1; font: 400 22px/1.05 var(--black); color: var(--accent); }
+.d-case-w { grid-column: 2; grid-row: 1 / span 2; text-align: right; }
+.d-case-w b { display: block; font: 600 22px/1.1 var(--text); color: var(--bone); }
+.d-case-w em { font: italic 14px/1.2 var(--text); color: var(--ash); }
+.d-case-w small { display: block; max-width: 22ch; margin-top: 2px; font-size: 12px; line-height: 1.25; color: var(--ash); }
+.d-case.big { grid-template-columns: 1fr; justify-items: center; gap: 6px; padding: 28px 18px 30px; text-align: center; }
+.d-case.big .d-case-cat { font-size: 34px; }
+.d-case.big .d-case-w { grid-column: 1; grid-row: auto; display: grid; place-items: center; min-height: 84px; margin-top: 12px; text-align: center; }
+.d-case.big .d-case-w b { font-size: 40px; }
+.d-case.big .d-case-w small { max-width: 28ch; font-size: 14px; }
+.d-case.open .d-case-w b { animation: d-show var(--t-card) var(--ease) both; }
+@keyframes d-show { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+.d-sheet { position: relative; width: min(100%, 58vh); aspect-ratio: 1; margin: 6px auto; border-radius: 3px; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: radial-gradient(120% 90% at 30% 20%, var(--vellum), var(--vellum-2)); box-shadow: inset 0 0 0 1px var(--paper-edge), 0 18px 36px -18px #000; }
+.d-sheet.small { width: min(72%, 32vh); }
+.d-sheet.lobby { width: min(62%, 220px); margin: 10px auto 14px; }
+.d-sheet.can-draw { cursor: crosshair; box-shadow: inset 0 0 0 1px var(--paper-edge), 0 0 0 2px var(--gilt), 0 18px 36px -18px #000; }
+.d-corners { position: absolute; inset: 9px; pointer-events: none; opacity: 0.55;
+  background: linear-gradient(var(--sepia-2), var(--sepia-2)) top left / 16px 1px no-repeat, linear-gradient(var(--sepia-2), var(--sepia-2)) top left / 1px 16px no-repeat,
+    linear-gradient(var(--sepia-2), var(--sepia-2)) top right / 16px 1px no-repeat, linear-gradient(var(--sepia-2), var(--sepia-2)) top right / 1px 16px no-repeat,
+    linear-gradient(var(--sepia-2), var(--sepia-2)) bottom left / 16px 1px no-repeat, linear-gradient(var(--sepia-2), var(--sepia-2)) bottom left / 1px 16px no-repeat,
+    linear-gradient(var(--sepia-2), var(--sepia-2)) bottom right / 16px 1px no-repeat, linear-gradient(var(--sepia-2), var(--sepia-2)) bottom right / 1px 16px no-repeat; }
+.d-ink { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 3px; }
+.d-ink path { fill: none; stroke: var(--pen); stroke-linecap: round; stroke-linejoin: round; }
+.d-ink .d-strokes path.last { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--pen) 55%, transparent)); }
+.d-ink .d-live { opacity: 0.95; }
+/* The reveal: the sketch draws itself again, stroke after stroke, in about five seconds. */
+.d-ink.replay .d-strokes path:not(.d-live) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: d-replay var(--t-slow) var(--ease) forwards; animation-delay: calc(400ms + var(--i) * 5000ms / max(var(--n), 1)); }
+@keyframes d-replay { to { stroke-dashoffset: 0; } }
+.d-inkbar { position: absolute; left: 12px; right: 12px; bottom: 6px; height: 3px; border-radius: 2px; background: var(--sepia-2); opacity: 0.3; transform-origin: left center; pointer-events: none; }
+.d-sheet.inking .d-inkbar { opacity: 0.85; animation: d-ink var(--ink-ms, 6000ms) linear forwards; }
+@keyframes d-ink { to { transform: scaleX(0); } }
+
+.d-turn { margin: 4px 0 2px; text-align: center; }
+.d-turn h2 { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 4px 0 2px; font: 400 26px/1.1 var(--serif); color: var(--bone); }
+.d-turn.me h2 { color: var(--gilt); }
+.d-turn.caught h2 { color: var(--blood-ink); }
+.d-turn .k-disc { box-shadow: 0 0 0 2px var(--pen, transparent); }
+.d-turn p { margin: 0; font-size: 14px; color: var(--ash); }
+
+.d-order { display: grid; justify-items: center; gap: 6px; margin: 8px 0 4px; }
+.d-order ol { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.d-order li { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border: 1px solid color-mix(in srgb, var(--pen) 55%, var(--iron)); border-radius: 999px; font: 500 13px/1 var(--text); color: var(--bone-2); transition: opacity var(--t-ui) var(--ease), background-color var(--t-ui) var(--ease); }
+.d-order li .k-disc { box-shadow: 0 0 0 2px var(--pen); }
+.d-order li.now { background: color-mix(in srgb, var(--pen) 32%, var(--ink-2)); border-color: var(--pen); color: var(--bone); }
+.d-order li.past { opacity: 0.45; }
+.d-lap { font: 600 10px/1 var(--text); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ash); }
+
+.d-suspects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 6px; }
+.d-suspect { position: relative; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; text-align: left; cursor: pointer;
+  background: var(--ink-2); color: var(--bone); border: 1px solid var(--iron); border-left: 4px solid var(--pen); border-radius: 4px; font: 500 16px/1.1 var(--text); }
+.d-suspect b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.d-suspect.sel { border-color: var(--blood); border-left-color: var(--pen); box-shadow: inset 0 0 0 1px var(--blood); }
+.d-suspect .wseal { margin-left: auto; }
+
+.d-words { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.d-wordc { display: grid; place-items: center; min-height: 48px; padding: 8px; text-align: center; border: 0; border-radius: 3px; cursor: default;
+  background: var(--vellum); color: var(--sepia); box-shadow: inset 0 0 0 1px var(--paper-edge); font: 600 17px/1.15 var(--text); }
+button.d-wordc { cursor: pointer; }
+.d-wordc.sel { box-shadow: inset 0 0 0 2px var(--blood), 0 0 0 2px var(--blood); }
+.d-wordc.truth { background: var(--gilt); }
+.d-wordc.wrong { color: var(--rubric); text-decoration: line-through; }
+
+.d-verdict { display: grid; justify-items: center; gap: 6px; margin: 4px 0; text-align: center; }
+.d-stamp { font: 400 44px/1 var(--black); color: var(--accent); }
+.d-verdict p { display: flex; align-items: center; gap: 8px; margin: 0; max-width: 30ch; font-size: 15px; color: var(--bone-2); text-align: left; }
+.d-verdict p small { color: var(--ash); }
+.d-gain { font: 600 20px/1 var(--text); font-style: normal; color: var(--ash); }
+.d-gain.up { color: var(--gilt); }
+
+.d-tally { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin: 14px 0 4px; }
+.d-tally span { display: grid; justify-items: center; gap: 6px; animation: d-show var(--t-card) var(--ease) both; animation-delay: calc(var(--i) * var(--t-stagger)); }
+.d-tally .k-disc { box-shadow: 0 0 0 3px var(--pen); }
+.d-tally b { font: 600 28px/1 var(--text); color: var(--bone-2); }
+.d-tally .top b { color: var(--blood-ink); }
+.m-sub.d-first, .m-sub.d-forger { display: inline-flex; align-items: center; gap: 10px; }
+.d-first .k-disc { box-shadow: 0 0 0 2px var(--pen); }
+.d-scene-sheet { width: 100%; }
+.d-sheet.scene { width: min(44vh, 100%, 400px); }
+.d-hist { display: grid; gap: 6px; margin: 6px 0; padding: 0; list-style: none; }
+.d-hist li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; gap: 8px; }
+.d-hist b { font: 600 16px/1.2 var(--text); color: var(--bone); }
+.d-hist small { color: var(--ash); }
+
+/* TV · Criminal Sketches: the sheet is the hero, the table with each seat's ink beside it. */
+.tvx .d-duo { grid-template-columns: calc(var(--tvu) * 400) minmax(0, 1fr); }
+.tvx .d-duo .duo-h { container-type: size; }
+.tvx .d-sheet.tv { width: min(100cqw, 100cqh); max-width: none; margin: 0; box-shadow: inset 0 0 0 1px var(--paper-edge), 0 calc(var(--tvu) * 30) calc(var(--tvu) * 60) -30px #000; }
+.tvx .d-sheet.tv .d-corners { inset: calc(var(--tvu) * 16); }
+.tvx.dboard .ring .tok-disc { outline: calc(var(--tvu) * 3 * var(--pen-w, 1)) solid var(--pen); outline-offset: calc(var(--tvu) * 3); }
+.tvx .d-words { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--tvu) * 8); margin: 0; }
+.tvx .d-wordc { min-height: calc(var(--tvu) * 44); padding: calc(var(--tvu) * 6) calc(var(--tvu) * 8); font-size: calc(var(--tvu) * 22); }
+body.is-board .moment .d-sheet.scene { width: calc(var(--tvu) * 330); }
+body.is-board .moment .d-tally .k-disc.lg { width: calc(var(--tvu) * 96); height: calc(var(--tvu) * 96); }

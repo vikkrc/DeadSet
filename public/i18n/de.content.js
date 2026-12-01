@@ -607,5 +607,23 @@ export default {
 <li>Wer am besten liest, gewinnt; Gleichstand teilt den Sieg.</li>
 </ul>`,
     mirrorOpts: `<p>Keine Schalter außer den Timern. Sobald es mehr Dilemma-Pakete gibt, lässt euch die Lobby wählen, aus welchen die acht gezogen werden.</p>`,
+    sketchesSetup: `<p>5–10 Spieler, etwa 15 Minuten. Am Tisch entsteht ein Phantombild, Strich für Strich. Jeder Zeuge hat das Ding gesehen und liest seinen Namen auf dem Handy. Ein Spieler, der Fälscher, hat nichts gesehen: Er kennt nur die Kategorie und muss zeichnen, als wüsste er Bescheid.</p>
+<p>Jedes Wort lässt sich zeichnen: Begriffe, Wetter, Geräusche und Farben fehlen. Die Wörter kommen in der Sprache des Tisches, daher zeigt jedes Handy während des Spiels diese Sprache.</p>`,
+    sketchesLoop: `<ol>
+<li><b>Lies dein Wort.</b> Schirm den Bildschirm ab und tippe auf die Akte. Die Kategorie ist öffentlich, das Wort nicht.</li>
+<li><b>Jeder einen Strich.</b> Ab einem zufälligen ersten Zeichner, in Sitzreihenfolge, zeichnet jeder eine durchgehende Linie auf dem Handy: Finger auf, zeichnen, Finger hoch, höchstens sechs Sekunden Tinte. Alle sehen sie live auf dem Fernseher und den anderen Handys. Zwischen den Zügen wird geredet. Meist geht der Stift zweimal um den Tisch.</li>
+<li><b>Zeig auf den Fälscher.</b> Alle zeigen geheim auf einen anderen Spieler. Wer allein die meisten Stimmen hat, ist beschuldigt; bei Gleichstand entkommt der Fälscher.</li>
+<li><b>Ein Versuch.</b> Ein ertappter Fälscher darf das Wort noch nennen, aus acht Wörtern der Kategorie.</li>
+<li><b>Die Auflösung:</b> das Wort, der Fälscher und das Bild, noch einmal Strich für Strich gezeichnet.</li>
+</ol>
+<p>Das nächste Bild hat ein neues Wort und einen neuen Fälscher; niemand ist zweimal hintereinander Fälscher.</p>`,
+    sketchesWin: `<ul>
+<li>Der Fälscher entkommt (nicht beschuldigt, oder jemand anderes): Fälscher +2.</li>
+<li>Ertappt, nennt aber das Wort: Fälscher +1.</li>
+<li>Ertappt und falsch: jeder Zeuge +1.</li>
+<li>Ein Zeuge, der auf den Fälscher gezeigt hat: +1 extra, was auch geschieht.</li>
+<li>Nach dem letzten Bild gewinnen die meisten Punkte; Gleichstand teilt den Sieg.</li>
+</ul>`,
+    sketchesOpts: `<p><b>Bilder:</b> 3, 4 oder 5 Runden. <b>Striche pro Spieler:</b> wie oft der Stift pro Bild um den Tisch geht (1–3). Timer fürs Wortlesen, jeden Strich, das Zeigen, den Versuch des Fälschers und die Auflösung. Ein Strich, dem die Zeit ausgeht, verfällt; der Stift wandert weiter.</p>`,
   },
 };

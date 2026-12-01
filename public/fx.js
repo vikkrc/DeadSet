@@ -161,6 +161,8 @@ const SOUNDS = {
   },
   standDrum: (a) => [0, 0.32, 0.64, 1.1].forEach((at, i) => { tone(a, { freq: 110, to: 58, dur: 0.5, gain: i === 3 ? 0.4 : 0.28, at }); noise(a, { dur: 0.08, gain: 0.12, freq: 240, at }); }),
   approve: (a) => { bell(a, 783.99, 0, 0.07, 1.4); bell(a, 1046.5, 0.1, 0.06, 1.6); },
+  // Graphite on paper: a short dry scratch (the ink's length sets how often, never its shape).
+  quill: (a) => { noise(a, { dur: 0.09, gain: 0.05, type: 'bandpass', freq: 3800 + Math.random() * 900, q: 2.2, attack: 0.01 }); },
   page: (a) => { noise(a, { dur: 0.35, gain: 0.12, type: 'bandpass', freq: 2200, sweep: 900, q: 0.7, attack: 0.05 }); },
   // ── Public event stings ──
   /** An accusation: a knock and a sting that climbs with every voice joining it. */
@@ -365,6 +367,11 @@ const MOODS = {
   //   wSeal – sealing the ballots: the waltz stops, a heartbeat and a clock
   wTalk: { root: 58.3, scale: [0, 2, 4, 5, 7, 9], chord: [1, 1.26, 1.5], cutoff: 600, wind: 0.01, gain: 0.48, pluck: { bpm: 84, pattern: [1, 0, 0, 1, 0, 0], notes: [0, 4, 7] }, shimmer: 0.006, motif: { voice: 'box', every: [8, 12], len: [3, 4], beat: 0.7, oct: 5 } },
   wSeal: { root: 55, scale: [0, 1, 3, 7, 8], chord: [1, 1.06, 1.5], cutoff: 500, wind: 0.02, gain: 0.52, heart: 76, tick: 72, motif: { voice: 'bell', every: [6, 9], len: [1, 2], beat: 1, oct: 3 } },
+  // Dead Set: Criminal Sketches. An interview room after midnight: a ticking wall clock, graphite, a slow box tune.
+  //   dSketch – the sketch: a clock, a soft pluck under the pencil
+  //   dPoint  – pointing at the Forger: the pluck stops, a heartbeat and a bell
+  dSketch: { root: 58.3, scale: [0, 2, 3, 7, 10], chord: [1, 1.5, 2], cutoff: 520, wind: 0.015, gain: 0.48, tick: 58, pluck: { bpm: 70, pattern: [1, 0, 0, 1, 0, 0, 1, 0], notes: [0, 7, 3, 10] }, motif: { voice: 'box', every: [9, 13], len: [2, 3], beat: 0.9, oct: 4 } },
+  dPoint: { root: 55, scale: [0, 1, 3, 6, 7], chord: [1, 1.06, 1.5], cutoff: 480, wind: 0.02, gain: 0.52, heart: 78, tick: 74, motif: { voice: 'bell', every: [6, 9], len: [1, 2], beat: 1, oct: 3 } },
   // Lobby themes for the modes that borrow other modes' moods in play.
   //   xLobby – Exorcism: a crystal ball hums, a slow choir under it
   //   cLobby – Coffins: a churchyard at dusk, a spade knock and a lazy box tune

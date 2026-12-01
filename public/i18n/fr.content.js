@@ -607,5 +607,23 @@ export default {
 <li>Le meilleur lecteur gagne ; les égalités partagent la victoire.</li>
 </ul>`,
     mirrorOpts: `<p>Aucun interrupteur en dehors des minuteurs. Quand il y aura plus de paquets de dilemmes, le salon vous laissera choisir ceux dont les huit sont tirés.</p>`,
+    sketchesSetup: `<p>De 5 à 10 joueurs, environ 15 minutes. Un portrait-robot se dessine à table, trait par trait. Chaque Témoin a vu la chose et lit son nom sur son téléphone. Un joueur, le Faussaire, n’a rien vu : il ne connaît que la catégorie et doit dessiner comme s’il savait.</p>
+<p>Chaque mot se dessine : idées abstraites, météo, sons et couleurs sont exclus. Les mots sont dans la langue de la table ; pendant la partie, chaque téléphone affiche donc cette langue.</p>`,
+    sketchesLoop: `<ol>
+<li><b>Lis ton mot.</b> Cache ton écran et touche le dossier. La catégorie est publique, le mot non.</li>
+<li><b>Un trait chacun.</b> À partir d’un premier dessinateur tiré au sort, dans l’ordre des places, chacun trace une ligne continue sur son téléphone : doigt posé, trace, doigt levé, six secondes d’encre au plus. Tout le monde la voit apparaître en direct sur la télé et les autres téléphones. On discute entre les tours. En général, le crayon fait deux fois le tour de la table.</li>
+<li><b>Désigne le Faussaire.</b> Chacun désigne en secret un autre joueur. Un joueur seul en tête des votes est accusé ; une égalité laisse filer le Faussaire.</li>
+<li><b>Un essai.</b> Un Faussaire démasqué peut encore trouver le mot parmi huit mots de la catégorie.</li>
+<li><b>La révélation :</b> le mot, le Faussaire, et le portrait redessiné, trait après trait.</li>
+</ol>
+<p>Le portrait suivant a un nouveau mot et un nouveau Faussaire ; personne n’est Faussaire deux fois de suite.</p>`,
+    sketchesWin: `<ul>
+<li>Le Faussaire s’échappe (pas accusé, ou quelqu’un d’autre l’est) : Faussaire +2.</li>
+<li>Démasqué, mais trouve le mot : Faussaire +1.</li>
+<li>Démasqué et se trompe : chaque Témoin +1.</li>
+<li>Un Témoin qui a désigné le Faussaire : +1 de plus, quoi qu’il arrive.</li>
+<li>Après le dernier portrait, le plus de points l’emporte ; une égalité partage la victoire.</li>
+</ul>`,
+    sketchesOpts: `<p><b>Portraits :</b> 3, 4 ou 5 manches. <b>Traits par joueur :</b> combien de tours de table fait le crayon pour chaque portrait (1 à 3). Des minuteurs pour lire le mot, chaque trait, la désignation, l’essai du Faussaire et la révélation. Un trait à court de temps est perdu ; le crayon passe au suivant.</p>`,
   },
 };

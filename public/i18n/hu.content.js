@@ -607,5 +607,23 @@ export default {
 <li>A legjobb olvasó nyer; egyenlőségnél osztoznak a győzelmen.</li>
 </ul>`,
     mirrorOpts: `<p>Az időzítőkön kívül nincsenek kapcsolók. Ha több dilemmacsomag lesz, a lobbyban választhattok, melyikből húzza a nyolcat.</p>`,
+    sketchesSetup: `<p>5–10 játékos, kb. 15 perc. Az asztalnál rendőrségi fantomkép készül, vonalanként. Minden Tanú látta a dolgot, és a telefonján olvassa a nevét. Egy játékos, a Hamisító, semmit sem látott: csak a kategóriát ismeri, és úgy kell rajzolnia, mintha tudná.</p>
+<p>Minden szó lerajzolható: az elvont fogalmak, az időjárás, a hangok és a színek kimaradnak. A szavak az asztal nyelvén jönnek, ezért játék közben minden telefon az asztal nyelvét mutatja.</p>`,
+    sketchesLoop: `<ol>
+<li><b>Olvasd el a szavad.</b> Takard el a kijelzőt, és koppints az aktára. A kategória nyilvános, a szó nem.</li>
+<li><b>Mindenki egy vonalat.</b> Egy véletlen első rajzolótól, ülésrendben, mindenki egy folytonos vonalat húz a telefonján: ujj le, rajzolj, ujj fel, legfeljebb hat másodpercnyi tintával. Mindenki élőben látja a tévén és a többi telefonon. Körök között beszélgessetek. A ceruza általában kétszer megy körbe.</li>
+<li><b>Mutass a Hamisítóra.</b> Mindenki titokban rámutat egy másik játékosra. Az egyetlen legtöbb szavazatot kapó a vádlott; döntetlennél a Hamisító megúszza.</li>
+<li><b>Egy tipp.</b> A lebukott Hamisító még kitalálhatja a szót a kategória nyolc szavából.</li>
+<li><b>A felfedés:</b> a szó, a Hamisító, és a kép újra megrajzolva, vonalról vonalra.</li>
+</ol>
+<p>A következő fantomképhez új szó és új Hamisító jár; senki sem Hamisító kétszer egymás után.</p>`,
+    sketchesWin: `<ul>
+<li>A Hamisító megúszza (nem vádolják, vagy mást vádolnak): Hamisító +2.</li>
+<li>Lebukik, de kitalálja a szót: Hamisító +1.</li>
+<li>Lebukik és téved: minden Tanú +1.</li>
+<li>Az a Tanú, aki a Hamisítóra mutatott: még +1, bármi történik.</li>
+<li>Az utolsó kép után a legtöbb pont nyer; döntetlennél közös a győzelem.</li>
+</ul>`,
+    sketchesOpts: `<p><b>Fantomképek:</b> 3, 4 vagy 5 kör. <b>Vonal játékosonként:</b> hányszor megy körbe a ceruza egy képnél (1–3). Időzítők a szó elolvasásához, minden vonalhoz, a rámutatáshoz, a Hamisító tippjéhez és a felfedéshez. Az időből kifutó vonal elvész; a ceruza továbbmegy.</p>`,
   },
 };

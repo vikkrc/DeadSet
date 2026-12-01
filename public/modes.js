@@ -45,6 +45,8 @@ export const MODES = {
     prefix: 'O_', rematchReady: true, draw: null, lobbyMood: 'oShow', unit: 'Round', count: 'omen.round' },
   mirror: { family: 'reading', emblem: 's_self', accent: 'var(--mirror)', minutes: 20, tags: ['nodeath','easy'], blurb: 'Answer a dilemma, and predict how a friend answers it. 4–12 players.', min: 4, max: 12,
     prefix: 'W_', rematchReady: true, draw: null, lobbyMood: 'wTalk', unit: 'Dilemma', count: 'mirror.round' },
+  sketches: { family: 'signs', emblem: 'witness', accent: '#c99a6e', minutes: 15, tags: ['bluff','nodeath','easy'], blurb: 'A police sketch drawn one stroke at a time; one of you never saw the thing. 5–10 players.', min: 5, max: 10,
+    prefix: 'D_', rematchReady: true, draw: null, lobbyMood: 'dSketch', unit: 'Sketch', count: 'sketches.round', roman: true },
   exorcism: { family: 'signs', emblem: 'demon', accent: '#b49ae8', minutes: 10, tags: ['words','bluff','nodeath','quick','easy'], blurb: 'A word game of bluff: one word each, then name the Demon. 3–12 players.', min: 3, max: 12,
     prefix: 'X_', rematchReady: true, draw: 'wheel', lobbyMood: 'xLobby', rolesAtEnd: true, unit: 'Round', count: 'exorcism.round', utility: { card: true, notes: '*' }, remote: true },
   seance: { family: 'signs', emblem: 'shade', accent: '#e4b46a', minutes: 30, tags: ['nodeath'], blurb: 'A silent Ghost sends visions; find who, where and why, and the Deceiver. 4–10 players.', min: 4, max: 10,

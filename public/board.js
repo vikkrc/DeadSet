@@ -11,6 +11,7 @@ import { seanceBoard } from './seance.js';
 import { graveBoard, lobbyCrews, graveLobbyCenter } from './graverobbers.js';
 import { mimicBoard } from './mimic.js';
 import { omenBoard } from './omen.js';
+import { sketchesBoard } from './sketches.js';
 import { mirrorBoard } from './mirror.js';
 import { cardArt, roleEmblemId } from './cards.js';
 import { missionBoardStage, missionBoardRing, gridHtml, hunchArrowsSvg, hunchLegend, trackHtml, cardBanner } from './missions.js';
@@ -51,7 +52,7 @@ export function moodFor(v) {
   switch (v.phase) {
     // The lobby plays the chosen mode's own calm theme; switching mode crossfades into it.
     case 'LOBBY': return modeInfo(v.mode).lobbyMood ?? 'lobby';
-    case 'ENDED': if (v.winner === 'OMEN' || v.winner === 'MIRROR') return 'endLiving';
+    case 'ENDED': if (v.winner === 'OMEN' || v.winner === 'MIRROR' || v.winner === 'SKETCHES') return 'endLiving';
       if (v.winner === 'MIMIC') return v.mimic?.result?.side === 'LIVING' ? 'endLiving' : 'endDeath';
       if (v.winner === 'GRAVEROBBERS') return v.graverobbers?.cause === 'death' ? 'endDeath' : 'endLiving';
       if (v.winner === 'SEANCE') return { full: 'endLiving', hollow: 'endDraw', deceiver: 'endDeath', lost: 'endDraw' }[v.seance?.result] ?? 'endDraw';
@@ -73,6 +74,8 @@ export function moodFor(v) {
     case 'W_PROMPT': return 'wTalk';
     case 'W_CHOOSE': return 'wSeal';
     case 'W_REVEAL': return 'wTalk';
+    case 'D_WORD': case 'D_DRAW': case 'D_REVEAL': return 'dSketch';
+    case 'D_VOTE': case 'D_GUESS': return 'dPoint';
     case 'Q_INTRO': return 'qDeal';
     case 'Q_ASK': return 'qAsk';
     case 'Q_VOTE': case 'Q_GUESS': return 'qAccuse';
@@ -170,6 +173,7 @@ export function boardScreen(v, h) {
   if (v.mode === 'mimic' && v.mimic) return mimicBoard(v, { ...h, header, ring });
   if (v.mode === 'omen' && v.omen) return omenBoard(v, { ...h, header, ring });
   if (v.mode === 'mirror' && v.mirror) return mirrorBoard(v, { ...h, header, ring });
+  if (v.mode === 'sketches' && v.sketches) return sketchesBoard(v, { ...h, header, ring });
 
   // ── 1 · Living table + 2 · sky + 6 · threads + 17 · plaques ────────────
   const players = [...v.players].sort((a, b) => a.seat - b.seat);

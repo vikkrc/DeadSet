@@ -607,5 +607,23 @@ export default {
 <li>Gana el mejor lector; los empates comparten la victoria.</li>
 </ul>`,
     mirrorOpts: `<p>Sin interruptores aparte de los temporizadores. Cuando haya más paquetes de dilemas, la sala os dejará elegir de cuáles se roban los ocho.</p>`,
+    sketchesSetup: `<p>De 5 a 10 jugadores, unos 15 minutos. En la mesa se dibuja un retrato robot, línea a línea. Cada Testigo vio la cosa y lee su nombre en el móvil. Un jugador, el Falsificador, no vio nada: solo conoce la categoría y debe dibujar como si lo supiera.</p>
+<p>Toda palabra se puede dibujar: ideas abstractas, tiempo, sonidos y colores quedan fuera. Las palabras llegan en el idioma de la mesa, así que durante la partida cada móvil muestra ese idioma.</p>`,
+    sketchesLoop: `<ol>
+<li><b>Lee tu palabra.</b> Tapa la pantalla y toca el expediente. La categoría es pública; la palabra no.</li>
+<li><b>Un trazo cada uno.</b> Desde un primer dibujante al azar, en orden de asientos, cada uno traza una línea continua en su móvil: dedo abajo, dibuja, dedo arriba, como mucho seis segundos de tinta. Todos la ven aparecer en directo en la tele y en los demás móviles. Hablad entre turnos. Normalmente el lápiz da dos vueltas a la mesa.</li>
+<li><b>Señala al Falsificador.</b> Todos señalan en secreto a otro jugador. Un único jugador con más votos es acusado; un empate deja escapar al Falsificador.</li>
+<li><b>Un intento.</b> Un Falsificador atrapado aún puede acertar la palabra entre ocho palabras de la categoría.</li>
+<li><b>La revelación:</b> la palabra, el Falsificador y el retrato dibujado otra vez, trazo a trazo.</li>
+</ol>
+<p>El siguiente retrato tiene una palabra nueva y un Falsificador nuevo; nadie es Falsificador dos veces seguidas.</p>`,
+    sketchesWin: `<ul>
+<li>El Falsificador escapa (no es acusado, o acusan a otro): Falsificador +2.</li>
+<li>Atrapado, pero acierta la palabra: Falsificador +1.</li>
+<li>Atrapado y falla: cada Testigo +1.</li>
+<li>Un Testigo que señaló al Falsificador: +1 más, pase lo que pase.</li>
+<li>Tras el último retrato gana quien tenga más puntos; un empate comparte la victoria.</li>
+</ul>`,
+    sketchesOpts: `<p><b>Retratos:</b> 3, 4 o 5 rondas. <b>Trazos por jugador:</b> cuántas vueltas da el lápiz a la mesa en cada retrato (1–3). Temporizadores para leer la palabra, cada trazo, señalar, el intento del Falsificador y la revelación. Un trazo que se queda sin tiempo se pierde; el lápiz pasa al siguiente.</p>`,
   },
 };
