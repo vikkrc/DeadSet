@@ -132,7 +132,7 @@ Other Missions ideas kept for later:
 |---|---|---|
 | **Hidden Allegiances** | Classic Dead Set, Missions | Secret sides; a town hunts its killers over days and votes |
 | **Changing Hands** | Carnival, Midnight | Role cards change owners in secret; memory and bluff |
-| **Signs & Riddles** | Exorcism, Séance, Graverobbers, Mimic | One side knows the secret and may only hint |
+| **Signs & Riddles** | Exorcism, Séance, Graverobbers, Mimic, Criminal Sketches | One side knows the secret and may only hint |
 | **Reading the Room** | The Omen, The Mirror (Beta 9) | No hidden sides: read the people around you and outguess them |
 | **Bluff & Wager** | Coffins | Bury, bid and dare: a quick game of nerve |
 
@@ -157,12 +157,12 @@ Séance needed by far the most new art, so it moved back behind the lighter mode
 | 13 | **The Ritual + Last Words** | Mostly reuse: Missions machinery for the Ritual, the word pool for Last Words | Full spec / pitch |
 | 14 | **The Gazette + Confessions** | Opens *Tall Tales*. Easy engines, heavy content: vetted question and case banks in 7 languages (start writing them during Betas 8–13) | Full spec |
 | 15 | **The Vault** | A puzzle solver and 30+ solver-checked chambers | Full spec |
-| 16 | **Sketches** | The only new technology: a live shared drawing canvas on phones and TV | Pitch |
+| 16 | **Sketches** → **Criminal Sketches** | The only new technology: a live shared drawing canvas on phones and TV | Built early (SKETCHES.md), 2026-12-01 |
 | 17 | **Council** | The deepest hidden-role game; design it thoroughly in parallel first | Pitch, needs design |
 | 18 | **Lifeboat** | Survival with a traitor; a lot still to design | Pitch, needs design |
 | 19 | **The big final update:** The Wake (8–25 players) or Hollow Manor | The last big game before release | Pitch |
 
-**Worked out in detail (2026-12-01):** Treasure Hunters, The Ritual, The Vault, Sketches (renamed *Ectoplasm*) and two new co-operative modes, **The Binding** (one player breaks a curse while the others hold a scattered grimoire) and **Poltergeist** (everyone has controls and orders for each other's controls), with the new technology they need: see **design/NEXT-SIX-MODES.md**. Design only; not scheduled yet.
+**Worked out in detail (2026-12-01):** Treasure Hunters, The Ritual, The Vault, Sketches (named *Ectoplasm* there, built as **Criminal Sketches**, SKETCHES.md) and two new co-operative modes, **The Binding** (one player breaks a curse while the others hold a scattered grimoire) and **Poltergeist** (everyone has controls and orders for each other's controls), with the new technology they need: see **design/NEXT-SIX-MODES.md**. Design only; not scheduled yet.
 
 **Next: a polish pass across the game (before Beta 10).** Preceded by the consistency pass (design/deadset-consistency/CONSISTENCY-PASS.md, all 11 steps done).
 - **The lobby, guided** · done: every lobby walks through the same numbered steps (the game, how it works, the deck, its rules, the table, the timers); every mode has a "How it works" explainer; each mode's switches sit under one Rules heading; a guest sees only the chosen mode.
@@ -478,7 +478,7 @@ Séance needed by far the most new art, so it moved back behind the lighter mode
 - **Win:** if the word is found, Death may name the Oracle to steal the win. If time runs out, the table may name Death.
 - **Players and length:** 4–12, 5–10 minutes.
 
-### Dead Set: Sketches (a cousin of A Fake Artist Goes to New York) · Beta 16
+### Dead Set: Criminal Sketches (was *Sketches*; a cousin of A Fake Artist Goes to New York) · built (SKETCHES.md)
 **The pitch:** draw the thing. One of you has no idea what the thing is.
 - **Drawing:** everyone except the Forger sees a secret word. Over two rounds, each player adds one continuous stroke to a shared drawing on their phone, and the picture builds up live on the TV.
 - **Win:** everyone votes for the Forger. If caught, the Forger still wins by guessing the word.
