@@ -423,3 +423,24 @@ export const VOCAB = {
   'p.no': '{item} No. {i}',
   'fn.hour': 'the hour shown', 'fn.house': 'the house shown', 'fn.needle': 'the point shown',
 };
+
+/**
+ * What we recommend for a table of n. The Curse: one Breaker works through every seal, so more readers can carry more
+ * seals; a lone reader at a table of two holds the whole grimoire, padded with far more pages that do not apply, so
+ * they get a minute more. Fragmented Curse: everyone works at once; three seals each at small tables (at least three
+ * at a table of two), two from five players.
+ */
+export function uRecommend(variant, n) {
+  if (variant === 'fragments') {
+    const each = n <= 4 ? 3 : 2;
+    return { each, minutes: n <= 4 ? 6 : n <= 6 ? 5 : n <= 8 ? 6 : 7 };
+  }
+  const seals = n <= 2 ? 3 : n <= 4 ? 4 : n <= 6 ? 5 : 6;
+  return { seals, minutes: seals + 1 + (n <= 2 ? 1 : 0) };
+}
+
+/** Seals each hand may hold in Fragmented Curse at a table of n: at least three at two; the bank keeps 20 in play. */
+export function uLimits(n) {
+  const minEach = n <= 2 ? 3 : 2;
+  return { minEach, maxEach: Math.max(minEach, Math.min(5, Math.floor(20 / Math.max(1, n)))) };
+}

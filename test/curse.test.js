@@ -5,6 +5,7 @@ import { newMatch, addPlayer, startMatch, playerCommand, hostAdvance, updateSett
 import { playerView, publicView } from '../engine/views.js';
 import { seededRng } from '../engine/rng.js';
 import { botDecide } from '../server/bots.js';
+import { uResolve, uRecommend } from '../engine/curse.js';
 import { SEALS, SEAL_TYPES, VOCAB, makeOmens, makePage, makeSeal, solve, holds, answerOf, sameAnswer } from '../public/cursebank.js';
 import { NAMES } from './helpers.js';
 
@@ -77,9 +78,11 @@ test('the grimoire is true: for every seal type and many seeds, the first rule t
 
 test('The Curse: one Breaker holds the reliquary; the torn grimoire goes to everyone else, every rule to someone', () => {
   const m0 = newMatch({ id: 'x', code: 'X', hostId: 'p0' });
-  for (let i = 0; i < 2; i++) addPlayer(m0, { id: `p${i}`, name: NAMES[i] });
+  addPlayer(m0, { id: 'p0', name: NAMES[0] });
   updateSettings(m0, { mode: 'curse' });
-  assert.equal(setupReport(m0).ok, false, 'two players are not enough');
+  assert.equal(setupReport(m0).ok, false, 'one player is not enough');
+  addPlayer(m0, { id: 'p1', name: NAMES[1] });
+  assert.equal(setupReport(m0).ok, true, 'two can play');
   const t = table(6, 'curse');
   assert.equal(t.m.phase, 'U_BRIEF');
   const U = t.m.U;
@@ -195,7 +198,7 @@ test('the toll is judged by the clock: the wrong digit is a strike', () => {
 
 test('bots play whole games of both, and read their pages to a human holder', () => {
   for (const mode of ['curse', 'fragments']) {
-    for (const n of [3, 7]) {
+    for (const n of [2, 3, 7]) {
       const t = table(n, mode, n * 13);
       t.m.players.forEach((p, i) => { p.bot = i > 0; });
       let now = 2e6;
@@ -213,4 +216,48 @@ test('bots play whole games of both, and read their pages to a human holder', ()
       assert.ok(heard.length >= 0);
     }
   }
+});
+
+test('a table of two: The Curse gives the one reader every rule and far more pages that do not apply', () => {
+  for (const seed of [1, 2, 3]) {
+    const t = table(2, 'curse', seed, { seals: 0, minutes: 0 });
+    const U = t.m.U;
+    const reader = t.m.players.find((p) => p.id !== U.breaker).id;
+    const live = U.holders[U.breaker].seals;
+    assert.equal(live.length, uRecommend('curse', 2).seals);
+    const inPlay = new Set(live.map((s) => s.type));
+    for (const s of live) U.pages[s.type].rules.forEach((_, i) => assert.ok(U.frags[reader].includes(`${s.type}:${i}`)));
+    const pages = new Set(U.frags[reader].map((f) => f.split(':')[0]));
+    const decoyPages = [...pages].filter((x) => !inPlay.has(x)).length;
+    assert.ok(decoyPages >= 2 * inPlay.size, `decoy pages ${decoyPages} for ${inPlay.size} in play`);
+  }
+});
+
+test('a table of two: Fragmented Curse deals at least three seals each, and each holds the other\'s pages', () => {
+  const t = table(2, 'fragments', 5, { each: 2 });
+  const U = t.m.U;
+  const [a, b] = t.m.players.map((p) => p.id);
+  assert.equal(U.holders[a].seals.length, 3, 'two is raised to three');
+  assert.equal(U.holders[b].seals.length, 3);
+  for (const [me, other] of [[a, b], [b, a]]) {
+    for (const s of U.holders[other].seals) U.pages[s.type].rules.forEach((_, i) => assert.ok(U.frags[me].includes(`${s.type}:${i}`)));
+    const mine = new Set(U.holders[me].seals.map((s) => s.type));
+    assert.ok(U.frags[me].every((f) => !mine.has(f.split(':')[0])));
+  }
+  const t5 = table(2, 'fragments', 6, { each: 5 });
+  assert.equal(t5.m.U.holders.p0.seals.length, 5, 'the host may deal more');
+});
+
+test('seals and minutes: recommended by table size unless the host pins them; the bank caps a big table', () => {
+  assert.deepEqual([2, 3, 5, 7].map((n) => uResolve({}, 'curse', n).seals), [3, 4, 5, 6]);
+  assert.deepEqual([2, 4, 5, 10].map((n) => uResolve({}, 'fragments', n).each), [3, 3, 2, 2]);
+  assert.ok(uResolve({}, 'curse', 2).minutes > uRecommend('curse', 2).seals, 'about a minute a seal, and then some');
+  assert.equal(uResolve({ u: { seals: 7, minutes: 10 } }, 'curse', 4).seals, 7);
+  assert.equal(uResolve({ u: { seals: 7, minutes: 10 } }, 'curse', 4).minutes, 10);
+  assert.equal(uResolve({ u: { each: 5 } }, 'fragments', 10).each, 2, '10 hands × 2 = 20 seals: the bank\'s limit');
+  const t = table(4, 'curse', 9, { seals: 7, minutes: 3 });
+  assert.equal(t.m.U.holders[t.m.U.breaker].seals.length, 7);
+  t.advance();
+  assert.equal(t.m.phase, 'U_CURSE');
+  assert.equal(Math.round((t.m.deadline - t.now()) / 1000), 180);
 });

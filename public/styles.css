@@ -7640,3 +7640,7 @@ body.is-board .moment .u-bigtime { font-size: calc(var(--tvu) * 56); }
 .tvx .u-tvclock .u-strikes::before, .tvx .u-tvclock .u-strikes::after { display: none; }
 .tvx .u-tvclock .u-skulls { gap: calc(var(--tvu) * 14); }
 .tvx .u-tvclock .u-skull { width: calc(var(--tvu) * 44); height: calc(var(--tvu) * 44); }
+
+/* The Curse · the setup's recommendation for this table, and the note for a table of two */
+.u-rec { margin: 0 0 8px; padding: 6px 0 6px 12px; border-left: 2px solid var(--gilt-2); color: var(--bone-2); font-style: italic; }
+.u-two { margin: -2px 0 10px 14px; color: var(--ash); }

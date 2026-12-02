@@ -587,12 +587,12 @@ ROLES.U_ARCHIVIST = { id: 'U_ARCHIVIST', name: 'Archivist', set: 'curse', alignm
   summary: 'You hold torn pages of the grimoire. Find the rules that matter and read them out.',
   detail: 'Your pages are true, but most concern seals that are not on this box, or rules that do not apply. Listen to the Breaker, find the right page, and check its rules in order with the others: the first rule whose every line holds is the one.' };
 ROLES.U_KEEPER = { id: 'U_KEEPER', name: 'Keeper', set: 'curse', alignment: 'NON_DEATH', glyph: 'medium', when: 'Always',
-  summary: 'You keep two or three seals, and pages that only concern other people\'s seals.',
+  summary: 'You keep a few seals of your own, and pages that only concern other people\'s seals.',
   detail: 'Describe your seals to the table and ask who holds their pages; at the same time, listen for seals your pages describe and read them out. Every seal at the table must break before the clock runs out.' };
-PRESETS.curse = { id: 'curse', name: 'Dead Set: The Curse', min: 3, max: 10, pool: [], dreams: false,
+PRESETS.curse = { id: 'curse', name: 'Dead Set: The Curse', min: 2, max: 10, pool: [], dreams: false,
   rulesMin: 0, rulesMax: 0, ruleIds: [], doomsday: false, curse: true,
   blurb: 'One of you holds a cursed reliquary; the rest hold its torn grimoire. Break every seal before the clock runs out.' };
-PRESETS.fragments = { id: 'fragments', name: 'Dead Set: Fragmented Curse', min: 3, max: 10, pool: [], dreams: false,
+PRESETS.fragments = { id: 'fragments', name: 'Dead Set: Fragmented Curse', min: 2, max: 10, pool: [], dreams: false,
   rulesMin: 0, rulesMax: 0, ruleIds: [], doomsday: false, fragments: true,
   blurb: 'Everyone holds two seals and pages that only concern someone else\'s. Talk, all at once, before the clock runs out.' };
 PRESETS.mirror = { id: 'mirror', name: 'Dead Set: The Mirror', min: 4, max: 12, pool: [], dreams: false,

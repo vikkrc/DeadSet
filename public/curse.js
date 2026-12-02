@@ -9,7 +9,7 @@ import { glyph } from './icons.js';
 import { emblem } from './emblems.js';
 import { t, th, extra, setNamer } from './i18n.js';
 import { esc, rawName, pname, disc, explainer, settingRow, waxSeal } from './kit.js';
-import { SEALS, VOCAB, RUNES, DIRS, MOONS } from './cursebank.js';
+import { SEALS, VOCAB, RUNES, DIRS, MOONS, uRecommend, uLimits } from './cursebank.js';
 import { sealArt, omensArt, reliquaryArt, ROMAN } from './curseart.js';
 
 export const isCursePhase = (ph) => typeof ph === 'string' && /^[UF]_/.test(ph);
@@ -288,7 +288,7 @@ export function explainerHtml(v = null) {
   const frag = (v?.mode ?? v) === 'fragments';
   return frag
     ? explainer(t('How Fragmented Curse works'), [
-      ['curse', t('Seals in every hand'), t('Everyone keeps a small reliquary with two seals (three at a small table). Only you see yours.')],
+      ['curse', t('Seals in every hand'), t('Everyone keeps a small reliquary with a few seals of their own. Only you see yours.')],
       ['scroll', t('Pages for someone else'), t('Your torn pages of the grimoire never concern your own seals. Someone else holds yours.')],
       ['whispers', t('Everyone talks at once'), t('Describe your seals, find who holds their pages, and read yours to whoever needs them. Rules are checked in order; the first that fully applies is the one.')],
       ['hourglass', t('One clock for the table'), t('A wrong move is a strike and costs a fifth of the time left. Too many strikes, or the clock, and the curse wins.')],
@@ -303,17 +303,28 @@ export function explainerHtml(v = null) {
 
 export function curseLobbyDeck(v, isHost, h) {
   const n = v.players.length;
-  const s = { rounds: 3, minutes: 5, seals: 4, ...(v.settings.u ?? {}) };
-  const sel = (key, value, opts) => `<select class="input lang-select" data-act-change="uSet" data-id="${key}">${opts.map((x) => `<option value="${x}" ${Number(value) === x ? 'selected' : ''}>${x}</option>`).join('')}</select>`;
   const frag = v.mode === 'fragments';
+  const s = { rounds: 3, minutes: 0, seals: 0, each: 0, ...(v.settings.u ?? {}) };
+  // Seals and minutes default to "recommended", which follows the table as people join; the host can pin either.
+  const rec = uRecommend(frag ? 'fragments' : 'curse', Math.max(2, n));
+  const { minEach, maxEach } = uLimits(Math.max(2, n));
+  const recSeals = frag ? rec.each : rec.seals;
+  const label = (key, x) => (x ? String(x) : th('Recommended ({k})', { k: key === 'minutes' ? rec.minutes : recSeals }));
+  const off = (key, x) => key === 'each' && x && (x < minEach || x > maxEach);
+  const sel = (key, value, opts) => `<select class="input lang-select" data-act-change="uSet" data-id="${key}">${opts.map((x) => `<option value="${x}" ${Number(value) === x ? 'selected' : ''} ${off(key, x) ? 'disabled' : ''}>${esc(label(key, x))}</option>`).join('')}</select>`;
+  const recLine = th(frag ? 'Recommended at this table: {s} seals in each hand, {m} minutes a curse.' : 'Recommended at this table: {s} seals on the reliquary, {m} minutes a curse.', { s: recSeals, m: rec.minutes });
+  const two = n === 2 ? `<p class="small u-two" data-key="utwo">${esc(frag ? t('A table of two: three seals or more each, and each of you holds every page the other needs.') : t('A table of two: one of you breaks the seals; the other holds the whole grimoire, padded with far more pages that do not apply.'))}</p>` : '';
   return `${explainerHtml(v)}
     <section class="lobby-deck" data-key="udeck">
     <div class="rule lstep">${t(n === 1 ? 'The deck · {n} player' : 'The deck · {n} players', { n })}</div>
-    <p class="small muted">${n >= 3 ? esc(th('{n} kinds of seal, and a new grimoire every game.', { n: Object.keys(SEALS).length })) : esc(t('Seat 3 to 10 players.'))}</p>
+    <p class="small muted">${n >= 2 ? esc(th('{n} kinds of seal, and a new grimoire every game.', { n: Object.keys(SEALS).length })) : esc(t('Seat 2 to 10 players.'))}</p>
     <div class="u-sampler" data-key="usampler">${['clock', 'threads', 'ouija'].map((type, i) => sealArt(SAMPLES[i], { cls: 'mini' })).join('')}</div>
+    ${n >= 2 ? `<p class="small u-rec" data-key="urec">${esc(recLine)}</p>${two}` : ''}
     ${settingRow(isHost, t('Curses'), t('How many reliquaries the table faces.'), sel('rounds', s.rounds, [1, 2, 3, 4, 5]), String(s.rounds))}
-    ${settingRow(isHost, t('Minutes on the clock'), t('For each curse.'), sel('minutes', s.minutes, [3, 4, 5, 6, 8]), String(s.minutes))}
-    ${frag ? '' : settingRow(isHost, t('Seals on the reliquary'), t('More seals, more pages to find.'), sel('seals', s.seals, [3, 4, 5, 6]), String(s.seals))}
+    ${frag
+    ? settingRow(isHost, t('Seals in each hand'), n <= 2 ? t('At least three each at a table of two.') : th('At most {k} each at this table.', { k: maxEach }), sel('each', s.each, [0, 2, 3, 4, 5]), label('each', s.each))
+    : settingRow(isHost, t('Seals on the reliquary'), t('More seals, more pages to find.'), sel('seals', s.seals, [0, 3, 4, 5, 6, 7, 8]), label('seals', s.seals))}
+    ${settingRow(isHost, t('Minutes on the clock'), t('For each curse.'), sel('minutes', s.minutes, [0, 3, 4, 5, 6, 7, 8, 10]), label('minutes', s.minutes))}
     ${h.music ?? ''}
   </section>`;
 }

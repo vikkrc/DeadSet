@@ -4,7 +4,7 @@
 // phone, and only there. Everyone else holds torn pages of the grimoire: the rules that break each seal, scattered,
 // mixed with pages for seals that are not on this box. Break every seal before the curse clock runs out.
 //
-// Fragmented Curse (phases F_…): everyone holds a small reliquary of their own, with two or three seals, and pages of
+// Fragmented Curse (phases F_…): everyone holds a small reliquary of their own, with two to five seals, and pages of
 // the grimoire that only concern other players' seals. Every seal at the table must break before the clock runs out.
 //
 // Both share the seal bank (public/cursebank.js): this game's grimoire is written from the game's seed, so the rules
@@ -13,16 +13,22 @@
 
 import { GameError, pub, byId } from './state.js';
 import { ROLES } from './content.js';
-import { SEALS, SEAL_TYPES, makeOmens, makePage, makeSeal, sameAnswer } from '../public/cursebank.js';
+import { SEALS, SEAL_TYPES, makeOmens, makePage, makeSeal, sameAnswer, uRecommend, uLimits } from '../public/cursebank.js';
+export { uRecommend };
 import { seatOrder, shuffleWith, enterPhase, resetForMode, touch } from './kit.js';
 
-export const U_MIN = 3;
+export const U_MIN = 2;
 export const U_MAX = 10;
 export const U_RETURN_SECONDS = 60;
 export const U_ROUNDS = [1, 2, 3, 4, 5];
-export const U_MINUTES = [3, 4, 5, 6, 8];
-export const U_SEALS = [3, 4, 5, 6];
-export const U_DEFAULTS = { rounds: 3, minutes: 5, seals: 4 };
+/** Setup choices; 0 means "recommended for the table" (see uRecommend), so it follows the table as people join. */
+export const U_MINUTES = [0, 3, 4, 5, 6, 7, 8, 10];
+/** The Curse: seals on the reliquary. */
+export const U_SEALS = [0, 3, 4, 5, 6, 7, 8];
+/** Fragmented Curse: seals in each hand (at least three at a table of two; capped so the bank never runs dry). */
+export const U_EACH = [0, 2, 3, 4, 5];
+export const U_DEFAULTS = { rounds: 3, minutes: 0, seals: 0, each: 0 };
+
 export const U_TIMER_DEFAULTS = { uBrief: 12, uEnd: 12 };
 /** The clock keeps four fifths of what is left at each strike. */
 export const U_STRIKE_KEEP = 0.8;
@@ -35,6 +41,20 @@ const P = (m) => (m.U?.variant === 'fragments' ? 'F' : 'U');
 const T = (m, key) => m.settings.timers?.[key] ?? U_TIMER_DEFAULTS[key] ?? 0;
 const enter = (m, step, now, seconds) => enterPhase(m, `${P(m)}_${step}`, now, seconds, m.U?.round ?? 0);
 export const uSettings = (s) => ({ ...U_DEFAULTS, ...(s.u || {}) });
+
+/** The settings a game of n is dealt with: recommendations filled in, and the limits of the table and the bank. */
+export function uResolve(s, variant, n) {
+  const k = uSettings(s);
+  const rec = uRecommend(variant, n);
+  const { minEach, maxEach } = uLimits(n);
+  return {
+    rounds: k.rounds,
+    minutes: k.minutes || rec.minutes,
+    seals: k.seals || uRecommend('curse', n).seals,
+    each: Math.min(maxEach, Math.max(minEach, k.each || uRecommend('fragments', n).each)),
+    minEach, maxEach, rec,
+  };
+}
 const stepOf = (m) => (isCursePhase(m.phase) ? m.phase.slice(2) : null);
 const nameOfP = (m, id) => byId(m, id)?.name ?? '';
 
@@ -44,6 +64,7 @@ export function applyCursePatch(s, patch) {
   if (U_ROUNDS.includes(Number(patch.rounds))) k.rounds = Number(patch.rounds);
   if (U_MINUTES.includes(Number(patch.minutes))) k.minutes = Number(patch.minutes);
   if (U_SEALS.includes(Number(patch.seals))) k.seals = Number(patch.seals);
+  if (U_EACH.includes(Number(patch.each))) k.each = Number(patch.each);
   s.u = k;
 }
 
@@ -59,15 +80,15 @@ let RNG = null;
 /** Start a game. `variant` is 'curse' (one Breaker) or 'fragments' (everyone holds seals). */
 export function startCurse(m, rng, now, variant = 'curse', { forceBreaker = null } = {}) {
   RNG = rng;
-  const k = uSettings(m.settings);
+  const k = uResolve(m.settings, variant, seatOrder(m).length);
   const role = variant === 'fragments' ? 'U_KEEPER' : 'U_ARCHIVIST';
-  resetForMode(m, { roleId: role, alignment: ROLES[role].alignment, config: { mode: variant, preset: variant, curse: true, variant, ...k } });
+  resetForMode(m, { roleId: role, alignment: ROLES[role].alignment, config: { mode: variant, preset: variant, curse: true, variant, rounds: k.rounds, minutes: k.minutes, seals: k.seals, each: k.each } });
   const ids = seatOrder(m);
   // This game's grimoire: one page per seal type, written from the game's seed.
   const pages = Object.fromEntries(SEAL_TYPES.map((t) => [t, makePage(t, rng)]));
   const first = rng.int(ids.length, 'ubreaker');
   m.U = {
-    variant, round: 0, rounds: k.rounds, minutes: k.minutes, sealsPer: k.seals, pages,
+    variant, round: 0, rounds: k.rounds, minutes: k.minutes, sealsPer: k.seals, each: k.each, pages,
     order: [...ids.slice(first), ...ids.slice(0, first)], breaker: null, forceBreaker,
     holders: {}, frags: {}, heard: {}, strikes: 0, maxStrikes: 3, results: [], breaks: [], turns: Object.fromEntries(ids.map((id) => [id, 0])),
     winners: null, outcome: null,
@@ -107,7 +128,7 @@ function nextCurse(m, now) {
     st.maxStrikes = 3;
   } else {
     st.breaker = null;
-    const per = ids.length <= 4 ? 3 : 2;
+    const per = st.each ?? (ids.length <= 4 ? 3 : 2);
     for (const id of ids) {
       const om = makeOmens(RNG);
       st.holders[id] = { omens: om, seals: take(per).map((t, i) => makeSeal(t, RNG, st.pages[t], om, `s${st.round}-${id}-${i}`)) };
@@ -148,7 +169,10 @@ function dealPages(m, unused) {
   }
   // Decoys: whole pages of seals no one holds this curse (true, and no use today).
   const readers = ids.filter((id) => st.variant === 'fragments' || id !== st.breaker);
-  const decoys = shuffleWith(RNG, unused, 'udecoy').slice(0, 3).flatMap(frag);
+  // A lone reader (The Curse at a table of two) holds every rule, so their grimoire is padded far more: at least twice
+  // as many pages that do not apply as pages that do. A table of two in Fragmented Curse: two decoy pages each.
+  const nDecoys = st.variant === 'curse' && readers.length === 1 ? Math.max(8, 2 * inPlay.length) : readers.length === 2 ? 4 : 3;
+  const decoys = shuffleWith(RNG, unused, 'udecoy').slice(0, nDecoys).flatMap(frag);
   const target = Math.max(...readers.map(load)) + Math.ceil(decoys.length / Math.max(1, readers.length));
   for (const f of decoys) {
     const id = [...readers].sort((a, b) => load(a) - load(b))[0];

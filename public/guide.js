@@ -356,7 +356,7 @@ export const GUIDE_EN = {
 </ul>`,
   sketchesOpts: `<p><b>Sketches:</b> 3, 4 or 5 rounds. <b>Strokes per player:</b> how many times the pencil goes round the table for each sketch (1–3). Timers for reading the word, each stroke, pointing, the Forger's guess and the reveal. A stroke that runs out of time is lost; the pencil passes on.</p>`,
   // ── The Curse ──
-  curseSetup: `<p>3–10 players, 10–20 minutes. Co-operative: the table wins or loses together. A cursed reliquary has come up from the crypt, sealed with three to six seals: wires, candles, a clock, a talking board, a coffin lock… Each curse, one player is the <b>Breaker</b> and holds it; only their phone shows it. Everyone else is an <b>Archivist</b> holding torn pages of the grimoire, the only book that says how each seal is broken.</p>
+  curseSetup: `<p>2–10 players, 10–20 minutes. Co-operative: the table wins or loses together. A cursed reliquary has come up from the crypt, sealed with three to eight seals: wires, candles, a clock, a talking board, a coffin lock… Each curse, one player is the <b>Breaker</b> and holds it; only their phone shows it. Everyone else is an <b>Archivist</b> holding torn pages of the grimoire, the only book that says how each seal is broken. At a table of two, the one Archivist holds the whole grimoire, padded with far more pages that do not apply. The setup recommends how many seals and minutes suit your table; the host can change either.</p>
 <p>The grimoire is written anew every game from 23 kinds of seal, so nothing carries over from last time. Every page is true. Most of it does not concern this box: pages for seals that are not on it, and rules that do not apply.</p>`,
   curseLoop: `<ol>
 <li><b>Before the clock.</b> The Breaker studies the reliquary: its seals, and its omens (the moon on the clasp, the candle stubs on the lid, a crack, a six-character inscription). The Archivists sort their pages.</li>
@@ -371,7 +371,7 @@ export const GUIDE_EN = {
 </ul>`,
   curseOpts: `<p><b>Curses:</b> 1 to 5. <b>Minutes on the clock:</b> 3 to 8. <b>Seals on the reliquary:</b> 3 to 6. Timers for the moments before and after each clock.</p>`,
   // ── Fragmented Curse ──
-  fragmentsSetup: `<p>3–10 players, 10–20 minutes. Co-operative. Everyone keeps a small reliquary of their own with two seals (three at a table of four or fewer), and torn pages of the grimoire. Your pages <b>never</b> concern your own seals: someone else holds those. Every seal at the table must break before one shared clock runs out.</p>
+  fragmentsSetup: `<p>2–10 players, 10–20 minutes. Co-operative. Everyone keeps a small reliquary of their own with two to five seals (three at a table of four or fewer, and never fewer than three at a table of two), and torn pages of the grimoire. Your pages <b>never</b> concern your own seals: someone else holds those. Every seal at the table must break before one shared clock runs out. The setup recommends how many seals and minutes suit your table; the host can change either.</p>
 <p>It uses the same 23 kinds of seal and the same kind of grimoire as The Curse, written anew every game.</p>`,
   fragmentsLoop: `<ol>
 <li><b>Before the clock.</b> Look at your seals and your reliquary's omens; sort your pages.</li>

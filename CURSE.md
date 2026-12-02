@@ -4,17 +4,32 @@
 
 ## The Curse
 
-- **3–10 players.** Each curse, one player is the **Breaker** and holds a cursed reliquary with **3–6 seals** (host choice, default 4). Only the Breaker's phone shows it.
+- **2–10 players.** Each curse, one player is the **Breaker** and holds a cursed reliquary with **3–8 seals**. Only the Breaker's phone shows it.
 - Everyone else is an **Archivist** holding torn pages of the **grimoire**, the book that says how each seal is broken. The Breaker describes; the Archivists find the page and read its rules out; the Breaker acts.
-- **The clock:** 3–8 minutes (default 5), on the TV and every phone. A wrong move is a **strike**: the clock keeps four fifths of what is left. **Three strikes**, or the clock at zero, and the curse takes the box. Every seal broken binds it.
-- **Curses:** 1–5 (default 3). The Breaker changes each curse (whoever has broken least, in seat order).
+- **The clock:** 3–10 minutes, on the TV and every phone. A wrong move is a **strike**: the clock keeps four fifths of what is left. **Three strikes**, or the clock at zero, and the curse takes the box. Every seal broken binds it.
+- **Curses:** 1–5 (default 3). The Breaker changes each curse: the lottery wheel draws among whoever has held the reliquary least.
+- **A table of two:** the one Archivist holds every rule, padded with far more pages that do not apply: at least twice as many pages of seals not on the box as pages of seals on it (eight at least).
 - **The table wins** if it binds at least half of its curses.
 
 ## Fragmented Curse
 
-- **3–10 players.** Everyone keeps their own small reliquary with **two seals** (three at four players or fewer), and pages of the grimoire that **never** concern their own seals: every rule of a seal goes to someone who does not hold it.
+- **2–10 players.** Everyone keeps their own small reliquary with **2–5 seals** (never fewer than three at a table of two; at most 20 seals at the table, so the bank keeps pages for decoys), and pages of the grimoire that **never** concern their own seals: every rule of a seal goes to someone who does not hold it.
 - One shared clock; every seal at the table must break. The table can take **3 strikes, plus one per four players**.
 - Everyone describes and reads at once. Phones have two tabs: *My seals* and *My pages*.
+
+## Setup: seals and minutes
+
+Seals and minutes default to **Recommended**, which follows the table as people join; the host can pin either. The lobby spells out the recommendation for the current table.
+
+| Players | The Curse: seals on the reliquary | minutes | Fragmented Curse: seals in each hand | minutes |
+|---|---|---|---|---|
+| 2 | 3 | 5 | 3 | 6 |
+| 3–4 | 4 | 5 | 3 | 6 |
+| 5–6 | 5 | 6 | 2 | 5 |
+| 7–8 | 6 | 7 | 2 | 6 |
+| 9–10 | 6 | 7 | 2 | 7 |
+
+The Curse runs about a minute a seal plus one, since one Breaker works through them all; a lone reader at a table of two gets a minute more. In Fragmented Curse everyone works at once.
 
 ## The reliquary
 
