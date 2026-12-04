@@ -7953,7 +7953,7 @@ body { --rn-sun: #e6b95a; --rn-moon: #a9c1e8; --rn-key: #d0a86e; --rn-ash: #b3ac
 .ri-opt .ri-stone { font-size: 22px; }
 .ri-opt.sm { padding: 6px 2px; border-radius: 8px; }
 .ri-opt.sm .ri-stone { font-size: 11.5px; }
-.ri-opt small { font: italic 400 12.5px/1.2 var(--text); color: var(--bone-2); }
+.ri-opt > small { font: italic 400 12.5px/1.2 var(--text); color: var(--bone-2); }
 .ri-opt.mine::after { content: ''; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .ri-opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--ink-2)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 24px color-mix(in srgb, var(--accent) 20%, transparent); }
 .ri-opt.on .ri-stone { animation: ri-lift var(--t-ui) var(--spring) both; }
