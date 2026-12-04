@@ -27,6 +27,7 @@ import { startMirror, mirrorCommand, mirrorAdvance, isMirrorPhase } from './mirr
 import { startSketches, sketchesCommand, sketchesAdvance, isSketchPhase } from './sketches.js';
 import { startCurse, curseCommand, curseAdvance, isCursePhase } from './curse.js';
 import { startHunt, huntCommand, huntAdvance, isHuntPhase } from './treasure.js';
+import { startRitual, ritualCommand, ritualAdvance, isRitualPhase } from './ritual.js';
 
 export { GameError };
 
@@ -177,7 +178,7 @@ export function startMatch(m, rng, now, { forceRoles = null, forceWord = null } 
   if (PRESETS[m.settings.preset]?.carnival) { m.N = null; m.S = null; startCarnival(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.midnight) { m.S = null; startMidnight(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.seance) { m.G = null; startSeance(m, rng, now); return; }
-  m.Q = null; m.O = null; m.W = null; m.D = null; m.U = null; m.H = null;
+  m.Q = null; m.O = null; m.W = null; m.D = null; m.U = null; m.H = null; m.R = null;
   if (PRESETS[m.settings.preset]?.mimic) { startMimic(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.omen) { startOmen(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.mirror) { startMirror(m, rng, now); return; }
@@ -185,6 +186,7 @@ export function startMatch(m, rng, now, { forceRoles = null, forceWord = null } 
   if (PRESETS[m.settings.preset]?.curse) { startCurse(m, rng, now, 'curse'); return; }
   if (PRESETS[m.settings.preset]?.fragments) { startCurse(m, rng, now, 'fragments'); return; }
   if (PRESETS[m.settings.preset]?.treasure) { startHunt(m, rng, now); return; }
+  if (PRESETS[m.settings.preset]?.ritual) { startRitual(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.graverobbers) { m.S = null; m.N = null; startGrave(m, rng, now); return; }
   m.ghostHunches = [];
   m.N = null;
@@ -684,8 +686,9 @@ export function hostAdvance(m, rng, now, { skipAll = false } = {}) {
   if (isSketchPhase(m.phase)) { sketchesAdvance(m, rng, now); return; }
   if (isCursePhase(m.phase)) { curseAdvance(m, rng, now); return; }
   if (isHuntPhase(m.phase)) { huntAdvance(m, rng, now); return; }
+  if (isRitualPhase(m.phase)) { ritualAdvance(m, rng, now); return; }
   // Exorcism: the end screen returns the table to the same lobby (settings and scores kept).
-  if (m.phase === 'ENDED' && ['exorcism', 'coffins', 'carnival', 'midnight', 'seance', 'graverobbers', 'mimic', 'omen', 'mirror', 'sketches', 'curse', 'fragments', 'treasure'].includes(m.config?.mode)) { rematch(m, { ready: true }); return; }
+  if (m.phase === 'ENDED' && ['exorcism', 'coffins', 'carnival', 'midnight', 'seance', 'graverobbers', 'mimic', 'omen', 'mirror', 'sketches', 'curse', 'fragments', 'treasure', 'ritual'].includes(m.config?.mode)) { rematch(m, { ready: true }); return; }
   switch (m.phase) {
     case 'NIGHT_0_REVEAL': pub(m, 'Night 0 ends.', 'phase'); beginDay(m, now); break;
     case 'DAY_PREP': closeMorning(m, now); break;
@@ -785,6 +788,11 @@ export function playerCommand(m, actorId, cmd, rng, now) {
   if (type.startsWith('o.')) {
     if (!m.O || !isOmenPhase(m.phase)) throw new GameError('That window has closed.', 'STALE');
     omenCommand(m, p, type, payload, rng, now);
+    return;
+  }
+  if (type.startsWith('r.')) {
+    if (!m.R || !isRitualPhase(m.phase)) throw new GameError('That window has closed.', 'STALE');
+    ritualCommand(m, p, type, payload, rng, now);
     return;
   }
   if (type.startsWith('h.')) {

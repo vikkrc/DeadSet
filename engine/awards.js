@@ -54,6 +54,7 @@ export function awardsFor(m, mode) {
   if (mode === 'sketches' && m.D) awardsSketches(m, give);
   if ((mode === 'curse' || mode === 'fragments') && m.U) awardsCurse(m, give);
   if (mode === 'treasure' && m.H) awardsHunt(m, give);
+  if (mode === 'ritual' && m.R) awardsRitual(m, give);
   return out;
 }
 
@@ -216,6 +217,22 @@ function awardsHunt(m, give) {
   const avg = (id) => { const c = st[id]?.climbs ?? []; return c.length >= 2 ? c.reduce((a, b) => a + b, 0) / c.length : Infinity; };
   const rope = ids.filter((id) => avg(id) < Infinity).sort((a, b) => avg(a) - avg(b))[0];
   if (rope && avg(rope) <= 3) give('rope', rope, 'p_compass', 'First on the rope', ['{a} always knew when to leave.', { a: nameOf(m, rope) }]);
+}
+
+function awardsRitual(m, give) {
+  const R = m.R;
+  const cult = new Set(R.cultists);
+  const held = R.results.filter((r) => r.success);
+  const broken = R.results.filter((r) => !r.success);
+  // Steady hand: one of the Living on the most held rites.
+  const steady = top(m, tally(held.flatMap((r) => r.trio.filter((id) => !cult.has(id)))), { min: 2 });
+  if (steady) give('steady', steady, 'candle', 'Steady hand', ['{a} laid a true stone in {n} held rites.', { a: nameOf(m, steady), n: tally(held.flatMap((r) => r.trio))[steady] }]);
+  // Silver tongue: the Cultist the table trusted with the most rites.
+  const trusted = top(m, tally(R.results.flatMap((r) => r.trio.filter((id) => cult.has(id)))), { min: 2 });
+  if (trusted) give('tongue', trusted, 'cult', 'Silver tongue', ['{a}, a Cultist, was chosen for {n} rites.', { a: nameOf(m, trusted), n: R.results.filter((r) => r.trio.includes(trusted)).length }]);
+  // Blind Conductor: one of the Living who chose the most broken rites.
+  const blind = top(m, tally(broken.filter((r) => !r.forced && !cult.has(r.conductor)).map((r) => r.conductor)), { min: 2 });
+  if (blind) give('blind', blind, 'veiled', 'Blind Conductor', ['{a} chose the hands for {n} broken rites.', { a: nameOf(m, blind), n: broken.filter((r) => !r.forced && r.conductor === blind).length }]);
 }
 
 function awardsMirror(m, give) {

@@ -601,6 +601,15 @@ PRESETS.mirror = { id: 'mirror', name: 'Dead Set: The Mirror', min: 4, max: 12, 
 ROLES.H_HUNTER = { id: 'H_HUNTER', name: 'Treasure hunter', set: 'treasure', alignment: 'INDEPENDENT', glyph: 'lantern', when: 'Always',
   summary: 'Go deeper for richer grave goods, or climb out and keep your share.',
   detail: 'After every card, decide in secret: deeper, or climb out. Climbers split the treasure on the floor and bank it for good; a relic goes only to someone who climbs out alone. A second hazard of the same kind buries everyone still below.' };
+ROLES.R_LIVING = { id: 'R_LIVING', name: 'The Living', set: 'ritual', alignment: 'NON_DEATH', glyph: 'living', when: 'Always',
+  summary: 'Close the gate: three rites must hold. Find the hands that hold the recipe.',
+  detail: 'Every rite asks for three different runes, and you hold two. Say what you hold, listen to what the others say, and help the Conductor choose three hands that can lay the recipe between them. When you are chosen, lay the rune the rite needs. Among you is a Cultist (two at nine players or more), who lies.' };
+ROLES.R_CULTIST = { id: 'R_CULTIST', name: 'Cultist', set: 'ritual', alignment: 'CULT', glyph: 'cult', when: 'Always',
+  summary: 'Open the gate: break two rites (three when there are two of you). Get chosen, and lay the wrong stone.',
+  detail: 'You hold two runes like everyone else, and you may say you hold anything. Get chosen, then lay a stone the rite does not need. The stones are shuffled before they turn, so nobody sees whose stone broke it. Once per game you may corrupt your stone into any rune. At nine players or more there are two of you, you know each other, and three broken rites open the gate.' };
+PRESETS.ritual = { id: 'ritual', name: 'Dead Set: The Ritual', min: 5, max: 10, pool: [], dreams: false,
+  rulesMin: 0, rulesMax: 0, ruleIds: [], doomsday: false, ritual: true,
+  blurb: 'Three rites to close the gate. Each needs three runes laid by three hands at once, and one of you wants it open.' };
 PRESETS.treasure = { id: 'treasure', name: 'Dead Set: Treasure Hunters', min: 4, max: 12, pool: [], dreams: false,
   rulesMin: 0, rulesMax: 0, ruleIds: [], doomsday: false, treasure: true,
   blurb: 'Down the crypt, one vault at a time. Climb out with your share, or go deeper and risk being buried.' };
@@ -621,8 +630,9 @@ export const MODES = {
   curse: { id: 'curse', roleSets: ['curse'], rules: false, dreams: false },
   fragments: { id: 'fragments', roleSets: ['curse'], rules: false, dreams: false },
   treasure: { id: 'treasure', roleSets: ['treasure'], rules: false, dreams: false },
+  ritual: { id: 'ritual', roleSets: ['ritual'], rules: false, dreams: false },
 };
 /** The mode a preset belongs to. */
-export const modeOf = (presetId) => (PRESETS[presetId]?.missions ? 'missions' : PRESETS[presetId]?.exorcism ? 'exorcism' : PRESETS[presetId]?.coffins ? 'coffins' : PRESETS[presetId]?.carnival ? 'carnival' : PRESETS[presetId]?.midnight ? 'midnight' : PRESETS[presetId]?.seance ? 'seance' : PRESETS[presetId]?.graverobbers ? 'graverobbers' : PRESETS[presetId]?.mimic ? 'mimic' : PRESETS[presetId]?.omen ? 'omen' : PRESETS[presetId]?.mirror ? 'mirror' : PRESETS[presetId]?.sketches ? 'sketches' : PRESETS[presetId]?.curse ? 'curse' : PRESETS[presetId]?.fragments ? 'fragments' : PRESETS[presetId]?.treasure ? 'treasure' : 'classic');
+export const modeOf = (presetId) => (PRESETS[presetId]?.missions ? 'missions' : PRESETS[presetId]?.exorcism ? 'exorcism' : PRESETS[presetId]?.coffins ? 'coffins' : PRESETS[presetId]?.carnival ? 'carnival' : PRESETS[presetId]?.midnight ? 'midnight' : PRESETS[presetId]?.seance ? 'seance' : PRESETS[presetId]?.graverobbers ? 'graverobbers' : PRESETS[presetId]?.mimic ? 'mimic' : PRESETS[presetId]?.omen ? 'omen' : PRESETS[presetId]?.mirror ? 'mirror' : PRESETS[presetId]?.sketches ? 'sketches' : PRESETS[presetId]?.curse ? 'curse' : PRESETS[presetId]?.fragments ? 'fragments' : PRESETS[presetId]?.treasure ? 'treasure' : PRESETS[presetId]?.ritual ? 'ritual' : 'classic');
 /** Can this role be dealt in this mode? */
 export const roleInMode = (roleId, mode) => !!ROLES[roleId] && MODES[mode].roleSets.includes(ROLES[roleId].set);

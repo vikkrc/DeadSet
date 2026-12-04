@@ -47,7 +47,7 @@ export function botDecide(m, botId, rng) {
       if (a.type === 'swap' && a.snatcher && a.choice == null && a.targets?.length && chance(rng, 0.5)) return { cmd: { type: 'dream.swap', payload: { target: pick(rng, a.targets) } } };
       return null;
     case 'NIGHT_ACTIONS': return nightMove(m, v, rng);
-    default: return m.H && m.phase?.startsWith('H_') ? huntMove(m, v, rng) : m.U && /^[UF]_/.test(m.phase ?? '') ? curseMove(m, v, rng) : m.D && m.phase?.startsWith('D_') ? sketchMove(m, v, rng) : m.O && m.phase?.startsWith('O_') ? omenMove(m, v, rng) : m.W && m.phase?.startsWith('W_') ? mirrorMove(m, v, rng) : m.Q && m.phase?.startsWith('Q_') ? mimicMove(m, v, rng) : m.X ? exorcismMove(m, v, rng) : m.G ? graveMove(m, v, rng) : m.S ? seanceMove(m, v, rng) : m.N ? midnightMove(m, v, rng) : m.K ? carnivalMove(m, v, rng) : m.C ? coffinsMove(m, v, rng) : m.M ? missionMove(m, v, rng) : null;
+    default: return m.R && m.phase?.startsWith('RI_') ? ritualMove(m, v, rng) : m.H && m.phase?.startsWith('H_') ? huntMove(m, v, rng) : m.U && /^[UF]_/.test(m.phase ?? '') ? curseMove(m, v, rng) : m.D && m.phase?.startsWith('D_') ? sketchMove(m, v, rng) : m.O && m.phase?.startsWith('O_') ? omenMove(m, v, rng) : m.W && m.phase?.startsWith('W_') ? mirrorMove(m, v, rng) : m.Q && m.phase?.startsWith('Q_') ? mimicMove(m, v, rng) : m.X ? exorcismMove(m, v, rng) : m.G ? graveMove(m, v, rng) : m.S ? seanceMove(m, v, rng) : m.N ? midnightMove(m, v, rng) : m.K ? carnivalMove(m, v, rng) : m.C ? coffinsMove(m, v, rng) : m.M ? missionMove(m, v, rng) : null;
   }
 }
 
@@ -107,6 +107,89 @@ function sketchMove(m, v, rng) {
   if (a.type === 'ddraw') return chance(rng, 0.5) ? { cmd: { type: 'd.stroke', payload: { turn: a.turn, pts: botStroke(rng) } } } : { wait: true };
   if (a.type === 'dvote' && !a.vote && a.targets?.length) return chance(rng, 0.4) ? { cmd: { type: 'd.vote', payload: { target: pick(rng, a.targets) } } } : { wait: true };
   if (a.type === 'dguess' && v.sketches?.options?.length) return chance(rng, 0.5) ? { cmd: { type: 'd.guess', payload: { word: pick(rng, v.sketches.options).i } } } : { wait: true };
+  return null;
+}
+
+// The Ritual: bots post a claim of their two runes (the Living truthfully; a Cultist claims runes the recipe needs,
+// to be chosen). A Living Conductor picks the trio the claims say can lay the recipe, away from hands that were on
+// broken rites; a Cultist Conductor slips itself or its fellow in. The three lay by one shared reading of the
+// claims (so honest bots agree who lays what); a Cultist breaks the rite most of the time, always when it decides
+// the game, and spends its Corruption when it has to.
+const PERMS3 = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+/** One way the trio's hands (null = unknown, fits anything) can lay the recipe: rune per member, or null. */
+function layPlan(hands, recipe) {
+  for (const perm of PERMS3) if (hands.every((h, i) => !h || h.includes(recipe[perm[i]]))) return perm.map((j) => recipe[j]);
+  return null;
+}
+function ritualMove(m, v, rng) {
+  const a = v.action || {};
+  const R = v.ritual;
+  const me = v.me;
+  const mine = me.r ?? {};
+  if (!R) return null;
+  if (a.type === 'rack') return a.done ? null : { cmd: { type: 'r.ack', payload: {} } };
+  const order = R.order;
+  const handOf = (id) => (id === me.id ? mine.hand : R.claims[id] ?? null);
+  const cult = !!mine.cultist;
+  const mates = new Set([me.id, ...(mine.mates ?? [])]);
+  if (a.type === 'rcouncil' || a.type === 'rpick') {
+    if (!mine.claim && (a.type === 'rpick' || chance(rng, 0.5))) {
+      let claim = mine.hand;
+      if (cult) {
+        // Claim one recipe rune the table seems short of, and one rune of its own.
+        const claimed = Object.values(R.claims).flat();
+        const want = [...R.recipe].sort((x, y) => claimed.filter((c) => c === x).length - claimed.filter((c) => c === y).length)[rng.int(2)];
+        const other = mine.hand.find((x) => x !== want) ?? R.kinds.find((x) => x !== want);
+        claim = [want, other];
+      }
+      return { cmd: { type: 'r.claim', payload: { runes: claim } } };
+    }
+    if (a.type !== 'rpick') return null;
+    const claimedAll = order.filter((id) => R.claims[id]).length;
+    if (!a.final && claimedAll < order.length - 1 && !chance(rng, 0.04)) return null;
+    if (!a.final && !chance(rng, 0.4)) return { wait: true };
+    // Suspicion: every broken rite counts against its three hands; a held rite clears them a little.
+    const sus = Object.fromEntries(order.map((id) => [id, 0]));
+    for (const r of R.results) for (const id of r.trio) sus[id] += r.success ? -0.4 : 1;
+    let best = null;
+    for (let i = 0; i < order.length; i++) for (let j = i + 1; j < order.length; j++) for (let k = j + 1; k < order.length; k++) {
+      const trio = [order[i], order[j], order[k]];
+      const hands = trio.map(handOf);
+      let score = layPlan(hands, R.recipe) ? 10 : 0;
+      score -= hands.filter((h) => !h).length * 1.5;
+      if (cult) {
+        const inside = trio.filter((id) => mates.has(id)).length;
+        score += inside === 1 ? 6 : inside === 2 ? 1 : -4;
+        score -= trio.reduce((s, id) => s + Math.max(0, sus[id]), 0) * 0.5;
+      } else {
+        score -= trio.reduce((s, id) => s + sus[id], 0) * 2.2;
+        if (trio.includes(me.id)) score += 1.5;
+      }
+      score += rng.int(100) / 100;
+      if (!best || score > best.score) best = { trio, score };
+    }
+    return { cmd: { type: 'r.pick', payload: { ids: best.trio } } };
+  }
+  if (a.type === 'rlay') {
+    if (a.lay) return null;
+    if (!chance(rng, 0.6)) return { wait: true };
+    const trio = R.pick;
+    const plan = layPlan(trio.map(handOf), R.recipe);
+    const right = plan ? plan[trio.indexOf(me.id)] : null;
+    const honest = right && mine.hand.includes(right) ? right : mine.hand.find((x) => R.recipe.includes(x)) ?? pick(rng, mine.hand);
+    if (!cult) return { cmd: { type: 'r.lay', payload: { rune: honest } } };
+    // A Cultist: the first of its kind in the trio decides; the other lays right, for cover.
+    const first = trio.find((id) => mates.has(id));
+    const decisive = R.score.F === (R.breaks ?? 3) - 1 || R.score.S === 2;
+    const breakIt = first === me.id && (decisive || chance(rng, 0.72));
+    if (!breakIt) return { cmd: { type: 'r.lay', payload: { rune: honest } } };
+    const off = mine.hand.find((x) => !R.recipe.includes(x));
+    if (off) return { cmd: { type: 'r.lay', payload: { rune: off } } };
+    // Both runes are wanted: lay the one somebody else is meant to lay (a doubled stone), or corrupt it.
+    const twin = mine.hand.find((x) => x !== right);
+    if (mine.corrupt && (decisive || chance(rng, 0.3))) return { cmd: { type: 'r.lay', payload: { rune: R.kinds.find((x) => !R.recipe.includes(x)), corrupt: true } } };
+    return { cmd: { type: 'r.lay', payload: { rune: twin ?? honest } } };
+  }
   return null;
 }
 
