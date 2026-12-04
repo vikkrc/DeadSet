@@ -9,6 +9,7 @@ import { carnivalBelief } from '../engine/carnival.js';
 import { fit, VISIONS } from '../engine/seancecontent.js';
 import { tileKeys, keySign, signKey, signProblem } from '../engine/graverobbers.js';
 import { SEALS } from '../public/cursebank.js';
+import { collapseRisk } from '../engine/treasure.js';
 
 export const BOT_NAMES = ['Ash', 'Bram', 'Cass', 'Dorian', 'Edda', 'Finch', 'Greer', 'Hollis', 'Isolde', 'Jem', 'Kestrel', 'Lark',
   'Mabel', 'Nell', 'Orrin', 'Perpetua', 'Quill', 'Rook', 'Silas', 'Tamsin', 'Ursa', 'Vesper', 'Wren', 'Yarrow', 'Zeke'];
@@ -46,7 +47,7 @@ export function botDecide(m, botId, rng) {
       if (a.type === 'swap' && a.snatcher && a.choice == null && a.targets?.length && chance(rng, 0.5)) return { cmd: { type: 'dream.swap', payload: { target: pick(rng, a.targets) } } };
       return null;
     case 'NIGHT_ACTIONS': return nightMove(m, v, rng);
-    default: return m.U && /^[UF]_/.test(m.phase ?? '') ? curseMove(m, v, rng) : m.D && m.phase?.startsWith('D_') ? sketchMove(m, v, rng) : m.O && m.phase?.startsWith('O_') ? omenMove(m, v, rng) : m.W && m.phase?.startsWith('W_') ? mirrorMove(m, v, rng) : m.Q && m.phase?.startsWith('Q_') ? mimicMove(m, v, rng) : m.X ? exorcismMove(m, v, rng) : m.G ? graveMove(m, v, rng) : m.S ? seanceMove(m, v, rng) : m.N ? midnightMove(m, v, rng) : m.K ? carnivalMove(m, v, rng) : m.C ? coffinsMove(m, v, rng) : m.M ? missionMove(m, v, rng) : null;
+    default: return m.H && m.phase?.startsWith('H_') ? huntMove(m, v, rng) : m.U && /^[UF]_/.test(m.phase ?? '') ? curseMove(m, v, rng) : m.D && m.phase?.startsWith('D_') ? sketchMove(m, v, rng) : m.O && m.phase?.startsWith('O_') ? omenMove(m, v, rng) : m.W && m.phase?.startsWith('W_') ? mirrorMove(m, v, rng) : m.Q && m.phase?.startsWith('Q_') ? mimicMove(m, v, rng) : m.X ? exorcismMove(m, v, rng) : m.G ? graveMove(m, v, rng) : m.S ? seanceMove(m, v, rng) : m.N ? midnightMove(m, v, rng) : m.K ? carnivalMove(m, v, rng) : m.C ? coffinsMove(m, v, rng) : m.M ? missionMove(m, v, rng) : null;
   }
 }
 
@@ -107,6 +108,32 @@ function sketchMove(m, v, rng) {
   if (a.type === 'dvote' && !a.vote && a.targets?.length) return chance(rng, 0.4) ? { cmd: { type: 'd.vote', payload: { target: pick(rng, a.targets) } } } : { wait: true };
   if (a.type === 'dguess' && v.sketches?.options?.length) return chance(rng, 0.5) ? { cmd: { type: 'd.guess', payload: { word: pick(rng, v.sketches.options).i } } } : { wait: true };
   return null;
+}
+
+// Treasure Hunters: a bot reads the risk of the next card from the public deck and the warnings on the wall, and
+// climbs when its share now is worth more than what one more card is likely to add, scaled by its appetite
+// (cautious, steady or greedy, fixed per seat). A relic of 10 tempts it out early, alone if it can manage.
+const HUNT_APPETITE = [0.8, 1, 1.3];
+function huntMove(m, v, rng) {
+  const a = v.action || {};
+  if (a.type !== 'hchoose' || a.choice) return null;
+  if (!chance(rng, 0.5)) return { wait: true };
+  const T = v.treasure;
+  const seat = m.players.findIndex((p) => p.id === v.me.id);
+  const appetite = HUNT_APPETITE[seat % 3];
+  const n = Math.max(1, T.below.length);
+  const share = Math.floor(T.floor / n);
+  const p = collapseRisk(T.left, T.wall);
+  const avg = T.left.gold ? T.left.goldSum / T.left.gold : 0;
+  // One more card: on average this much more per head, if it is gold; the whole share lost if it collapses.
+  const gain = (1 - p) * (T.left.gold / Math.max(1, T.left.total)) * (avg / n) * 2;
+  const loss = p * (share + 1);
+  let climb = gain * appetite < loss;
+  if (T.relics >= 10 && n <= 3 && chance(rng, 0.45)) climb = true;
+  if (T.relics && n <= 2 && chance(rng, 0.3)) climb = true;
+  if (!T.wall.length) climb = false;
+  if (chance(rng, 0.08)) climb = !climb; // nobody is a machine
+  return { cmd: { type: 'h.choose', payload: { choice: climb ? 'climb' : 'deeper' } } };
 }
 
 // The Curse and Fragmented Curse: a bot holder breaks its seals one at a time (now and then wrongly); a bot reader

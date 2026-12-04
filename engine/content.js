@@ -598,6 +598,12 @@ PRESETS.fragments = { id: 'fragments', name: 'Dead Set: Fragmented Curse', min: 
 PRESETS.mirror = { id: 'mirror', name: 'Dead Set: The Mirror', min: 4, max: 12, pool: [], dreams: false,
   rulesMin: 0, rulesMax: 0, ruleIds: [], doomsday: false, mirror: true,
   blurb: 'The haunted mirror shows what your friends think you will do. Answer the dilemma, and read the person you face.' };
+ROLES.H_HUNTER = { id: 'H_HUNTER', name: 'Treasure hunter', set: 'treasure', alignment: 'INDEPENDENT', glyph: 'lantern', when: 'Always',
+  summary: 'Go deeper for richer grave goods, or climb out and keep your share.',
+  detail: 'After every card, decide in secret: deeper, or climb out. Climbers split the treasure on the floor and bank it for good; a relic goes only to someone who climbs out alone. A second hazard of the same kind buries everyone still below.' };
+PRESETS.treasure = { id: 'treasure', name: 'Dead Set: Treasure Hunters', min: 4, max: 12, pool: [], dreams: false,
+  rulesMin: 0, rulesMax: 0, ruleIds: [], doomsday: false, treasure: true,
+  blurb: 'Down the crypt, one vault at a time. Climb out with your share, or go deeper and risk being buried.' };
 
 export const MODES = {
   classic: { id: 'classic', roleSets: ['core', 'standard', 'full', 'side'], rules: true, dreams: true },
@@ -614,8 +620,9 @@ export const MODES = {
   sketches: { id: 'sketches', roleSets: ['sketches'], rules: false, dreams: false },
   curse: { id: 'curse', roleSets: ['curse'], rules: false, dreams: false },
   fragments: { id: 'fragments', roleSets: ['curse'], rules: false, dreams: false },
+  treasure: { id: 'treasure', roleSets: ['treasure'], rules: false, dreams: false },
 };
 /** The mode a preset belongs to. */
-export const modeOf = (presetId) => (PRESETS[presetId]?.missions ? 'missions' : PRESETS[presetId]?.exorcism ? 'exorcism' : PRESETS[presetId]?.coffins ? 'coffins' : PRESETS[presetId]?.carnival ? 'carnival' : PRESETS[presetId]?.midnight ? 'midnight' : PRESETS[presetId]?.seance ? 'seance' : PRESETS[presetId]?.graverobbers ? 'graverobbers' : PRESETS[presetId]?.mimic ? 'mimic' : PRESETS[presetId]?.omen ? 'omen' : PRESETS[presetId]?.mirror ? 'mirror' : PRESETS[presetId]?.sketches ? 'sketches' : PRESETS[presetId]?.curse ? 'curse' : PRESETS[presetId]?.fragments ? 'fragments' : 'classic');
+export const modeOf = (presetId) => (PRESETS[presetId]?.missions ? 'missions' : PRESETS[presetId]?.exorcism ? 'exorcism' : PRESETS[presetId]?.coffins ? 'coffins' : PRESETS[presetId]?.carnival ? 'carnival' : PRESETS[presetId]?.midnight ? 'midnight' : PRESETS[presetId]?.seance ? 'seance' : PRESETS[presetId]?.graverobbers ? 'graverobbers' : PRESETS[presetId]?.mimic ? 'mimic' : PRESETS[presetId]?.omen ? 'omen' : PRESETS[presetId]?.mirror ? 'mirror' : PRESETS[presetId]?.sketches ? 'sketches' : PRESETS[presetId]?.curse ? 'curse' : PRESETS[presetId]?.fragments ? 'fragments' : PRESETS[presetId]?.treasure ? 'treasure' : 'classic');
 /** Can this role be dealt in this mode? */
 export const roleInMode = (roleId, mode) => !!ROLES[roleId] && MODES[mode].roleSets.includes(ROLES[roleId].set);

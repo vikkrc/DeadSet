@@ -26,6 +26,7 @@ import { startOmen, omenCommand, omenAdvance, isOmenPhase } from './omen.js';
 import { startMirror, mirrorCommand, mirrorAdvance, isMirrorPhase } from './mirror.js';
 import { startSketches, sketchesCommand, sketchesAdvance, isSketchPhase } from './sketches.js';
 import { startCurse, curseCommand, curseAdvance, isCursePhase } from './curse.js';
+import { startHunt, huntCommand, huntAdvance, isHuntPhase } from './treasure.js';
 
 export { GameError };
 
@@ -176,13 +177,14 @@ export function startMatch(m, rng, now, { forceRoles = null, forceWord = null } 
   if (PRESETS[m.settings.preset]?.carnival) { m.N = null; m.S = null; startCarnival(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.midnight) { m.S = null; startMidnight(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.seance) { m.G = null; startSeance(m, rng, now); return; }
-  m.Q = null; m.O = null; m.W = null; m.D = null; m.U = null;
+  m.Q = null; m.O = null; m.W = null; m.D = null; m.U = null; m.H = null;
   if (PRESETS[m.settings.preset]?.mimic) { startMimic(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.omen) { startOmen(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.mirror) { startMirror(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.sketches) { startSketches(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.curse) { startCurse(m, rng, now, 'curse'); return; }
   if (PRESETS[m.settings.preset]?.fragments) { startCurse(m, rng, now, 'fragments'); return; }
+  if (PRESETS[m.settings.preset]?.treasure) { startHunt(m, rng, now); return; }
   if (PRESETS[m.settings.preset]?.graverobbers) { m.S = null; m.N = null; startGrave(m, rng, now); return; }
   m.ghostHunches = [];
   m.N = null;
@@ -681,8 +683,9 @@ export function hostAdvance(m, rng, now, { skipAll = false } = {}) {
   if (isMirrorPhase(m.phase)) { mirrorAdvance(m, rng, now); return; }
   if (isSketchPhase(m.phase)) { sketchesAdvance(m, rng, now); return; }
   if (isCursePhase(m.phase)) { curseAdvance(m, rng, now); return; }
+  if (isHuntPhase(m.phase)) { huntAdvance(m, rng, now); return; }
   // Exorcism: the end screen returns the table to the same lobby (settings and scores kept).
-  if (m.phase === 'ENDED' && ['exorcism', 'coffins', 'carnival', 'midnight', 'seance', 'graverobbers', 'mimic', 'omen', 'mirror', 'sketches', 'curse', 'fragments'].includes(m.config?.mode)) { rematch(m, { ready: true }); return; }
+  if (m.phase === 'ENDED' && ['exorcism', 'coffins', 'carnival', 'midnight', 'seance', 'graverobbers', 'mimic', 'omen', 'mirror', 'sketches', 'curse', 'fragments', 'treasure'].includes(m.config?.mode)) { rematch(m, { ready: true }); return; }
   switch (m.phase) {
     case 'NIGHT_0_REVEAL': pub(m, 'Night 0 ends.', 'phase'); beginDay(m, now); break;
     case 'DAY_PREP': closeMorning(m, now); break;
@@ -730,7 +733,7 @@ export function rematch(m, { ready = false } = {}) {
   const sMatch = m.sMatch;
   const gScores = m.gScores;
   const gMatch = m.gMatch;
-  const qKeep = { qScores: m.qScores, qMatch: m.qMatch, qLast: m.qLast, oScores: m.oScores, wScores: m.wScores, wSeen: m.wSeen, dScores: m.dScores, dSeen: m.dSeen };
+  const qKeep = { qScores: m.qScores, qMatch: m.qMatch, qLast: m.qLast, oScores: m.oScores, wScores: m.wScores, wSeen: m.wSeen, dScores: m.dScores, dSeen: m.dSeen, hScores: m.hScores };
   // DS-036: the moderator is a separate, trusted identity. Handing the public host controls to a player must
   // never make that player the moderator at the next game.
   const moderatorId = m.moderatorId;
@@ -782,6 +785,11 @@ export function playerCommand(m, actorId, cmd, rng, now) {
   if (type.startsWith('o.')) {
     if (!m.O || !isOmenPhase(m.phase)) throw new GameError('That window has closed.', 'STALE');
     omenCommand(m, p, type, payload, rng, now);
+    return;
+  }
+  if (type.startsWith('h.')) {
+    if (!m.H || !isHuntPhase(m.phase)) throw new GameError('That window has closed.', 'STALE');
+    huntCommand(m, p, type, payload, rng, now);
     return;
   }
   if (type.startsWith('u.')) {

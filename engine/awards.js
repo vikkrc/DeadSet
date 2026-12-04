@@ -53,6 +53,7 @@ export function awardsFor(m, mode) {
   if (mode === 'mirror' && m.W) awardsMirror(m, give);
   if (mode === 'sketches' && m.D) awardsSketches(m, give);
   if ((mode === 'curse' || mode === 'fragments') && m.U) awardsCurse(m, give);
+  if (mode === 'treasure' && m.H) awardsHunt(m, give);
   return out;
 }
 
@@ -197,6 +198,24 @@ function awardsCurse(m, give) {
   // By a thread: a curse bound in its last fifteen seconds.
   const close = U.results.find((r) => r.bound && r.left < 15000);
   if (close && U.variant === 'curse') give('thread', close.breaker, 'hourglass', 'By a thread', ['{a} broke the last seal with {n} seconds left.', { a: nameOf(m, close.breaker), n: Math.ceil(close.left / 1000) }]);
+}
+
+function awardsHunt(m, give) {
+  const st = m.H.stats ?? {};
+  const ids = seatOrder(m);
+  // Greedy to the last: the deepest vault anyone climbed out of alive.
+  const deep = top(m, Object.fromEntries(ids.map((id) => [id, st[id]?.deepest ?? 0])), { min: 5 });
+  if (deep) give('greedy', deep, 'lantern', 'Greedy to the last', ['{a} climbed out from vault {n}, deeper than anyone.', { a: nameOf(m, deep), n: st[deep].deepest }]);
+  // Grave robber: the most relics carried out.
+  const rob = top(m, Object.fromEntries(ids.map((id) => [id, st[id]?.relics ?? 0])));
+  if (rob) give('robber', rob, 'p_box', 'Grave robber', [many(st[rob].relics, '{a} carried a relic out of the crypt.', '{a} carried {n} relics out of the crypt.'), { a: nameOf(m, rob), n: st[rob].relics }]);
+  // Buried alive: the most expeditions that ended under the rubble.
+  const bur = top(m, Object.fromEntries(ids.map((id) => [id, st[id]?.buried ?? 0])), { min: 2 });
+  if (bur) give('buried', bur, 'brittle', 'Buried alive', ['{a} was buried {n} times and kept going down.', { a: nameOf(m, bur), n: st[bur].buried }]);
+  // First rope: the earliest climber on average, over at least two climbs.
+  const avg = (id) => { const c = st[id]?.climbs ?? []; return c.length >= 2 ? c.reduce((a, b) => a + b, 0) / c.length : Infinity; };
+  const rope = ids.filter((id) => avg(id) < Infinity).sort((a, b) => avg(a) - avg(b))[0];
+  if (rope && avg(rope) <= 3) give('rope', rope, 'p_compass', 'First on the rope', ['{a} always knew when to leave.', { a: nameOf(m, rope) }]);
 }
 
 function awardsMirror(m, give) {

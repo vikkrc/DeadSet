@@ -556,8 +556,8 @@ export class RoomManager {
     const ev = (room.evening ||= { games: [], rows: {} });
     const mode = modeOf(m.settings.preset);
     const now = this.clock();
-    const ranked = ['omen', 'mirror', 'carnival', 'coffins', 'sketches'].includes(mode); // The Curse is co-operative: the table wins or loses together
-    const scores = (v) => (mode === 'omen' ? v.omen?.scores : mode === 'mirror' ? v.mirror?.scores : mode === 'sketches' ? v.sketches?.scores : mode === 'carnival' ? Object.fromEntries((v.carnival?.seats ?? []).filter((x) => !x.chair).map((x) => [x.id, x.souls ?? 0])) : mode === 'coffins' ? Object.fromEntries((v.coffins?.plots ?? []).map((x) => [x.id, x.wins ?? 0])) : null);
+    const ranked = ['omen', 'mirror', 'carnival', 'coffins', 'sketches', 'treasure'].includes(mode); // The Curse is co-operative: the table wins or loses together
+    const scores = (v) => (mode === 'omen' ? v.omen?.scores : mode === 'mirror' ? v.mirror?.scores : mode === 'sketches' ? v.sketches?.scores : mode === 'treasure' ? v.treasure?.banked : mode === 'carnival' ? Object.fromEntries((v.carnival?.seats ?? []).filter((x) => !x.chair).map((x) => [x.id, x.souls ?? 0])) : mode === 'coffins' ? Object.fromEntries((v.coffins?.plots ?? []).map((x) => [x.id, x.wins ?? 0])) : null);
     const winners = [];
     const called = new Set(calledIt(m).map((h) => h.by));
     for (const p of m.players) {
