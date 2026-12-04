@@ -153,7 +153,7 @@ Séance needed by far the most new art, so it moved back behind the lighter mode
 | 8 | **Mimic** | No new art, 8 minutes, nearly designed; reuses Exorcism's rounds and the WHERE cards | Built (MIMIC.md) |
 | 9 | **The Omen + The Mirror** | Opens *Reading the Room*. Both are sealed simultaneous ballots with scored rounds: build a reusable kit (sealed ballot, round loop, score ledger, synced reveal) that half the later modes use | Built (OMEN.md, MIRROR.md); the kit is engine/kit.js + public/kit.js |
 | 10 | **The Pact + Standoff** | Pairs and targets around the table: arrows between seats, simultaneous reveals | Full spec |
-| 11 | **Treasure Hunters + The Vigil** | The first push-your-luck game and the first fully co-operative one; quick, very different moods | Full spec |
+| 11 | **Treasure Hunters + The Vigil** | The first push-your-luck game and the first fully co-operative one; quick, very different moods | Treasure Hunters built (TREASURE.md), 2026-12-04 |
 | 12 | **Inheritance + The Black Market** | Coin economies, a rotating Executor or Seller, allocation and bid controls, hidden values revealed at the end | Full spec |
 | 13 | **The Ritual + Last Words** | Mostly reuse: Missions machinery for the Ritual, the word pool for Last Words | Full spec / pitch |
 | 14 | **The Gazette + Confessions** | Opens *Tall Tales*. Easy engines, heavy content: vetted question and case banks in 7 languages (start writing them during Betas 8–13) | Full spec |
@@ -163,7 +163,7 @@ Séance needed by far the most new art, so it moved back behind the lighter mode
 | 18 | **Lifeboat** | Survival with a traitor; a lot still to design | Pitch, needs design |
 | 19 | **The big final update:** The Wake (8–25 players) or Hollow Manor | The last big game before release | Pitch |
 
-**Worked out in detail (2026-12-01):** Treasure Hunters, The Ritual, The Vault, Sketches (named *Ectoplasm* there, built as **Criminal Sketches**, SKETCHES.md) and two new co-operative modes, **The Binding** (one player breaks a curse while the others hold a scattered grimoire; built as **The Curse**, CURSE.md) and **Poltergeist** (everyone has controls and orders for each other's controls; built as **Fragmented Curse**, everyone holding seals and pages of each other's, CURSE.md), with the new technology they need: see **design/NEXT-SIX-MODES.md**. Treasure Hunters, The Ritual and The Vault are design only, not scheduled yet.
+**Worked out in detail (2026-12-01):** Treasure Hunters, The Ritual, The Vault, Sketches (named *Ectoplasm* there, built as **Criminal Sketches**, SKETCHES.md) and two new co-operative modes, **The Binding** (one player breaks a curse while the others hold a scattered grimoire; built as **The Curse**, CURSE.md) and **Poltergeist** (everyone has controls and orders for each other's controls; built as **Fragmented Curse**, everyone holding seals and pages of each other's, CURSE.md), with the new technology they need: see **design/NEXT-SIX-MODES.md**. **Treasure Hunters** is built (TREASURE.md, 2026-12-04); The Ritual and The Vault are design only.
 
 **Next: a polish pass across the game (before Beta 10).** Preceded by the consistency pass (design/deadset-consistency/CONSISTENCY-PASS.md, all 11 steps done).
 - **The lobby, guided** · done: every lobby walks through the same numbered steps (the game, how it works, the deck, its rules, the table, the timers); every mode has a "How it works" explainer; each mode's switches sit under one Rules heading; a guest sees only the chosen mode.
@@ -569,7 +569,8 @@ The spec suggested (1) The Omen, The Mirror, The Pact; (2) Inheritance, Confessi
 - **Deals and threats** are spoken and never enforced. The wealthiest player wins.
 - **Players and length:** 4–12, 20–30 minutes. Family: Bargains & Betrayals.
 
-#### Dead Set: Treasure Hunters (push your luck) · Beta 11
+#### Dead Set: Treasure Hunters (push your luck) · built (TREASURE.md)
+Built 2026-12-04 from design/NEXT-SIX-MODES.md §1, which supersedes the pitch below: 3 or 5 expeditions, a richer crypt at bigger tables, the relic only for a lone climber, deeper expeditions as the game goes on.
 **The pitch:** the crew descends into haunted ruins together. Grab your share and run, or risk one more step.
 - **Five expeditions.** Cards are revealed one by one: treasure piles up on the floor; the first Wraith, Collapse or Curse is a warning, the second of the same kind collapses the expedition and the floor is lost.
 - **After each card,** everyone still inside secretly chooses Continue or Leave. Leavers split the floor; a lone leaver earns a +2 relic bonus.

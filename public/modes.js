@@ -60,6 +60,8 @@ export const MODES = {
     prefix: 'U_', rematchReady: true, draw: null, lobbyMood: 'uWait', unit: 'Curse', count: 'curse.round' },
   fragments: { family: 'clock', emblem: 'whispers', accent: '#a8423c', minutes: 20, tags: ['nodeath'], blurb: 'Everyone holds seals, and pages that only concern someone else\'s. Talk, all at once, before the clock runs out. 2–10 players.', min: 2, max: 10,
     prefix: 'F_', rematchReady: true, draw: null, lobbyMood: 'uWait', unit: 'Curse', count: 'curse.round' },
+  treasure: { family: 'wager', emblem: 'coin', accent: '#d9a441', minutes: 20, tags: ['nodeath','easy'], blurb: 'Down a crypt one vault at a time: climb out with your share, or go deeper and risk being buried. 4–12 players.', min: 4, max: 12,
+    prefix: 'H_', rematchReady: true, draw: null, lobbyMood: 'hDescend', unit: 'Expedition', count: 'treasure.exp', roman: true },
   coffins: { family: 'wager', emblem: 'undertaker', accent: '#a3b4c2', minutes: 15, tags: ['bluff','nodeath','easy'], blurb: 'A quick bluffing game: bury gold, hide your curse, bid and dig. 3–10 players.', min: 3, max: 10,
     prefix: 'C_', rematchReady: true, draw: 'wheel', lobbyMood: 'cLobby', unit: 'Round', count: 'coffins.round', utility: { card: true, notes: '*' } },
 };

@@ -6,6 +6,7 @@ export default {
     U_BREAKER: {"name": "Lámač", "when": "Vždy", "summary": "Relikviár je v tvojich rukách. Opíš jeho pečate; urob, čo hovorí grimoár.", "detail": "Prekliaty relikviár ukazuje iba tvoj telefón: jeho znamenia (mesiac, ohorky sviečok, prasklinu, nápis) a jeho pečate. Povedz ostatným, čo vidíš; oni držia roztrhané stránky, ktoré hovoria, ako sa ktorá pečať láme. Chybný ťah stojí čas."},
     U_ARCHIVIST: {"name": "Archivár", "when": "Vždy", "summary": "Držíš roztrhané stránky grimoáru. Nájdi pravidlá, na ktorých záleží, a prečítaj ich.", "detail": "Tvoje stránky sú pravdivé, ale väčšinou sa týkajú pečatí, ktoré na relikviári nie sú, alebo pravidiel, ktoré neplatia. Počúvaj Lámača, nájdi správnu stránku a s ostatnými prejdi pravidlá poporiadku: platí prvé, ktorého všetky riadky sedia."},
     U_KEEPER: {"name": "Strážca", "when": "Vždy", "summary": "Strážiš niekoľko vlastných pečatí a stránky, ktoré sa týkajú iba cudzích pečatí.", "detail": "Opíš stolu svoje pečate a spýtaj sa, kto má ich stránky; zároveň počúvaj, ktoré pečate opisujú tvoje stránky, a čítaj ich. Všetky pečate pri stole musia prasknúť, kým nevyprší čas."},
+    H_HUNTER: {"name": "Lovec pokladov", "when": "Vždy", "summary": "Choď hlbšie po bohatšie hrobové dary, alebo vylez a nechaj si svoj podiel.", "detail": "Po každej karte sa tajne rozhodni: hlbšie, alebo von. Kto vylezie, rozdelí si poklad na zemi a má ho navždy v bezpečí; relikviu dostane len ten, kto vylezie sám. Druhé nebezpečenstvo rovnakého druhu pochová všetkých, čo sú ešte dole."},
     G_UNDERTAKER: { name: "Hrobár", when: "Vždy", summary: "Máš pohrebný register. Daj svojej partii jedno slovo a jedno číslo.", detail: "Len ty a druhý Hrobár viete, čo leží pod každým kameňom. Tvoje slovo má spojiť toľko hrobov tvojej partie a viesť ďaleko od hrobu Smrti." },
     G_DIGGER: { name: "Kopáč hrobov", when: "Vždy", summary: "Čítaj Hrobárovo znamenie a vykopávaj relikvie svojej partie.", detail: "Dohodnite sa a potom hlasuj za hrob na telefóne. Vaša relikvia: kopte ďalej. Prázdny hrob alebo relikvia druhej partie: ťah prechádza. Hrob Smrti: vaša partia prehráva." },
     O_SEER: { name: "Veštec", when: "Vždy", summary: "Tipni, kde koleso zastaví, a otoč ho, keď sa to oplatí.", detail: "Každé kolo tajne tipni Život, Smrť alebo Znovuzrodenie a rozhodni, či koleso otočíš o krok (stojí to jeden z piatich Vplyvov). Všetky otočenia sa sčítajú. Správny tip má 3 body; nepoužitý Vplyv má na konci po jednom bode." },
@@ -173,6 +174,7 @@ export default {
   presets: {
     curse: {"name": "Dead Set: Kliatba", "blurb": "Jeden z vás drží prekliaty relikviár, ostatní jeho roztrhaný grimoár. Zlomte všetky pečate, kým nevyprší čas."},
     fragments: {"name": "Dead Set: Roztrieštená kliatba", "blurb": "Každý drží dve pečate a stránky, ktoré sa týkajú iba cudzích. Hovorte všetci naraz, kým nevyprší čas."},
+    treasure: {"name": "Dead Set: Lovci pokladov", "blurb": "Dolu do krypty, kobku po kobke. Vylez so svojím podielom, alebo choď hlbšie a riskuj, že ťa zasype."},
     graverobbers: { name: "Dead Set: Vykrádači hrobov", blurb: "Dve partie vykrádačov hrobov, Mesiac a Slnko, prekopávajú cintorín slov alebo ikon pre relikvie svojho božstva. Čo leží pod zemou, vedia len Hrobári. Jeden hrob patrí Smrti." },
     omen: { name: "Dead Set: Znamenie", blurb: "Okultné koleso ukazuje na Život, Smrť alebo Znovuzrodenie. Ktokoľvek ho môže tajne otočiť; tipni, kde zastaví." },
     mirror: { name: "Dead Set: Zrkadlo", blurb: "Strašidelné zrkadlo ukazuje, čo si priatelia myslia, že urobíš. Odpovedz na dilemu a čítaj toho, koho máš oproti." },
@@ -911,5 +913,18 @@ export default {
 <li>Vyznamenania: <i>Pevná ruka</i> (najviac zlomených pečatí), <i>Knihovník</i> (čie stránky zlomili najviac pečatí).</li>
 </ul>`,
     fragmentsOpts: `<p><b>Kliatby:</b> 1 až 5. <b>Minút na hodinách:</b> 3 až 8. Časovače pre chvíle pred a po každých hodinách.</p>`,
+    treasureSetup: `<p>4–12 hráčov, asi 20 minút. Každý hrá sám za seba. Výprava zostupuje do krypty spolu, trikrát alebo päťkrát. Na každej výprave krypta otáča jednu kartu za druhou zo spoločného balíčka: <b>hrobové dary</b> (1 až 7 mincí), jednu <b>relikviu</b> a tri druhy <b>nebezpečenstva</b> (Prízrak, Zával a Urieknutie), od každého tri. Pri väčšom stole má každá minca vyššiu hodnotu (od 6 hráčov dvojnásobnú, od 10 trojnásobnú), aby sa podiely oplatili.</p>`,
+    treasureLoop: `<ol>
+<li><b>Karta sa otáča.</b> Hrobové dary idú na zem. Vedľa nich sa zaleskne relikvia. Prvé nebezpečenstvo každého druhu je len varovanie a ide na stenu.</li>
+<li><b>Hlbšie, alebo von.</b> Každý, kto je ešte dole, sa tajne rozhodne a voľby sa otočia naraz. Kto vylezie, rozdelí si rovným dielom, čo je na zemi, a má to navždy v bezpečí; čo sa nedá rozdeliť, zostáva na zemi ostatným. Relikviu dostane len ten, kto vylezie <b>sám</b> a z vlastnej vôle: keď ti vyprší čas, vylezieš, ale nikdy s relikviou.</li>
+<li><b>Druhýkrát je to smrť.</b> Druhé nebezpečenstvo druhu, ktorý už visí na stene, zrúti kryptu: všetci, čo sú ešte dole, sú pochovaní a z tejto výpravy nevynesú nič (to, čo majú v bezpečí, im zostáva). Jedna karta tohto nebezpečenstva potom zmizne až do konca hry.</li>
+<li><b>Posledná kobka.</b> Každá výprava vedie o kobku hlbšie než tá predošlá: na prvej najviac šesť kariet, na piatej desať. Pri poslednej kobke lano zavolá všetkých hore, aby si rozdelili, čo je na zemi, bez relikvie.</li>
+</ol>`,
+    treasureWin: `<ul>
+<li>Po poslednej výprave vyhráva najviac pokladu v bezpečí; pri zhode sa víťazstvo delí.</li>
+<li>Balíček je verejný: televízor ukazuje, koľko kariet každého druhu zostáva a koľko z nich by výpravu zasypalo.</li>
+<li>Ocenenia: <i>Chamtivý do poslednej chvíle</i> (vyliezol z najhlbšej kobky), <i>Vykrádač hrobov</i> (najviac relikvií), <i>Pochovaný zaživa</i> (najčastejšie zasypaný), <i>Prvý na lane</i> (vyliezal najskôr).</li>
+</ul>`,
+    treasureOpts: `<p><b>Výpravy:</b> 3 alebo 5. Časovače na každú voľbu a na sčítanie medzi výpravami.</p>`,
   },
 };

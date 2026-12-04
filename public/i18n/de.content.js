@@ -6,6 +6,7 @@ export default {
     U_BREAKER: {"name": "Brecher", "when": "Immer", "summary": "Das Reliquiar ist in deinen Händen. Beschreib seine Siegel; tu, was das Grimoire sagt.", "detail": "Nur dein Handy zeigt das verfluchte Reliquiar: seine Zeichen (den Mond, die Kerzenstümpfe, den Sprung, die Inschrift) und seine Siegel. Sag den anderen, was du siehst; sie halten die zerrissenen Seiten, die sagen, wie jedes Siegel bricht. Ein falscher Zug kostet Zeit."},
     U_ARCHIVIST: {"name": "Archivar", "when": "Immer", "summary": "Du hältst zerrissene Seiten des Grimoires. Finde die Regeln, die zählen, und lies sie vor.", "detail": "Deine Seiten sind wahr, betreffen aber meist Siegel, die nicht auf diesem Kästchen sind, oder Regeln, die nicht zutreffen. Hör dem Brecher zu, finde die richtige Seite und prüft mit den anderen ihre Regeln der Reihe nach: Es gilt die erste, deren jede Zeile stimmt."},
     U_KEEPER: {"name": "Hüter", "when": "Immer", "summary": "Du hütest ein paar eigene Siegel und Seiten, die nur die Siegel anderer betreffen.", "detail": "Beschreib dem Tisch deine Siegel und frag, wer ihre Seiten hat; hör zugleich zu, welche Siegel deine Seiten beschreiben, und lies sie vor. Jedes Siegel am Tisch muss brechen, bevor die Zeit abläuft."},
+    H_HUNTER: {"name": "Schatzjäger", "when": "Immer", "summary": "Geh tiefer für reichere Grabbeigaben, oder klettere hinauf und behalte deinen Anteil.", "detail": "Nach jeder Karte entscheidest du geheim: tiefer oder hinauf. Wer hinaufklettert, teilt den Schatz am Boden und sichert ihn für immer; eine Reliquie bekommt nur, wer allein hinaufklettert. Eine zweite Gefahr derselben Art begräbt alle, die noch unten sind."},
     G_UNDERTAKER: { name: "Totengräber", when: "Immer", summary: "Du hast das Grabregister. Gib deiner Bande ein Wort und eine Zahl.", detail: "Nur du und der andere Totengräber wisst, was unter jedem Stein liegt. Dein Wort soll so viele Gräber deiner Bande verbinden und weit weg vom Grab des Todes führen." },
     G_DIGGER: { name: "Grabräuber", when: "Immer", summary: "Lies das Zeichen deines Totengräbers und grab die Reliquien deiner Bande aus.", detail: "Beratet euch, dann stimm auf dem Handy für ein Grab. Eure Reliquie: weitergraben. Ein leeres Grab oder eine Reliquie der anderen Bande: Der Zug geht weiter. Das Grab des Todes: Eure Bande verliert." },
     O_SEER: { name: "Seher", when: "Immer", summary: "Sag voraus, wo das Rad stehen bleibt, und dreh es, wenn es sich lohnt.", detail: "Sag jede Runde heimlich Leben, Tod oder Wiedergeburt voraus und entscheide, ob du das Rad einen Schritt drehst (es kostet einen deiner fünf Einflüsse). Alle Drehungen werden addiert. Ein Treffer bringt 3; unbenutzter Einfluss am Ende je 1." },
@@ -173,6 +174,7 @@ export default {
   presets: {
     curse: {"name": "Dead Set: Der Fluch", "blurb": "Einer von euch hält ein verfluchtes Reliquiar, die anderen sein zerrissenes Grimoire. Brecht jedes Siegel, bevor die Uhr abläuft."},
     fragments: {"name": "Dead Set: Der zersplitterte Fluch", "blurb": "Jeder hält zwei Siegel und Seiten, die nur fremde betreffen. Redet alle zugleich, bevor die Zeit abläuft."},
+    treasure: {"name": "Dead Set: Schatzjäger", "blurb": "Hinab in die Gruft, Gewölbe um Gewölbe. Klettere mit deinem Anteil hinauf, oder geh tiefer und riskiere, begraben zu werden."},
     graverobbers: { name: "Dead Set: Grabräuber", blurb: "Zwei Grabräuberbanden, Mond und Sonne, durchwühlen einen Friedhof aus Wörtern oder Symbolen nach den Reliquien ihrer Gottheit. Nur die Totengräber wissen, was darunter liegt. Ein Grab gehört dem Tod." },
     omen: { name: "Dead Set: Das Omen", blurb: "Ein okkultes Rad zeigt auf Leben, Tod oder Wiedergeburt. Jeder darf es heimlich drehen; sag voraus, wo es stehen bleibt." },
     mirror: { name: "Dead Set: Der Spiegel", blurb: "Der Spukspiegel zeigt, was deine Freunde glauben, dass du tun würdest. Beantworte das Dilemma und lies die Person dir gegenüber." },
@@ -911,5 +913,18 @@ export default {
 <li>Ehrungen: <i>Ruhige Hand</i> (die meisten gebrochenen Siegel), <i>Der Bibliothekar</i> (wessen Seiten die meisten Siegel brachen).</li>
 </ul>`,
     fragmentsOpts: `<p><b>Flüche:</b> 1 bis 5. <b>Minuten auf der Uhr:</b> 3 bis 8. Timer für die Momente vor und nach jeder Uhr.</p>`,
+    treasureSetup: `<p>4–12 Spieler, etwa 20 Minuten. Jeder spielt für sich. Die Gesellschaft steigt gemeinsam in die Gruft hinab, drei- oder fünfmal. Auf jeder Expedition deckt die Gruft eine Karte nach der anderen von einem gemeinsamen Stapel auf: <b>Grabbeigaben</b> (1 bis 7 Münzen), eine <b>Reliquie</b> und drei Arten von <b>Gefahr</b> (Geist, Einsturz und Fluch), je dreimal. An einem größeren Tisch ist jede Münze mehr wert (ab 6 Spielern doppelt, ab 10 dreifach), damit sich die Anteile lohnen.</p>`,
+    treasureLoop: `<ol>
+<li><b>Die Karte wendet sich.</b> Grabbeigaben kommen auf den Boden. Daneben glänzt eine Reliquie. Die erste Gefahr jeder Art ist nur eine Warnung und kommt an die Wand.</li>
+<li><b>Tiefer oder hinauf.</b> Wer noch unten ist, wählt geheim, und alle Entscheidungen werden zugleich aufgedeckt. Wer hinaufklettert, teilt den Boden gleichmäßig und sichert ihn für immer; was sich nicht teilen lässt, bleibt für die anderen liegen. Eine Reliquie bekommt nur, wer <b>allein</b> und aus freien Stücken hinaufklettert: Wenn deine Zeit abläuft, kletterst du hinauf, aber nie mit der Reliquie.</li>
+<li><b>Zweimal ist tödlich.</b> Eine zweite Gefahr einer Art, die schon an der Wand hängt, lässt die Gruft einstürzen: Alle, die noch unten sind, werden begraben und bringen von dieser Expedition nichts herauf (Gesichertes bleibt). Eine Karte dieser Gefahr ist danach für den Rest des Spiels fort.</li>
+<li><b>Das letzte Gewölbe.</b> Jede Expedition führt ein Gewölbe tiefer als die letzte: auf der ersten höchstens sechs Karten, auf der fünften zehn. Am letzten Gewölbe ruft das Seil alle hinauf, um den Boden zu teilen, ohne die Reliquie.</li>
+</ol>`,
+    treasureWin: `<ul>
+<li>Nach der letzten Expedition gewinnt der meiste gesicherte Schatz; bei Gleichstand wird der Sieg geteilt.</li>
+<li>Der Stapel ist öffentlich: Der Fernseher zeigt, wie viele Karten jeder Art übrig sind und wie viele davon die Gesellschaft begraben würden.</li>
+<li>Ehrungen: <i>Gierig bis zuletzt</i> (aus dem tiefsten Gewölbe hinaufgeklettert), <i>Grabräuber</i> (die meisten Reliquien), <i>Lebendig begraben</i> (am häufigsten begraben), <i>Als Erster am Seil</i> (kletterte am frühesten hinauf).</li>
+</ul>`,
+    treasureOpts: `<p><b>Expeditionen:</b> 3 oder 5. Timer für jede Entscheidung und für die Abrechnung zwischen den Expeditionen.</p>`,
   },
 };

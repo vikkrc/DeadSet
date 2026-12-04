@@ -384,13 +384,27 @@ export const GUIDE_EN = {
 <li>Honours: <i>Steady hand</i> (most seals broken), <i>The Librarian</i> (whose pages broke the most seals).</li>
 </ul>`,
   fragmentsOpts: `<p><b>Curses:</b> 1 to 5. <b>Minutes on the clock:</b> 3 to 8. Timers for the moments before and after each clock.</p>`,
+  // ── Treasure Hunters ──
+  treasureSetup: `<p>4–12 players, about 20 minutes. Everyone plays for themself. The company goes down into a crypt together, three or five times. On each expedition the crypt turns one card at a time from a shared deck: <b>grave goods</b> (1 to 7 coins), one <b>relic</b>, and three kinds of <b>hazard</b> (the Wraith, the Cave-in and the Hex), three of each. At a bigger table every coin is worth more (double from 6 players, triple from 10), so shares stay worth having.</p>`,
+  treasureLoop: `<ol>
+<li><b>The card turns.</b> Grave goods go on the floor. A relic glints beside them. The first hazard of a kind is only a warning, and goes up on the wall.</li>
+<li><b>Deeper, or climb out.</b> Everyone still below chooses in secret, and the choices turn all at once. Whoever climbs out splits the floor evenly and banks it for good; what does not divide stays on the floor for the others. A relic goes only to a hunter who climbs out <b>alone</b>, and of their own accord: running out of time climbs you out, but never with the relic.</li>
+<li><b>Twice is fatal.</b> A second hazard of a kind already on the wall collapses the crypt: everyone still below is buried and brings up nothing from this expedition (their bank is safe). One card of that hazard is then gone for the rest of the game.</li>
+<li><b>The last vault.</b> Each expedition goes one vault deeper than the last: six cards at most on the first, ten on the fifth. At the last vault the rope calls everyone up to split the floor, without the relic.</li>
+</ol>`,
+  treasureWin: `<ul>
+<li>After the last expedition, the most treasure banked wins; ties share the victory.</li>
+<li>The deck is public: the TV shows how many of each card are left, and how many of them would bury the company.</li>
+<li>Honours: <i>Greedy to the last</i> (climbed out from the deepest vault), <i>Grave robber</i> (most relics), <i>Buried alive</i> (buried most often), <i>First on the rope</i> (the earliest climber).</li>
+</ul>`,
+  treasureOpts: `<p><b>Expeditions:</b> 3 or 5. Timers for each choice and for the tally between expeditions.</p>`,
 };
 
 /** The guide's chapters (polish pass): the basics describe the platform; then every game, Classic
  * included, has its own chapter laid out like a rule book: at a glance, how it works, setup, the cast,
  * how a game goes, winning and scores, lobby options. */
 const GAME_KEY = { graverobbers: 'grave' };
-const PLAIN_CAST = { missions: 'missions', exorcism: 'exorcism', seance: 'seance', graverobbers: 'graverobbers', mimic: 'mimic', sketches: 'sketches', curse: 'curse', fragments: 'curse' };
+const PLAIN_CAST = { missions: 'missions', exorcism: 'exorcism', seance: 'seance', graverobbers: 'graverobbers', mimic: 'mimic', sketches: 'sketches', curse: 'curse', fragments: 'curse', treasure: 'treasure' };
 
 export function renderGuide(c, { glyph, dreamGlyph, esc, t, roleF, dreamF, ruleF, presetF, tx, mcardF, FAMILIES, MODES, howFor = () => '', castFor = () => '', chapter = 'basics', cover = null }) {
   const G = { ...GUIDE_EN, ...(tx('guide', null) ?? {}) };

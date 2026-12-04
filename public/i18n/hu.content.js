@@ -6,6 +6,7 @@ export default {
     U_BREAKER: {"name": "Pecsétbontó", "when": "Mindig", "summary": "Az ereklyetartó a kezedben. Írd le a pecsétjeit; tedd, amit a grimoár mond.", "detail": "Csak a te telefonod mutatja az elátkozott ereklyetartót: jeleit (a holdat, a gyertyacsonkokat, a repedést, a feliratot) és pecsétjeit. Mondd el a többieknek, mit látsz; náluk vannak a széttépett lapok, amelyek megmondják, hogyan törik fel egy-egy pecsét. A rossz lépés időbe kerül."},
     U_ARCHIVIST: {"name": "Levéltáros", "when": "Mindig", "summary": "A grimoár széttépett lapjai nálad vannak. Keresd meg a fontos szabályokat, és olvasd fel őket.", "detail": "A lapjaid igazak, de többnyire olyan pecsétekről szólnak, amelyek nincsenek ezen a ládikán, vagy nem érvényes szabályokról. Figyelj a Pecsétbontóra, keresd meg a jó lapot, és a többiekkel sorban nézzétek végig a szabályait: az első érvényes, amelynek minden sora igaz."},
     U_KEEPER: {"name": "Őrző", "when": "Mindig", "summary": "Néhány saját pecsétet őrzöl, és olyan lapokat, amelyek csak mások pecsétjeiről szólnak.", "detail": "Írd le az asztalnak a pecsétjeidet, és kérdezd meg, kinél vannak a lapjaik; közben figyeld, mely pecsétekről szólnak a te lapjaid, és olvasd fel őket. Az asztal minden pecsétjének fel kell törnie, mielőtt lejár az idő."},
+    H_HUNTER: {"name": "Kincsvadász", "when": "Mindig", "summary": "Menj mélyebbre a gazdagabb sírmellékletekért, vagy mássz ki, és tartsd meg a részed.", "detail": "Minden kártya után titokban döntesz: mélyebbre vagy ki. Akik kimásznak, elosztják a földön lévő kincset, és az örökre biztonságban van; ereklyét csak az kap, aki egyedül mászik ki. Ha ugyanabból a veszélyből másodszor is felfordul egy, mindenkit maga alá temet, aki még lent van."},
     G_UNDERTAKER: { name: "Sírásó", when: "Mindig", summary: "Nálad van a temetési lajstrom. Adj a csapatodnak egy szót és egy számot.", detail: "Csak te és a másik Sírásó tudjátok, mi fekszik minden kő alatt. A szavad annyi sírt kössön össze a csapatodéból, és vezessen messze a Halál sírjától." },
     G_DIGGER: { name: "Sírrabló", when: "Mindig", summary: "Olvasd a Sírásó jelét, és ásd ki a csapatod ereklyéit.", detail: "Beszéljétek meg, aztán szavazz egy sírra a telefonodon. A ti ereklyétek: áss tovább. Üres sír vagy a másik csapat ereklyéje: a kör továbbmegy. A Halál sírja: a csapatod veszít." },
     O_SEER: { name: "Látó", when: "Mindig", summary: "Tippeld meg, hol áll meg a kerék, és forgasd, ha megéri.", detail: "Minden körben titokban tippelj: Élet, Halál vagy Újjászületés, és döntsd el, forgatsz-e egyet a keréken (ez öt Befolyásod egyikébe kerül). Minden forgatás összeadódik. A helyes tipp 3 pont; a fel nem használt Befolyás a végén egy-egy pont." },
@@ -173,6 +174,7 @@ export default {
   presets: {
     curse: {"name": "Dead Set: Az átok", "blurb": "Egyikőtök egy elátkozott ereklyetartót tart, a többiek a széttépett grimoárját. Törjétek fel az összes pecsétet, mielőtt lejár az idő."},
     fragments: {"name": "Dead Set: Széttört átok", "blurb": "Mindenkinél két pecsét és olyan lapok, amelyek csak a másokéra vonatkoznak. Beszéljetek egyszerre, mielőtt lejár az idő."},
+    treasure: {"name": "Dead Set: Kincsvadászok", "blurb": "Le a kriptába, kamráról kamrára. Mássz ki a részeddel, vagy menj mélyebbre, és kockáztasd, hogy maga alá temet."},
     graverobbers: { name: "Dead Set: Sírrablók", blurb: "Két sírrabló csapat, a Hold és a Nap, szavakból vagy ikonokból álló temetőt ás fel istenük ereklyéiért. Csak a Sírásók tudják, mi van alattuk. Az egyik sír a Halálé." },
     omen: { name: "Dead Set: Az Ómen", blurb: "Egy okkult kerék az Életre, a Halálra vagy az Újjászületésre mutat. Bárki titokban elforgathatja; tippeld meg, hol áll meg." },
     mirror: { name: "Dead Set: A Tükör", blurb: "A kísértetjárta tükör azt mutatja, amit a barátaid gondolnak, hogy tennél. Válaszolj a dilemmára, és olvass abban, akivel szemben állsz." },
@@ -911,5 +913,18 @@ export default {
 <li>Kitüntetések: <i>Biztos kéz</i> (a legtöbb feltört pecsét), <i>A könyvtáros</i> (akinek a lapjai a legtöbb pecsétet törték fel).</li>
 </ul>`,
     fragmentsOpts: `<p><b>Átkok:</b> 1–5. <b>Percek az órán:</b> 3–8. Időzítők az óra előtti és utáni pillanatokra.</p>`,
+    treasureSetup: `<p>4–12 játékos, kb. 20 perc. Mindenki magáért játszik. A csapat együtt száll le a kriptába, háromszor vagy ötször. Minden expedíción a kripta egyenként fordít fel kártyákat egy közös pakliból: <b>sírmellékleteket</b> (1–7 érme), egy <b>ereklyét</b> és háromféle <b>veszélyt</b> (Lidérc, Omlás, Rontás), mindegyikből hármat. Nagyobb asztalnál minden érme többet ér (6 játékostól dupláját, 10-től háromszorosát), így a részek is megérik.</p>`,
+    treasureLoop: `<ol>
+<li><b>Fordul a kártya.</b> A sírmellékletek a földre kerülnek, mellettük csillan az ereklye. Egy veszély első példánya csak figyelmeztetés, és felkerül a falra.</li>
+<li><b>Mélyebbre vagy ki.</b> Aki még lent van, titokban dönt, és a döntések egyszerre derülnek ki. Akik kimásznak, egyenlően elosztják a földön lévőt, és az örökre biztonságban van; ami nem osztható el, a földön marad a többieknek. Ereklyét csak az kap, aki <b>egyedül</b> és saját döntéséből mászik ki: ha lejár az időd, kimászol, de ereklye nélkül.</li>
+<li><b>Másodszorra halálos.</b> Ha olyan veszély fordul fel, amilyen már a falon van, a kripta beomlik: aki még lent van, eltemetve marad, és ebből az expedícióból semmit sem hoz fel (amit már biztonságba vitt, megmarad). Abból a veszélyből egy kártya a játék végéig kikerül.</li>
+<li><b>Az utolsó kamra.</b> Minden expedíció egy kamrával mélyebbre visz: az elsőn legfeljebb hat, az ötödiken tíz kártya. Az utolsó kamránál a kötél mindenkit felhív, és osztoznak a földön lévőn, ereklye nélkül.</li>
+</ol>`,
+    treasureWin: `<ul>
+<li>Az utolsó expedíció után az nyer, aki a legtöbb kincset vitte biztonságba; döntetlennél osztoznak a győzelmen.</li>
+<li>A pakli nyilvános: a tévé mutatja, mennyi maradt az egyes kártyákból, és ezek közül hány temetné maga alá a csapatot.</li>
+<li>Kitüntetések: <i>Mohó az utolsó percig</i> (a legmélyebb kamrából mászott ki), <i>Sírrabló</i> (a legtöbb ereklye), <i>Élve eltemetve</i> (a legtöbbször temették maga alá), <i>Első a kötélen</i> (a legkorábban mászott ki).</li>
+</ul>`,
+    treasureOpts: `<p><b>Expedíciók:</b> 3 vagy 5. Időzítők a döntésre és az expedíciók közötti elszámolásra.</p>`,
   },
 };

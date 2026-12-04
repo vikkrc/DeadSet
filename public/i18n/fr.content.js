@@ -6,6 +6,7 @@ export default {
     U_BREAKER: {"name": "Briseur", "when": "Toujours", "summary": "Le reliquaire est entre vos mains. Décrivez ses sceaux ; faites ce que dit le grimoire.", "detail": "Seul votre téléphone montre le reliquaire maudit : ses signes (la lune, les bouts de chandelle, la fêlure, l’inscription) et ses sceaux. Dites aux autres ce que vous voyez ; ils tiennent les pages déchirées qui disent comment briser chaque sceau. Un mauvais geste coûte du temps."},
     U_ARCHIVIST: {"name": "Archiviste", "when": "Toujours", "summary": "Vous tenez des pages déchirées du grimoire. Trouvez les règles qui comptent et lisez-les.", "detail": "Vos pages sont vraies, mais concernent surtout des sceaux absents de ce reliquaire, ou des règles qui ne s’appliquent pas. Écoutez le Briseur, trouvez la bonne page et vérifiez ses règles dans l’ordre avec les autres : la première dont chaque ligne est vraie est la bonne."},
     U_KEEPER: {"name": "Gardien", "when": "Toujours", "summary": "Vous gardez quelques sceaux à vous, et des pages qui ne concernent que les sceaux des autres.", "detail": "Décrivez vos sceaux à la table et demandez qui détient leurs pages ; en même temps, écoutez quels sceaux vos pages décrivent et lisez-les. Chaque sceau de la table doit céder avant la fin du temps."},
+    H_HUNTER: {"name": "Chasseur de trésor", "when": "Toujours", "summary": "Descendez plus bas pour des offrandes plus riches, ou remontez et gardez votre part.", "detail": "Après chaque carte, choisissez en secret : plus bas, ou remonter. Ceux qui remontent partagent le trésor au sol et le mettent à l'abri pour de bon ; une relique ne revient qu'à celui qui remonte seul. Un second danger du même type ensevelit tous ceux encore en bas."},
     G_UNDERTAKER: { name: "Croque-mort", when: "Toujours", summary: "Tu tiens le registre des sépultures. Donne à ta bande un mot et un nombre.", detail: "Seuls toi et l’autre Croque-mort savez ce qui repose sous chaque pierre. Ton mot doit relier autant de tombes de ta bande, et mener loin de la tombe de la Mort." },
     G_DIGGER: { name: "Fossoyeur", when: "Toujours", summary: "Lis le signe de ton Croque-mort et déterre les reliques de ta bande.", detail: "Discutez, puis vote pour une tombe sur ton téléphone. Votre relique : creusez encore. Une tombe vide ou une relique de l’autre bande : le tour passe. La tombe de la Mort : votre bande perd." },
     O_SEER: { name: "Voyant", when: "Toujours", summary: "Prédis où la roue s’arrêtera, et tourne-la quand ça paie.", detail: "À chaque tour, prédis en secret la Vie, la Mort ou la Renaissance, et décide si tu tournes la roue d’un cran (cela coûte une de tes cinq Influences). Tous les tours s’additionnent. Une prédiction juste rapporte 3 ; l’Influence inutilisée vaut 1 chacune à la fin." },
@@ -173,6 +174,7 @@ export default {
   presets: {
     curse: {"name": "Dead Set : La Malédiction", "blurb": "L’un de vous tient un reliquaire maudit ; les autres, son grimoire déchiré. Brisez chaque sceau avant la fin du temps."},
     fragments: {"name": "Dead Set : La Malédiction fragmentée", "blurb": "Chacun tient deux sceaux et des pages qui ne concernent que ceux des autres. Parlez tous en même temps avant la fin du temps."},
+    treasure: {"name": "Dead Set : Les Chasseurs de trésor", "blurb": "Dans la crypte, caveau après caveau. Remontez avec votre part, ou descendez encore au risque d'être enseveli."},
     graverobbers: { name: "Dead Set : Pilleurs de tombes", blurb: "Deux bandes de pilleurs, la Lune et le Soleil, fouillent un cimetière de mots ou d’icônes pour les reliques de leur divinité. Seuls les croque-morts savent ce qui gît dessous. Une tombe appartient à la Mort." },
     omen: { name: "Dead Set : Le Présage", blurb: "Une roue occulte indique la Vie, la Mort ou la Renaissance. Chacun peut la tourner en secret ; prédis où elle s’arrête." },
     mirror: { name: "Dead Set : Le Miroir", blurb: "Le miroir hanté montre ce que tes amis pensent que tu ferais. Réponds au dilemme, et lis la personne en face de toi." },
@@ -911,5 +913,18 @@ export default {
 <li>Honneurs : <i>Main sûre</i> (le plus de sceaux brisés), <i>Le bibliothécaire</i> (dont les pages ont brisé le plus de sceaux).</li>
 </ul>`,
     fragmentsOpts: `<p><b>Malédictions :</b> 1 à 5. <b>Minutes au compteur :</b> 3 à 8. Des minuteurs pour les moments avant et après chaque horloge.</p>`,
+    treasureSetup: `<p>4 à 12 joueurs, environ 20 minutes. Chacun joue pour soi. La compagnie descend ensemble dans la crypte, trois ou cinq fois. À chaque expédition, la crypte retourne une carte à la fois d'un paquet commun : des <b>offrandes funéraires</b> (1 à 7 pièces), une <b>relique</b> et trois types de <b>danger</b> (le Spectre, l'Éboulement et le Maléfice), trois de chaque. À une plus grande table, chaque pièce vaut plus (le double dès 6 joueurs, le triple dès 10), pour que les parts restent intéressantes.</p>`,
+    treasureLoop: `<ol>
+<li><b>La carte se retourne.</b> Les offrandes vont au sol. Une relique luit à côté. Le premier danger de chaque type n'est qu'un avertissement, et monte au mur.</li>
+<li><b>Plus bas, ou remonter.</b> Chacun de ceux encore en bas choisit en secret, et les choix se révèlent tous à la fois. Ceux qui remontent partagent le butin à parts égales et le mettent à l'abri pour de bon ; ce qui ne se divise pas reste au sol pour les autres. Une relique ne revient qu'à celui qui remonte <b>seul</b>, de son propre chef : si le temps vous manque, vous remontez, mais jamais avec la relique.</li>
+<li><b>Deux fois, c'est fatal.</b> Un second danger d'un type déjà au mur fait s'effondrer la crypte : tous ceux encore en bas sont ensevelis et ne rapportent rien de cette expédition (ce qui est à l'abri le reste). Une carte de ce danger disparaît ensuite jusqu'à la fin de la partie.</li>
+<li><b>Le dernier caveau.</b> Chaque expédition descend d'un caveau de plus que la précédente : six cartes au plus pour la première, dix pour la cinquième. Au dernier caveau, la corde rappelle tout le monde pour partager le butin, sans la relique.</li>
+</ol>`,
+    treasureWin: `<ul>
+<li>Après la dernière expédition, le plus de trésor à l'abri gagne ; les égalités partagent la victoire.</li>
+<li>Le paquet est public : la télé montre combien de cartes de chaque type restent, et combien d'entre elles enseveliraient la compagnie.</li>
+<li>Honneurs : <i>Avide jusqu'au bout</i> (remonté du caveau le plus profond), <i>Pilleur de tombes</i> (le plus de reliques), <i>Enterré vivant</i> (le plus souvent enseveli), <i>Premier à la corde</i> (remonte le plus tôt).</li>
+</ul>`,
+    treasureOpts: `<p><b>Expéditions :</b> 3 ou 5. Minuteurs pour chaque choix et pour le décompte entre les expéditions.</p>`,
   },
 };

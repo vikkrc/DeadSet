@@ -6,6 +6,7 @@ export default {
     U_BREAKER: {"name": "Rompedor", "when": "Siempre", "summary": "El relicario está en tus manos. Describe sus sellos; haz lo que dice el grimorio.", "detail": "Solo tu móvil muestra el relicario maldito: sus señales (la luna, los cabos de vela, la grieta, la inscripción) y sus sellos. Di a los demás lo que ves; ellos tienen las páginas rotas que dicen cómo se rompe cada sello. Un movimiento equivocado cuesta tiempo."},
     U_ARCHIVIST: {"name": "Archivero", "when": "Siempre", "summary": "Tienes páginas rotas del grimorio. Encuentra las reglas que importan y léelas.", "detail": "Tus páginas son ciertas, pero casi todas tratan de sellos que no están en este relicario o de reglas que no se aplican. Escucha al Rompedor, encuentra la página correcta y mira sus reglas en orden con los demás: vale la primera cuyas líneas se cumplen todas."},
     U_KEEPER: {"name": "Guardián", "when": "Siempre", "summary": "Guardas unos cuantos sellos propios y páginas que solo tratan de los sellos de otros.", "detail": "Describe tus sellos a la mesa y pregunta quién tiene sus páginas; a la vez, escucha qué sellos describen tus páginas y léelas. Todos los sellos de la mesa deben romperse antes de que se acabe el reloj."},
+    H_HUNTER: {"name": "Cazatesoros", "when": "Siempre", "summary": "Baja más por un ajuar más rico, o sal y quédate con tu parte.", "detail": "Tras cada carta, decide en secreto: más hondo o salir. Quienes salen se reparten el tesoro del suelo y lo guardan para siempre; una reliquia solo es para quien sale solo. Un segundo peligro del mismo tipo entierra a todos los que siguen abajo."},
     G_UNDERTAKER: { name: "Enterrador", when: "Siempre", summary: "Tienes el registro de sepulturas. Da a tu cuadrilla una palabra y un número.", detail: "Solo tú y el otro Enterrador sabéis qué yace bajo cada piedra. Tu palabra debe unir tantas tumbas de tu cuadrilla y llevar lejos de la tumba de la Muerte." },
     G_DIGGER: { name: "Saqueador", when: "Siempre", summary: "Lee la señal de tu Enterrador y desentierra las reliquias de tu cuadrilla.", detail: "Habladlo y vota por una tumba en tu móvil. Vuestra reliquia: seguid cavando. Una tumba vacía o una reliquia de la otra cuadrilla: el turno pasa. La tumba de la Muerte: vuestra cuadrilla pierde." },
     O_SEER: { name: "Vidente", when: "Siempre", summary: "Predice dónde se detiene la rueda, y gírala cuando compense.", detail: "Cada ronda, predice en secreto Vida, Muerte o Renacimiento, y decide si giras la rueda un paso (cuesta una de tus cinco Influencias). Todos los giros se suman. Acertar vale 3; la Influencia sin usar vale 1 cada una al final." },
@@ -173,6 +174,7 @@ export default {
   presets: {
     curse: {"name": "Dead Set: La maldición", "blurb": "Uno de vosotros sostiene un relicario maldito; el resto, su grimorio roto. Romped todos los sellos antes de que se acabe el reloj."},
     fragments: {"name": "Dead Set: Maldición fragmentada", "blurb": "Cada uno tiene dos sellos y páginas que solo tratan de los de otros. Hablad todos a la vez antes de que se acabe el tiempo."},
+    treasure: {"name": "Dead Set: Cazatesoros", "blurb": "Cripta abajo, cámara a cámara. Sal con tu parte, o baja más y arriésgate a quedar enterrado."},
     graverobbers: { name: "Dead Set: Saqueadores de tumbas", blurb: "Dos cuadrillas de saqueadores, la Luna y el Sol, excavan un cementerio de palabras o iconos en busca de las reliquias de su deidad. Solo los enterradores saben qué hay debajo. Una tumba es de la Muerte." },
     omen: { name: "Dead Set: El Presagio", blurb: "Una rueda oculta señala la Vida, la Muerte o el Renacimiento. Cualquiera puede girarla en secreto; predice dónde se detiene." },
     mirror: { name: "Dead Set: El Espejo", blurb: "El espejo encantado muestra lo que tus amigos creen que harías. Responde al dilema y lee a quien tienes enfrente." },
@@ -911,5 +913,18 @@ export default {
 <li>Honores: <i>Mano firme</i> (más sellos rotos), <i>El bibliotecario</i> (cuyas páginas rompieron más sellos).</li>
 </ul>`,
     fragmentsOpts: `<p><b>Maldiciones:</b> de 1 a 5. <b>Minutos en el reloj:</b> de 3 a 8. Temporizadores para los momentos antes y después de cada reloj.</p>`,
+    treasureSetup: `<p>De 4 a 12 jugadores, unos 20 minutos. Cada uno juega por su cuenta. La compañía baja junta a la cripta, tres o cinco veces. En cada expedición la cripta vuelve una carta tras otra de un mazo común: <b>ajuar funerario</b> (de 1 a 7 monedas), una <b>reliquia</b> y tres tipos de <b>peligro</b> (el Espectro, el Derrumbe y el Maleficio), tres de cada uno. En una mesa más grande cada moneda vale más (el doble desde 6 jugadores, el triple desde 10), para que las partes merezcan la pena.</p>`,
+    treasureLoop: `<ol>
+<li><b>Se vuelve la carta.</b> El ajuar va al suelo. A su lado brilla una reliquia. El primer peligro de cada tipo es solo un aviso, y sube al muro.</li>
+<li><b>Más hondo o salir.</b> Todos los que siguen abajo eligen en secreto, y las elecciones se revelan a la vez. Quienes salen se reparten el suelo a partes iguales y lo guardan para siempre; lo que no se puede repartir se queda en el suelo para los demás. Una reliquia solo es para quien sale <b>solo</b> y por decisión propia: si se te acaba el tiempo, sales, pero nunca con la reliquia.</li>
+<li><b>Dos veces es fatal.</b> Un segundo peligro de un tipo que ya está en el muro derrumba la cripta: todos los que siguen abajo quedan enterrados y no sacan nada de esta expedición (lo que tienen a salvo, se queda). Después, una carta de ese peligro desaparece hasta el final de la partida.</li>
+<li><b>La última cámara.</b> Cada expedición baja una cámara más que la anterior: como mucho seis cartas en la primera, diez en la quinta. En la última cámara la cuerda llama a todos arriba a repartirse el suelo, sin la reliquia.</li>
+</ol>`,
+    treasureWin: `<ul>
+<li>Tras la última expedición gana quien tenga más tesoro a salvo; los empates comparten la victoria.</li>
+<li>El mazo es público: la tele muestra cuántas cartas de cada tipo quedan, y cuántas de ellas enterrarían a la compañía.</li>
+<li>Honores: <i>Codicioso hasta el final</i> (salió de la cámara más honda), <i>Saqueatumbas</i> (más reliquias), <i>Enterrado en vida</i> (enterrado más veces), <i>El primero en la cuerda</i> (el que salía antes).</li>
+</ul>`,
+    treasureOpts: `<p><b>Expediciones:</b> 3 o 5. Temporizadores para cada elección y para el recuento entre expediciones.</p>`,
   },
 };

@@ -249,6 +249,17 @@ const SOUNDS = {
   passBell: (a) => bell(a, 1174.7, 0, 0.05, 0.9),
   chink: (a) => { tone(a, { freq: 3300, type: 'triangle', dur: 0.06, gain: 0.04 }); bell(a, 2349.3, 0.04, 0.035, 0.7); },
   lowBell: (a) => bell(a, 98, 0, 0.14, 3.2),
+  // Treasure Hunters: grave goods landing on the floor (one chink per coin, at most seven), a held breath for the
+  // first hazard of a kind, the crypt falling in (a long rumble, stones, one bell), and the rope's creak.
+  coins: (a, n = 3) => { for (let i = 0; i < Math.min(7, Math.max(1, n)); i++) { tone(a, { freq: 2900 + Math.random() * 900, type: 'triangle', dur: 0.05, gain: 0.05, at: i * 0.09 }); bell(a, 2200 + Math.random() * 500, i * 0.09 + 0.02, 0.025, 0.5); } },
+  breath: (a) => { noise(a, { dur: 1.3, gain: 0.1, type: 'bandpass', freq: 500, sweep: 1400, q: 0.8, attack: 0.5 }); tone(a, { freq: 116.5, type: 'sawtooth', dur: 1.2, gain: 0.04, attack: 0.4, to: 110 }); tone(a, { freq: 123.5, dur: 1.2, gain: 0.04, attack: 0.4 }); },
+  rumble: (a) => {
+    noise(a, { dur: 2.6, gain: 0.5, type: 'lowpass', freq: 160, sweep: 60, q: 0.7, attack: 0.15 });
+    tone(a, { freq: 55, dur: 2.2, gain: 0.3, to: 31 });
+    for (let i = 0; i < 6; i++) noise(a, { dur: 0.1, gain: 0.25, type: 'bandpass', freq: 700 + Math.random() * 900, q: 1.6, at: 0.3 + i * 0.22 + Math.random() * 0.1 });
+    bell(a, 87.3, 1.6, 0.14, 3.4);
+  },
+  rope: (a) => { for (let i = 0; i < 3; i++) noise(a, { dur: 0.22, gain: 0.08, type: 'bandpass', freq: 420 + i * 60, sweep: 300, q: 6, at: i * 0.26 }); tone(a, { freq: 196, dur: 0.5, gain: 0.03, to: 174.6, at: 0.1 }); },
 };
 
 export const sound = {
@@ -377,6 +388,11 @@ const MOODS = {
   //   uCurse – the clock running: a quick tick, a heartbeat, a nervous box tune
   uWait: { root: 55, scale: [0, 1, 3, 7, 8], chord: [1, 1.5, 2], cutoff: 440, wind: 0.025, gain: 0.5, choir: 0.012, tick: 54, motif: { voice: 'bell', every: [9, 13], len: [1, 2], beat: 1.2, oct: 2 } },
   uCurse: { root: 58.3, scale: [0, 1, 3, 6, 7, 8], chord: [1, 1.06, 1.5], cutoff: 540, wind: 0.015, gain: 0.52, tick: 96, heart: 84, motif: { voice: 'box', every: [5, 8], len: [2, 3], beat: 0.5, oct: 4 } },
+  // Dead Set: Treasure Hunters. Down a crypt by lantern: water dripping, timbers creaking, a slow descent.
+  //   hDescend – the card turns, the coins fall, the tally: wind in the shaft, a low drone, drips on the box
+  //   hDeep    – deeper or climb out: the drips quicken into a tick, a heartbeat under the stone
+  hDescend: { root: 51.9, scale: [0, 2, 3, 7, 8, 10], chord: [1, 1.5, 2], cutoff: 400, wind: 0.05, gain: 0.54, shimmer: 0.004, motif: { voice: 'box', every: [7, 11], len: [1, 3], beat: 1.3, oct: 5 } },
+  hDeep: { root: 55, scale: [0, 1, 3, 6, 7, 8], chord: [1, 1.06, 1.5], cutoff: 470, wind: 0.035, gain: 0.54, tick: 70, heart: 74, motif: { voice: 'bell', every: [6, 9], len: [1, 2], beat: 1, oct: 2 } },
   // Lobby themes for the modes that borrow other modes' moods in play.
   //   xLobby – Exorcism: a crystal ball hums, a slow choir under it
   //   cLobby – Coffins: a churchyard at dusk, a spade knock and a lazy box tune
