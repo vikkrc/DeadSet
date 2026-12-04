@@ -155,7 +155,7 @@ Séance needed by far the most new art, so it moved back behind the lighter mode
 | 10 | **The Pact + Standoff** | Pairs and targets around the table: arrows between seats, simultaneous reveals | Full spec |
 | 11 | **Treasure Hunters + The Vigil** | The first push-your-luck game and the first fully co-operative one; quick, very different moods | Treasure Hunters built (TREASURE.md), 2026-12-04 |
 | 12 | **Inheritance + The Black Market** | Coin economies, a rotating Executor or Seller, allocation and bid controls, hidden values revealed at the end | Full spec |
-| 13 | **The Ritual + Last Words** | Mostly reuse: Missions machinery for the Ritual, the word pool for Last Words | Full spec / pitch |
+| 13 | **The Ritual + Last Words** | Mostly reuse: Missions machinery for the Ritual, the word pool for Last Words | The Ritual built (RITUAL.md), 2026-12-04 |
 | 14 | **The Gazette + Confessions** | Opens *Tall Tales*. Easy engines, heavy content: vetted question and case banks in 7 languages (start writing them during Betas 8–13) | Full spec |
 | 15 | **The Vault** | A puzzle solver and 30+ solver-checked chambers | Full spec |
 | 16 | **Sketches** → **Criminal Sketches** | The only new technology: a live shared drawing canvas on phones and TV | Built early (SKETCHES.md), 2026-12-01 |
@@ -163,7 +163,7 @@ Séance needed by far the most new art, so it moved back behind the lighter mode
 | 18 | **Lifeboat** | Survival with a traitor; a lot still to design | Pitch, needs design |
 | 19 | **The big final update:** The Wake (8–25 players) or Hollow Manor | The last big game before release | Pitch |
 
-**Worked out in detail (2026-12-01):** Treasure Hunters, The Ritual, The Vault, Sketches (named *Ectoplasm* there, built as **Criminal Sketches**, SKETCHES.md) and two new co-operative modes, **The Binding** (one player breaks a curse while the others hold a scattered grimoire; built as **The Curse**, CURSE.md) and **Poltergeist** (everyone has controls and orders for each other's controls; built as **Fragmented Curse**, everyone holding seals and pages of each other's, CURSE.md), with the new technology they need: see **design/NEXT-SIX-MODES.md**. **Treasure Hunters** is built (TREASURE.md, 2026-12-04); The Ritual and The Vault are design only.
+**Worked out in detail (2026-12-01):** Treasure Hunters, The Ritual, The Vault, Sketches (named *Ectoplasm* there, built as **Criminal Sketches**, SKETCHES.md) and two new co-operative modes, **The Binding** (one player breaks a curse while the others hold a scattered grimoire; built as **The Curse**, CURSE.md) and **Poltergeist** (everyone has controls and orders for each other's controls; built as **Fragmented Curse**, everyone holding seals and pages of each other's, CURSE.md), with the new technology they need: see **design/NEXT-SIX-MODES.md**. **Treasure Hunters** and **The Ritual** are built (TREASURE.md, RITUAL.md, 2026-12-04); The Vault is design only.
 
 **Next: a polish pass across the game (before Beta 10).** Preceded by the consistency pass (design/deadset-consistency/CONSISTENCY-PASS.md, all 11 steps done).
 - **The lobby, guided** · done: every lobby walks through the same numbered steps (the game, how it works, the deck, its rules, the table, the timers); every mode has a "How it works" explainer; each mode's switches sit under one Rules heading; a guest sees only the chosen mode.
@@ -577,12 +577,12 @@ Built 2026-12-04 from design/NEXT-SIX-MODES.md §1, which supersedes the pitch b
 - **At most six reveals;** whoever is still inside then shares what is left.
 - **Players and length:** 4–12, 15–20 minutes. Family: Bluff & Wager. (Not related to Graverobbers.)
 
-#### Dead Set: The Ritual (co-operative runes with a hidden Cultist) · Beta 13
+#### Dead Set: The Ritual (co-operative runes with a hidden Cultist) · built (RITUAL.md)
 **The pitch:** complete three rituals before three fail. One of you serves the other side.
 - **Each round:** a public recipe of three runes; everyone holds two secret runes. The rotating Conductor picks three ritualists, who each offer one rune at once.
 - **The Cultist** can lie about their hand, offer a wrong rune, or once per game corrupt their rune into any other.
 - **Fair deal:** the server always deals so that some trio of the Living could complete the ritual.
-- **Win:** three successes for the Living, three failures for the Cultist. No elimination, no final accusation.
+- **Win:** three successes for the Living; two failures for a lone Cultist, three against two Cultists (from 9 players, built that way after balance runs). No elimination, no final accusation.
 - **Players and length:** 5–10, 20–30 minutes. Family: Hidden Allegiances.
 
 #### Dead Set: Confessions (two truths and a lie) · Beta 14

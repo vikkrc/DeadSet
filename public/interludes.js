@@ -56,6 +56,9 @@ export function sceneMs(type, d = {}) {
     case 'uend': return 6400; // bound (the lid opens, the time left) or taken (the clock stops at zero)
     // Treasure Hunters
     case 'hstart': return 4800; // the expedition's number, the lantern drops on its rope, how deep it may go
+    // The Ritual
+    case 'rrite': return 5200; // the rite's number, the recipe's three stones, who conducts
+    case 'rreveal': return 7400; // three stones knock in face down, turn together, glow or crack
     case 'qstart': return 5200;
     case 'qaccuse': return 3400;
     case 'qverdict': return 4400;
@@ -116,6 +119,8 @@ export function scenesFor(l, batch = [], ctx = {}) {
     case 'u-start': return l.breaker ? [['mlottery']] : [['ustart']]; // The Curse: the wheel picks the Breaker
     case 'u-end': return [['uend']];
     case 'h-start': return [['hstart']];
+    case 'r-rite': return [['rrite']];
+    case 'r-reveal': return [['rreveal']];
     case 'q-start': return [['qstart']];
     case 'q-accuse': return [['qaccuse']];
     case 'q-verdict': return [['qverdict']];

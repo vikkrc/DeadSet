@@ -150,7 +150,7 @@ function resolveRite(m, now) {
     // secret until the end: who laid what, and whether a Cultist was in the trio
     lays: Object.fromEntries(st.pick.map((id) => [id, { ...st.lays[id] }])), timeouts, corrupted, hands: Object.fromEntries(st.pick.map((id) => [id, [...st.hands[id]]])) };
   st.results.push(rec);
-  pub(m, success ? ['Rite {n} holds. The gate shudders.', { n: st.rite }] : ['Rite {n} breaks. The altar cracks.', { n: st.rite }],
+  pub(m, success ? ['Rite {n} holds. The gate narrows.', { n: st.rite }] : ['Rite {n} breaks. The altar cracks.', { n: st.rite }],
     success ? 'phase' : 'death', { ev: 'r-reveal', rite: st.rite, recipe: rec.recipe, stones, wrong, success, trio: rec.trio, score: { ...st.score } });
   enter(m, 'RI_RESULT', now, T(m, 'rResult'));
 }

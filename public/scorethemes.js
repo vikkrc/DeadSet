@@ -33,6 +33,8 @@ const ENERGY = {
   uWait: 0, uCurse: 2,
   // Treasure Hunters
   hDescend: 0, hDeep: 2,
+  // The Ritual
+  rChant: 0, rLay: 2,
   // lobby themes
   xLobby: 0, cLobby: 0,
 };

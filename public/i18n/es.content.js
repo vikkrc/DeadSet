@@ -929,5 +929,20 @@ export default {
 <li>Honores: <i>Codicioso hasta el final</i> (salió de la cámara más honda), <i>Saqueatumbas</i> (más reliquias), <i>Enterrado en vida</i> (enterrado más veces), <i>El primero en la cuerda</i> (el que salía antes).</li>
 </ul>`,
     treasureOpts: `<p><b>Expediciones:</b> 3 o 5. Temporizadores para cada elección y para el recuento entre expediciones.</p>`,
+    ritualSetup: `<p>De 5 a 10 jugadores, unos 25 minutos. Una capilla tiene que cerrar una puerta, y entre los <b>Vivos</b> se sienta un <b>sectario</b> que quiere mantenerla abierta (dos sectarios desde 9 jugadores, que se conocen). Nadie muere y nadie es expulsado por votación: todo se decide en las piedras. Hay cinco <b>runas</b> (Sol, Luna, Llave, Ceniza, Velo), seis desde 8 jugadores (se suma la Estrella).</p>`,
+    ritualLoop: `<ol>
+<li><b>La fórmula.</b> Cada rito revela una fórmula pública de tres runas distintas y reparte en secreto dos runas propias a cada uno. El reparto es justo, pero escaso: siempre hay tres Vivos que pueden colocar la fórmula entre ellos, pero hay pocos tríos así, de modo que la mesa tiene que encontrar las manos correctas.</li>
+<li><b>El consejo.</b> Hablad. En el móvil podéis <b>declarar</b> vuestras dos runas para la tele, sea verdad o no. El sectario tiene dos runas como cualquiera y dice lo que le conviene.</li>
+<li><b>El oficiante elige.</b> El oficiante (el papel da la vuelta a la mesa en cada rito) elige tres manos, incluso la suya. Si se acaba el tiempo, colocan el oficiante y los dos asientos siguientes.</li>
+<li><b>Se colocan las piedras.</b> Cada uno de los tres coloca una de sus runas boca abajo. Las piedras se barajan y se giran a la vez: el rito <b>se sostiene</b> solo si son exactamente la fórmula, una de cada runa; una piedra que no pertenece, o una repetida, lo <b>rompe</b>. Nadie ve de quién era cada piedra.</li>
+<li><b>La corrupción.</b> Una vez por partida, un sectario puede corromper su piedra en cualquier runa, la tenga o no: para romper un rito que de otro modo no podría, o para colocar una piedra verdadera y parecer de fiar.</li>
+</ol>`,
+    ritualWin: `<ul>
+<li>Tres ritos sostenidos cierran la puerta: ganan los Vivos.</li>
+<li>Dos ritos rotos la abren (tres contra dos sectarios): ganan los sectarios.</li>
+<li>Al final se desenmascara a los sectarios, y el registro muestra cada mano y cada piedra colocada.</li>
+<li>Distinciones: <i>Mano firme</i> (piedras verdaderas en ritos sostenidos), <i>Pico de oro</i> (un sectario elegido una y otra vez), <i>Oficiante ciego</i> (eligió las manos de ritos rotos).</li>
+</ul>`,
+    ritualOpts: `<p>Temporizadores para el consejo, la última palabra del oficiante, la colocación de las piedras y la pausa tras cada rito. El oficiante puede elegir antes de que acabe el consejo, y el anfitrión puede cerrarlo antes.</p>`,
   },
 };

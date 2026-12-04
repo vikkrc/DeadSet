@@ -929,5 +929,20 @@ export default {
 <li>Honneurs : <i>Avide jusqu'au bout</i> (remonté du caveau le plus profond), <i>Pilleur de tombes</i> (le plus de reliques), <i>Enterré vivant</i> (le plus souvent enseveli), <i>Premier à la corde</i> (remonte le plus tôt).</li>
 </ul>`,
     treasureOpts: `<p><b>Expéditions :</b> 3 ou 5. Minuteurs pour chaque choix et pour le décompte entre les expéditions.</p>`,
+    ritualSetup: `<p>5 à 10 joueurs, environ 25 minutes. Une chapelle doit fermer une porte, et un <b>cultiste</b> siège parmi les <b>Vivants</b> pour la garder ouverte (deux cultistes dès 9 joueurs, qui se connaissent). Personne ne meurt et personne n'est éliminé par vote : tout se joue dans les pierres. Il y a cinq <b>runes</b> (Soleil, Lune, Clé, Cendre, Voile), six dès 8 joueurs (l'Étoile s'ajoute).</p>`,
+    ritualLoop: `<ol>
+<li><b>La formule.</b> Chaque rite révèle une formule publique de trois runes différentes, et distribue en secret deux runes à chacun. La donne est équitable, mais rare : trois Vivants peuvent toujours poser la formule à eux trois, mais il n'existe que peu de tels trios, alors la table doit trouver les bonnes mains.</li>
+<li><b>Le conseil.</b> Parlez. Sur votre téléphone, vous pouvez <b>annoncer</b> vos deux runes à la télé, vraies ou non. Le cultiste tient deux runes comme tout le monde, et dit ce qui l'arrange.</li>
+<li><b>L'officiant choisit.</b> L'officiant (le rôle fait le tour de la table à chaque rite) choisit trois mains, éventuellement la sienne. Si le temps s'écoule, l'officiant et les deux places suivantes posent.</li>
+<li><b>Les pierres sont posées.</b> Chacun des trois pose une de ses runes face cachée. Les pierres sont mélangées, puis se retournent ensemble : le rite <b>tient</b> seulement si elles forment exactement la formule, une de chaque rune ; une pierre qui n'a rien à faire là, ou une pierre en double, le <b>brise</b>. Personne ne voit qui a posé quelle pierre.</li>
+<li><b>La corruption.</b> Une fois par partie, un cultiste peut corrompre sa pierre en n'importe quelle rune, qu'il la tienne ou non : pour briser un rite qu'il ne pourrait pas briser autrement, ou pour poser une pierre fidèle et paraître digne de confiance.</li>
+</ol>`,
+    ritualWin: `<ul>
+<li>Trois rites tenus ferment la porte : les Vivants gagnent.</li>
+<li>Deux rites brisés l'ouvrent (trois face à deux cultistes) : les cultistes gagnent.</li>
+<li>À la fin, les cultistes sont démasqués, et le registre montre chaque main et chaque pierre posée.</li>
+<li>Distinctions : <i>Main sûre</i> (des pierres fidèles dans des rites tenus), <i>Langue d’argent</i> (un cultiste choisi encore et encore), <i>Officiant aveugle</i> (a choisi les mains de rites brisés).</li>
+</ul>`,
+    ritualOpts: `<p>Minuteurs pour le conseil, le dernier mot de l'officiant, la pose des pierres et la pause après chaque rite. L'officiant peut choisir avant la fin du conseil, et l'hôte peut l'écourter.</p>`,
   },
 };

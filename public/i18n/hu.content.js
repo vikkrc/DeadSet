@@ -177,7 +177,7 @@ export default {
     curse: {"name": "Dead Set: Az átok", "blurb": "Egyikőtök egy elátkozott ereklyetartót tart, a többiek a széttépett grimoárját. Törjétek fel az összes pecsétet, mielőtt lejár az idő."},
     fragments: {"name": "Dead Set: Széttört átok", "blurb": "Mindenkinél két pecsét és olyan lapok, amelyek csak a másokéra vonatkoznak. Beszéljetek egyszerre, mielőtt lejár az idő."},
     treasure: {"name": "Dead Set: Kincsvadászok", "blurb": "Le a kriptába, kamráról kamrára. Mássz ki a részeddel, vagy menj mélyebbre, és kockáztasd, hogy maga alá temet."},
-    ritual: {"name": "Dead Set: A Szertartás", "blurb": "Három szertartás, hogy bezáruljon a kapu. Mindegyikhez három rúna kell, három kéztől egyszerre, és egyikőtök nyitva akarja tartani."},
+    ritual: {"name": "Dead Set: A Rituálé", "blurb": "Három szertartás, hogy bezáruljon a kapu. Mindegyikhez három rúna kell, három kéztől egyszerre, és egyikőtök nyitva akarja tartani."},
     graverobbers: { name: "Dead Set: Sírrablók", blurb: "Két sírrabló csapat, a Hold és a Nap, szavakból vagy ikonokból álló temetőt ás fel istenük ereklyéiért. Csak a Sírásók tudják, mi van alattuk. Az egyik sír a Halálé." },
     omen: { name: "Dead Set: Az Ómen", blurb: "Egy okkult kerék az Életre, a Halálra vagy az Újjászületésre mutat. Bárki titokban elforgathatja; tippeld meg, hol áll meg." },
     mirror: { name: "Dead Set: A Tükör", blurb: "A kísértetjárta tükör azt mutatja, amit a barátaid gondolnak, hogy tennél. Válaszolj a dilemmára, és olvass abban, akivel szemben állsz." },
@@ -929,5 +929,20 @@ export default {
 <li>Kitüntetések: <i>Mohó az utolsó percig</i> (a legmélyebb kamrából mászott ki), <i>Sírrabló</i> (a legtöbb ereklye), <i>Élve eltemetve</i> (a legtöbbször temették maga alá), <i>Első a kötélen</i> (a legkorábban mászott ki).</li>
 </ul>`,
     treasureOpts: `<p><b>Expedíciók:</b> 3 vagy 5. Időzítők a döntésre és az expedíciók közötti elszámolásra.</p>`,
+    ritualSetup: `<p>5–10 játékos, körülbelül 25 perc. Egy kápolnának be kell zárnia egy kaput, és az <b>Élők</b> között ott ül egy <b>kultista</b>, aki nyitva akarja tartani (9 játékostól két kultista, akik ismerik egymást). Senki sem hal meg, és senkit sem szavaznak ki: a játék a kövekben dől el. Öt <b>rúna</b> van (Nap, Hold, Kulcs, Hamu, Fátyol), 8 játékostól hat (belép a Csillag).</p>`,
+    ritualLoop: `<ol>
+<li><b>A formula.</b> Minden szertartás felfed egy nyilvános formulát, három különböző rúnát, és mindenki titokban kap két saját rúnát. Az osztás igazságos, de szűkös: az Élők közül mindig van három, aki együtt kirakhatja a formulát, de ilyen hármasból csak kevés van, ezért az asztalnak a jó kezeket kell megtalálnia.</li>
+<li><b>A tanács.</b> Beszélgessetek. A telefonodon <b>bejelentheted</b> a két rúnádat a tévére, igazat vagy sem. A kultistának is két rúnája van, mint bárki másnak, és azt mondja, ami neki segít.</li>
+<li><b>A celebráns választ.</b> A celebráns (szertartásonként körbejár az asztalnál) három kezet választ, akár a sajátját is. Ha lejár az idő, a celebráns és a következő két ülőhely rak le követ.</li>
+<li><b>A kövek lekerülnek.</b> A három kiválasztott egy-egy rúnáját lefordítva lerakja. A köveket megkeverik, aztán egyszerre fordulnak fel: a szertartás csak akkor <b>tart ki</b>, ha pontosan a formulát adják, minden rúnából egyet; egy oda nem illő vagy kétszer szereplő kő <b>megtöri</b>. Senki sem látja, melyik kő kié volt.</li>
+<li><b>Rontás.</b> Játékonként egyszer a kultista bármelyik rúnává megronthatja a kövét, akár nála van, akár nem: hogy megtörjön egy szertartást, amit különben nem tudna, vagy hogy igaz követ rakjon és megbízhatónak tűnjön.</li>
+</ol>`,
+    ritualWin: `<ul>
+<li>Három kitartott szertartás bezárja a kaput: az Élők nyernek.</li>
+<li>Két megtört szertartás kinyitja (két kultista ellen három): a kultisták nyernek.</li>
+<li>A végén lelepleződnek a kultisták, és a krónika megmutat minden kezet és minden lerakott követ.</li>
+<li>Kitüntetések: <i>Biztos kéz</i> (igaz kövek kitartott szertartásokban), <i>Ezüstnyelv</i> (újra meg újra kiválasztott kultista), <i>Vak celebráns</i> (megtört szertartások kezeit választotta).</li>
+</ul>`,
+    ritualOpts: `<p>Időzítők a tanácshoz, a celebráns utolsó szavához, a kövek lerakásához és a szertartások utáni szünethez. A celebráns a tanács ideje előtt is választhat, a házigazda pedig korábban lezárhatja.</p>`,
   },
 };

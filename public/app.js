@@ -20,6 +20,7 @@ import { isOmenPhase, omenMain, omenDock, omenActs, omenMoment, omenMomentHtml, 
 import { caseClosedArt, sketchesMain, sketchesDock, sketchesActs, sketchesMoment, sketchesMomentHtml, D_MOMENT_TIME, sketchesEndHtml, sketchesLobbyDeck, SKETCHES_QUIET, sketchesTitle, explainerHtml as how_sketches } from './sketches.js';
 import { initInk, mountInk, onInk } from './ink.js';
 import { reliquaryArt } from './curseart.js';
+import { ritualMain, ritualDock, ritualActs, ritualMoment, ritualMomentHtml, R_MOMENT_TIME, ritualEndHtml, ritualLobbyDeck, RITUAL_QUIET, ritualTitle, explainerHtml as how_ritual } from './ritual.js';
 import { huntMain, huntDock, huntActs, huntMoment, huntMomentHtml, H_MOMENT_TIME, huntEndHtml, huntLobbyDeck, HUNT_QUIET, huntTitle, explainerHtml as how_treasure } from './treasure.js';
 import { curseMain, curseDock, curseActs, curseMoment, curseMomentHtml, U_MOMENT_TIME, curseEndHtml, curseLobbyDeck, CURSE_QUIET, curseTitle, explainerHtml as how_curse } from './curse.js';
 import { isMirrorPhase, mirrorMain, mirrorDock, mirrorActs, mirrorMoment, mirrorMomentHtml, W_MOMENT_TIME, mirrorEndHtml, mirrorLobbyDeck, MIRROR_QUIET, mirrorTitle, explainerHtml as how_mirror } from './mirror.js';
@@ -51,6 +52,7 @@ const CLIENT = {
   curse: { main: curseMain, dock: curseDock },
   fragments: { main: curseMain, dock: curseDock },
   treasure: { main: huntMain, dock: huntDock },
+  ritual: { main: ritualMain, dock: ritualDock },
 };
 
 const app = document.getElementById('app');
@@ -445,6 +447,7 @@ function detectMoments(v) {
   function entryMoments(l) {
     if (v.mode === 'omen' && l.ev?.startsWith('o-')) { const mm = omenMoment(l, v); if (mm) out.push(mm); return; }
     if ((v.mode === 'curse' || v.mode === 'fragments') && l.ev?.startsWith('u-')) { const mm = curseMoment(l, v, { sound: pubSound }); if (mm) out.push(...[].concat(mm)); return; }
+    if (v.mode === 'ritual' && l.ev?.startsWith('r-')) { const mm = ritualMoment(l, v, { sound: pubSound }); if (mm) out.push(mm); return; }
     if (v.mode === 'treasure' && l.ev?.startsWith('h-')) { const mm = huntMoment(l, v, { sound: pubSound }); if (mm) out.push(mm); return; }
     if (v.mode === 'sketches' && l.ev?.startsWith('d-')) { const mm = sketchesMoment(l, v); if (mm) out.push(mm); return; }
     if (v.mode === 'mirror' && l.ev?.startsWith('w-')) { const mm = mirrorMoment(l, v); if (mm) out.push(mm); return; }
@@ -515,7 +518,7 @@ function detectMoments(v) {
       case 'shot': out.push({ type: 'death', sound: 'shot', title: 'A shot rings out', ids: l.victims ?? [], names: (l.victims ?? []).map(name), sub: l.victims?.length ? 'Nobody saw who pulled the trigger.' : 'The bullet found no one.' }); break;
       case 'final-act': out.push({ type: 'call', kicker: ruleF('EQUAL_EXCHANGE', 'name'), title: 'A final act', sub: 'The condemned may take one more with them.', sound: 'knock' }); break;
       case 'exchange': out.push({ type: 'death', title: 'An equal exchange', ids: l.victims ?? [], names: (l.victims ?? []).map(name), sub: 'The condemned did not go alone.' }); break;
-      case 'end': out.push({ type: 'end', winner: l.winner, reason: l.reason, who: l.pid ? name(l.pid) : '', whos: (l.pids ?? []).map(name), pids: l.pids ?? null, sides: l.sides, result: l.result, tapOnly: true, cls: l.winner === 'CURSE' && !(l.pids ?? []).length ? 'u-lost' : '' }); break;
+      case 'end': out.push({ type: 'end', winner: l.winner, reason: l.reason, who: l.pid ? name(l.pid) : '', whos: (l.pids ?? []).map(name), pids: l.pids ?? null, sides: l.sides, result: l.result ?? l.side, tapOnly: true, cls: l.winner === 'CURSE' && !(l.pids ?? []).length ? 'u-lost' : '' }); break;
       case 'discussion': notify(t('Day {n} · the floor is open', { n: roman(v.dayNumber) })); break;
       case 'defense': notify(t('Defence: each nominee speaks in turn')); pubSound('spot'); break;
       case 'novote': notify(t('Nobody was nominated. No vote today.')); break;
@@ -542,7 +545,7 @@ const sceneData = (m) => ({ coin: m.coin ?? null, rules: m.rules?.length ?? 0, d
 const MOMENT_SOUND = { night0: 'night', day1: 'dawn', nightfall: 'night', dawn: 'dawn', tally: 'knock', death: 'death', revive: 'revive', bloodmoon: 'bloodmoon' };
 const END_THEME = { CURSE: 'winLiving', OMEN: 'winLiving', MIRROR: 'winLiving', SKETCHES: 'winLiving', MIMIC: 'winLiving', GRAVEROBBERS: 'winLiving', SEANCE: 'winLiving', MIDNIGHT: 'winLiving', CARNIVAL: 'winJester', COFFINS: 'winLiving', DEMON: 'winDeath', DEATH: 'winDeath', NON_DEATH: 'winLiving', JESTER: 'winJester', LOVERS: 'winLovers', CULT: 'winCult', RIPPER: 'winRipper' };
 const MOMENT_TIME = { doom: 4800, end: 9000, private: 6000, gift: 5600, mside: 5200, coin: 4400, verdict: 3400, night0: 7600, day1: 3200, nightfall: 3000, dawn: 4200, tally: 3000, death: 3600, revive: 3000, call: 2200, bloodmoon: 4600, dreamswap: 3800 };
-const momentBase = (m) => (m.type === 'mreveal' ? revealTime(m) : O_MOMENT_TIME[m.type] ? O_MOMENT_TIME[m.type] : W_MOMENT_TIME[m.type] ? W_MOMENT_TIME[m.type] : D_MOMENT_TIME[m.type] ? D_MOMENT_TIME[m.type] : U_MOMENT_TIME[m.type] ? U_MOMENT_TIME[m.type] : H_MOMENT_TIME[m.type] ? H_MOMENT_TIME[m.type] : Q_MOMENT_TIME[m.type] ? Q_MOMENT_TIME[m.type] : S_MOMENT_TIME[m.type] ? S_MOMENT_TIME[m.type] : G_MOMENT_TIME[m.type] ? G_MOMENT_TIME[m.type] : N_MOMENT_TIME[m.type] ? N_MOMENT_TIME[m.type] : K_MOMENT_TIME[m.type] ? K_MOMENT_TIME[m.type] : C_MOMENT_TIME[m.type] ? C_MOMENT_TIME[m.type] : X_MOMENT_TIME[m.type] ? X_MOMENT_TIME[m.type] : MISSION_MOMENT_TIME[m.type] ? MISSION_MOMENT_TIME[m.type] : !onBoard() && m.type === 'nightfall' ? 1800 : onBoard() && m.type === 'dawn' ? (m.ids?.length ? 12000 : 8000) : (MOMENT_TIME[m.type] ?? 6000) + (m.type === 'dawn' ? 600 * (m.killed.length + m.expired.length) : 0)) + (m.type === 'night0' ? m.rules.length * 700 : 0);
+const momentBase = (m) => (m.type === 'mreveal' ? revealTime(m) : O_MOMENT_TIME[m.type] ? O_MOMENT_TIME[m.type] : W_MOMENT_TIME[m.type] ? W_MOMENT_TIME[m.type] : D_MOMENT_TIME[m.type] ? D_MOMENT_TIME[m.type] : U_MOMENT_TIME[m.type] ? U_MOMENT_TIME[m.type] : H_MOMENT_TIME[m.type] ? H_MOMENT_TIME[m.type] : R_MOMENT_TIME[m.type] ? R_MOMENT_TIME[m.type] : Q_MOMENT_TIME[m.type] ? Q_MOMENT_TIME[m.type] : S_MOMENT_TIME[m.type] ? S_MOMENT_TIME[m.type] : G_MOMENT_TIME[m.type] ? G_MOMENT_TIME[m.type] : N_MOMENT_TIME[m.type] ? N_MOMENT_TIME[m.type] : K_MOMENT_TIME[m.type] ? K_MOMENT_TIME[m.type] : C_MOMENT_TIME[m.type] ? C_MOMENT_TIME[m.type] : X_MOMENT_TIME[m.type] ? X_MOMENT_TIME[m.type] : MISSION_MOMENT_TIME[m.type] ? MISSION_MOMENT_TIME[m.type] : !onBoard() && m.type === 'nightfall' ? 1800 : onBoard() && m.type === 'dawn' ? (m.ids?.length ? 12000 : 8000) : (MOMENT_TIME[m.type] ?? 6000) + (m.type === 'dawn' ? 600 * (m.killed.length + m.expired.length) : 0)) + (m.type === 'night0' ? m.rules.length * 700 : 0);
 
 // ── M3: Gain — things that count move ───────────────────────────────────
 // A number marked data-gain="<key>" data-n="<value>" that rises between renders ticks up, its row glows, and a
@@ -744,7 +747,7 @@ function verdictMedal(id, nm) {
   const inner = p?.avatar ? avatarSvg(p.avatar, 'tok-av') : `<span class="vm-ini">${esc([...(nm ?? '?')][0] ?? '?')}</span>`;
   return `<span class="v-medal" aria-hidden="true"><span class="v-disc">${inner}</span></span>`;
 }
-const WIN_GLYPH = { TREASURE: 'coin', CURSE: 'curse', OMEN: 'oracle', MIRROR: 'maskedvote', SKETCHES: 'witness', MIMIC: 'mimic', GRAVEROBBERS: 'undertaker', SEANCE: 'shade', MIDNIGHT: 'moon', CARNIVAL: 'veiled', COFFINS: 'undertaker', DEMON: 'death', DEATH: 'death', JESTER: 'jester', NON_DEATH: 'innocent', LOVERS: 'heart', CULT: 'cult', RIPPER: 'ripper' };
+const WIN_GLYPH = { RITUAL: 'cult', TREASURE: 'coin', CURSE: 'curse', OMEN: 'oracle', MIRROR: 'maskedvote', SKETCHES: 'witness', MIMIC: 'mimic', GRAVEROBBERS: 'undertaker', SEANCE: 'shade', MIDNIGHT: 'moon', CARNIVAL: 'veiled', COFFINS: 'undertaker', DEMON: 'death', DEATH: 'death', JESTER: 'jester', NON_DEATH: 'innocent', LOVERS: 'heart', CULT: 'cult', RIPPER: 'ripper' };
 const WIN_CLASS = { NON_DEATH: 'living', LOVERS: 'lovers', CULT: 'cult', RIPPER: 'ripper' };
 
 /** Midnight's verdict, from the winning sides. */
@@ -773,10 +776,17 @@ function verdict(v, { winner = v?.winner, result = null, sides = null, whos = nu
   const names = (ids) => (ids ?? []).map((id) => v?.players.find((p) => p.id === id)?.name ?? '');
   let kicker = t('The verdict');
   let title;
+  let emb = null;
   switch (winner) {
     case 'OMEN': title = whos?.length ? tp('{names} wins', '{names} win', whos.length, { names: whos }) : omenTitle(v); break;
     case 'MIRROR': title = whos?.length ? tp('{names} wins', '{names} win', whos.length, { names: whos }) : mirrorTitle(v); break;
     case 'CURSE': title = curseTitle(v); break;
+    case 'RITUAL': {
+      const side = result ?? v?.ritual?.side;
+      title = ritualTitle(v, side);
+      emb = side === 'LIVING' ? 'living' : 'cult';
+      break;
+    }
     case 'TREASURE': title = whos?.length ? tp('{names} wins', '{names} win', whos.length, { names: whos }) : huntTitle(v); break;
     case 'SKETCHES': title = whos?.length ? tp('{names} wins', '{names} win', whos.length, { names: whos }) : sketchesTitle(v); break;
     case 'MIMIC': title = mimicTitle(v?.mimic); break;
@@ -813,7 +823,7 @@ function verdict(v, { winner = v?.winner, result = null, sides = null, whos = nu
       stamp = { cls: 'place', text: t('Place {n} of {total}', { n: place, total: ids.length }) };
     } else stamp = { cls: 'loss', text: t('Defeat') };
   }
-  return { kicker, title, stamp, emblem: WIN_GLYPH[winner] ?? 'scroll' };
+  return { kicker, title, stamp, emblem: emb ?? WIN_GLYPH[winner] ?? 'scroll' };
 }
 const stampHtml = (st) => (st ? `<div class="result-stamp ${st.cls}">${esc(st.text)}</div>` : '');
 
@@ -927,6 +937,7 @@ function momentHtml(m) {
     case 'dstart': case 'dvotes': case 'dreveal': body = sketchesMomentHtml(m, { letters, onBoard, V }); break;
     case 'ustart': case 'uend': body = curseMomentHtml(m, { letters, onBoard, V }); break;
     case 'hstart': body = huntMomentHtml(m, { letters, onBoard, V }); break;
+    case 'rrite': case 'rreveal': body = ritualMomentHtml(m, { letters, onBoard, V }); break;
     case 'qstart': case 'qaccuse': case 'qverdict': case 'qunmask': case 'qguess': case 'qtime': body = mimicMomentHtml(m, { letters, onBoard, V }); break;
     case 'svisions': case 'scold': case 'sverdict': case 'sname': case 'snamed': body = seanceMomentHtml(m, { letters, onBoard, V }); break;
     case 'kintro': case 'kswap': case 'kclaim': case 'kreveal': case 'kpower': case 'klook': body = carnivalMomentHtml(m, { letters, onBoard, V }); break;
@@ -1422,6 +1433,7 @@ const STEP_EN = {
   G_INTRO: 'The crews', G_SIGN: 'The sign', G_DIG: 'The dig',
   O_SHOW: 'The wheel', O_SECRET: 'Predict and turn', O_REVEAL: 'The wheel turns',
   W_PROMPT: 'Talk it over', W_CHOOSE: 'Seal your ballot', W_REVEAL: 'The reveal',
+  RI_ROLES: 'Your allegiance', RI_COUNCIL: 'The council', RI_PICK: 'The Conductor chooses', RI_LAY: 'The stones are laid', RI_RESULT: 'The stones turn',
   H_REVEAL: 'The card turns', H_CHOICE: 'Deeper or climb out', H_SPLIT: 'The choices turn', H_TALLY: 'The tally',
   U_BRIEF: 'Before the clock', U_CURSE: 'Break the seals', U_END: 'The verdict', F_BRIEF: 'Before the clock', F_CURSE: 'Break the seals', F_END: 'The verdict',
   D_WORD: 'Read your word', D_DRAW: 'One stroke each', D_VOTE: 'Point at the Forger', D_GUESS: 'The Forger\'s guess', D_REVEAL: 'The reveal',
@@ -1612,7 +1624,7 @@ const goneScreen = () => `<main class="main narrow edge" data-key="gone">${wordm
 const kickedScreen = () => `<main class="main narrow edge" data-key="kicked">${wordmark()}${astrolabe(132, '', 'empty')}<header class="edge-head"><h1>${t('You left the <i>table.</i>')}</h1>
     <p class="muted">${t('The host removed you from this table.')}</p></header><a class="btn" href="/" data-link>${t('Back to start')}</a></main>`;
 /** A mode's "How it works" steps (the lobby's step 2), reused at the head of its guide chapter. */
-const HOW = { carnival: how_carnival, coffins: how_coffins, midnight: how_midnight, seance: how_seance, graverobbers: how_graverobbers, mimic: how_mimic, omen: how_omen, mirror: how_mirror, sketches: how_sketches, curse: how_curse, fragments: () => how_curse('fragments'), treasure: how_treasure, exorcism: how_exorcism };
+const HOW = { carnival: how_carnival, coffins: how_coffins, midnight: how_midnight, seance: how_seance, graverobbers: how_graverobbers, mimic: how_mimic, omen: how_omen, mirror: how_mirror, sketches: how_sketches, curse: how_curse, fragments: () => how_curse('fragments'), treasure: how_treasure, ritual: how_ritual, exorcism: how_exorcism };
 /** The guide's cast for the games whose cast is the whole deck: every Carnival mask, every Midnight card. */
 const allOf = (powers) => ({ setup: { publicDeck: { exact: Object.fromEntries(Object.keys(powers).map((id) => [id, 1])) } } });
 const guideCast = (id) => (id === 'carnival' ? masksSheet(allOf(K_POWER)) : id === 'midnight' ? cardsSheet(allOf(NPOWER)) : '');
@@ -2612,6 +2624,7 @@ function lobbyDeck(v, isHost, top = '') {
   if (v.mode === 'omen') return omenLobbyDeck(v, isHost, { music: '' });
   if (v.mode === 'sketches') return sketchesLobbyDeck(v, isHost, { music: '' });
   if (v.mode === 'treasure') return huntLobbyDeck(v, isHost, { music: '' });
+  if (v.mode === 'ritual') return ritualLobbyDeck(v);
   if (v.mode === 'curse' || v.mode === 'fragments') return curseLobbyDeck(v, isHost, { music: '' });
   if (v.mode === 'mirror') return mirrorLobbyDeck(v, isHost, { music: '' });
   if (v.mode === 'seance') return seanceLobbyDeck(v, isHost, { music: '' });
@@ -2744,7 +2757,7 @@ function setupPresets(v) {
   const rules = (S.content?.rules ?? []).filter((r) => preset.ruleIds.includes(r.id));
   if (v.mode !== 'classic' && v.mode !== 'missions') return '';
   return `<div class="stack" style="gap:18px">
-    ${preset.missions ? '' : `<div class="carousel" data-key="presets">${v.presets.filter((p) => !p.missions && !p.exorcism && !p.coffins && !p.carnival && !p.midnight && !p.seance && !p.graverobbers && !p.mimic && !p.omen && !p.mirror && !p.sketches && !p.curse && !p.fragments && !p.treasure).map((p) => `<button class="preset" data-act="preset" data-id="${p.id}" aria-pressed="${s.preset === p.id}" data-key="pr-${p.id}"><b>${esc(presetF(p.id, 'name'))}</b>${p.recommended ? `<span class="tag solid">${t('Best first game')}</span>` : ''}<small>${esc(presetF(p.id, 'blurb'))}</small><span class="kicker">${t('{a}–{b} players', { a: p.min, b: p.max })}</span></button>`).join('')}</div>`}
+    ${preset.missions ? '' : `<div class="carousel" data-key="presets">${v.presets.filter((p) => !p.missions && !p.exorcism && !p.coffins && !p.carnival && !p.midnight && !p.seance && !p.graverobbers && !p.mimic && !p.omen && !p.mirror && !p.sketches && !p.curse && !p.fragments && !p.treasure && !p.ritual).map((p) => `<button class="preset" data-act="preset" data-id="${p.id}" aria-pressed="${s.preset === p.id}" data-key="pr-${p.id}"><b>${esc(presetF(p.id, 'name'))}</b>${p.recommended ? `<span class="tag solid">${t('Best first game')}</span>` : ''}<small>${esc(presetF(p.id, 'blurb'))}</small><span class="kicker">${t('{a}–{b} players', { a: p.min, b: p.max })}</span></button>`).join('')}</div>`}
 
     ${preset.custom ? `<details class="more" data-key="d-custom" open><summary>${t('Custom deck')}</summary><div>
       <label class="toggle-row"><span><b>${t('Dreams')}</b><small>${t('Everyone draws a Dream card each night.')}</small></span><input type="checkbox" class="switch" data-set-bool="dreams" ${s.dreams ? 'checked' : ''}></label>
@@ -2797,6 +2810,7 @@ function timersForm(v) {
     curse: () => `${timer('uBrief', 'Before the clock')}${timer('uEnd', 'After each curse')}`,
     fragments: () => `${timer('uBrief', 'Before the clock')}${timer('uEnd', 'After each curse')}`,
     treasure: () => `${timer('hChoice', 'Deeper or climb out')}${timer('hTally', 'Between expeditions')}`,
+    ritual: () => `${timer('rCouncil', 'The council')}${timer('rPick', 'The Conductor\'s last call')}${timer('rLay', 'Laying the stones')}${timer('rResult', 'After each rite')}`,
     sketches: () => `${timer('dWord', 'Reading the word')}${timer('dTurn', 'Each stroke')}${timer('dVote', 'Pointing at the Forger')}${timer('dGuess', 'The Forger\'s guess')}${timer('dReveal', 'The reveal')}`,
     mimic: () => `${timer('qIntro', 'Looking at your card')}${timer('qRound', 'The questions')}${timer('qVote', 'Each accusation vote')}${timer('qGuess', 'The Mimic\'s guess')}${timer('qFinal', 'The final vote')}`,
     graverobbers: () => `${timer('gIntro', 'Meeting your crew')}${timer('gSign', 'The sign')}${timer('gVote', 'Each vote')}`,
@@ -3322,7 +3336,8 @@ function endMain(v, me) {
   const mine = me && !me.moderator ? didIWin(v, v.winner) : null;
   const mood = mine === true ? 'won' : mine === false ? 'lost' : '';
   const motes = mood ? `<div class="v-motes" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${((i * 0.53) % 4).toFixed(2)}s;--s:${0.6 + ((i * 7) % 5) / 6}"></i>`).join('')}</div>` : '';
-  return `<section class="verdict ${mood} ${v.winner === 'DEATH' || v.winner === 'DEMON' ? 'death' : WIN_CLASS[v.winner] ?? ''}" data-key="verdict">${WIN_CLASS[v.winner] || mood === 'won' ? '<div class="sunburst" aria-hidden="true"></div>' : ''}${motes}${astrolabe(124, waxSeal('l', mood === 'lost' ? 'cracked' : ''), 'v-astro')}<span class="kicker">${esc(vd.kicker)}</span><h1>${letters(vd.title)}</h1><p class="scenario">${tmh(v.endReason)}</p>
+  const wcls = v.winner === 'RITUAL' ? (v.ritual?.side === 'LIVING' ? 'living' : 'cult') : WIN_CLASS[v.winner];
+  return `<section class="verdict ${mood} ${v.winner === 'DEATH' || v.winner === 'DEMON' ? 'death' : wcls ?? ''}" data-key="verdict">${wcls || mood === 'won' ? '<div class="sunburst" aria-hidden="true"></div>' : ''}${motes}${astrolabe(124, waxSeal('l', mood === 'lost' ? 'cracked' : ''), 'v-astro')}<span class="kicker">${esc(vd.kicker)}</span><h1>${letters(vd.title)}</h1><p class="scenario">${tmh(v.endReason)}</p>
       ${stampHtml(vd.stamp)}</section>
     <div class="end-next" data-key="endnext">${ag.votes}${v.host?.rematch ? `<button class="btn btn-solid btn-wide" data-act="rematch">${glyph('scroll')} ${t('Play again, same table')}</button>` : `<p class="small muted center-text">${t('Waiting for the host to start the next round.')}</p>`}</div>
     ${revealed ? ring(v, { reveal: true, center: v.mode === 'exorcism' ? '' : centerFor(v), marks: v.mode === 'missions' ? missionMarks(v) : {}, extra: v.mode === 'missions' ? hunchArrowsSvg(v) : '', orb: v.mode === 'exorcism' ? endOrb(v) : '' }) : ''}
@@ -3340,6 +3355,7 @@ function endMain(v, me) {
     ${v.mode === 'sketches' ? sketchesEndHtml(v) : ''}
     ${v.mode === 'curse' || v.mode === 'fragments' ? curseEndHtml(v) : ''}
     ${v.mode === 'treasure' ? huntEndHtml(v) : ''}
+    ${v.mode === 'ritual' ? ritualEndHtml(v) : ''}
     ${ag.awards}
     ${modeInfo(v.mode).rolesAtEnd ? everySecret() : ''}
     ${ag.share}${ag.evening}
@@ -4048,6 +4064,7 @@ Object.assign(ACT, omenActs({ S, V, send: (...a) => send(...a), render: () => re
 Object.assign(ACT, mirrorActs({ S, V, send: (...a) => send(...a), render: () => render(), haptic }));
 Object.assign(ACT, curseActs({ S, V, send: (...a) => send(...a), render: () => render(), haptic }));
 Object.assign(ACT, huntActs({ S, V, send: (...a) => send(...a), render: () => render(), haptic }));
+Object.assign(ACT, ritualActs({ S, V, send: (...a) => send(...a), render: () => render(), haptic, sound }));
 Object.assign(ACT, sketchesActs({ S, V, send: (...a) => send(...a), render: () => render(), haptic }));
 Object.assign(ACT, mimicActs({ S, V, send: (...a) => send(...a), render: () => render(), haptic }));
 Object.assign(ACT, seanceActs({ S, V, send: (...a) => send(...a), render: () => render(), haptic, notify: (x) => notify(x) }));
@@ -4055,7 +4072,7 @@ Object.assign(ACT, carnivalActs({ S, V, send: (...a) => send(...a), render: () =
 Object.assign(ACT, coffinsActs({ S, V, send: (...a) => send(...a), render: () => render(), burstAt, sound, haptic }));
 Object.assign(ACT, missionActs({ S, V, send: (...a) => send(...a), render: () => render(), picked, burstAt, sound, haptic }));
 
-const QUIET = new Set([...HUNT_QUIET, ...OMEN_QUIET, ...MIRROR_QUIET, ...SKETCHES_QUIET, ...CURSE_QUIET, ...MIMIC_QUIET, ...GRAVE_QUIET, ...SEANCE_QUIET, ...MIDNIGHT_QUIET, ...CARNIVAL_QUIET, ...COFFINS_QUIET, 'xPickVote', 'xPickGuess', 'xFlip', 'xPeek', 'xGrid', 'mPickLantern', 'mPickTeam', 'mPickWard', 'mPickHunch', 'mPickCandle', 'mPickWitness', 'mPickHaunt', 'mPickAccuse', 'mPickReckon', 'mPickCard', 'avPart', 'avRandom', 'codeTap', 'boardScore', 'boardMute', 'pickNominate', 'pickVote', 'pickRetaliate', 'pickSwap', 'pickTarget', 'pickOption', 'pickNightmare', 'pickConspire', 'pickDeath', 'shoot', 'sound', 'pickUseOption', 'momentNext']);
+const QUIET = new Set([...RITUAL_QUIET, ...HUNT_QUIET, ...OMEN_QUIET, ...MIRROR_QUIET, ...SKETCHES_QUIET, ...CURSE_QUIET, ...MIMIC_QUIET, ...GRAVE_QUIET, ...SEANCE_QUIET, ...MIDNIGHT_QUIET, ...CARNIVAL_QUIET, ...COFFINS_QUIET, 'xPickVote', 'xPickGuess', 'xFlip', 'xPeek', 'xGrid', 'mPickLantern', 'mPickTeam', 'mPickWard', 'mPickHunch', 'mPickCandle', 'mPickWitness', 'mPickHaunt', 'mPickAccuse', 'mPickReckon', 'mPickCard', 'avPart', 'avRandom', 'codeTap', 'boardScore', 'boardMute', 'pickNominate', 'pickVote', 'pickRetaliate', 'pickSwap', 'pickTarget', 'pickOption', 'pickNightmare', 'pickConspire', 'pickDeath', 'shoot', 'sound', 'pickUseOption', 'momentNext']);
 // Y7: the lens on a crowded table (19+ seats). Press and slide: the selectable seat nearest the finger rises
 // in the lens; lift to pick it (the dock then names it again before you confirm). A plain tap still works.
 let lensDrag = null;

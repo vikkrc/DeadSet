@@ -29,6 +29,8 @@ function audio() {
 
 // Each played sound is nudged a few cents up or down, so repeats never sound canned.
 let vary = 1;
+/** Three stones knocked into an altar, one after another. */
+function knocks(a) { for (let i = 0; i < 3; i++) { noise(a, { dur: 0.14, gain: 0.32, type: 'bandpass', freq: 420 + i * 40, q: 1.8, at: 0.5 + i * 0.32 }); tone(a, { freq: 92 - i * 4, dur: 0.22, gain: 0.22, to: 60, at: 0.5 + i * 0.32 }); } }
 function tone(a, { freq, type = 'sine', dur = 1, gain = 0.3, attack = 0.005, at = 0, to = null, dest = null, detune = 0 }) {
   const t = a.currentTime + at;
   const o = a.createOscillator();
@@ -259,6 +261,11 @@ const SOUNDS = {
     for (let i = 0; i < 6; i++) noise(a, { dur: 0.1, gain: 0.25, type: 'bandpass', freq: 700 + Math.random() * 900, q: 1.6, at: 0.3 + i * 0.22 + Math.random() * 0.1 });
     bell(a, 87.3, 1.6, 0.14, 3.4);
   },
+  // The Ritual: a choir opens each rite (four voices, slowly in); the stones knock into the altar one by one, then
+  // turn together: a bright chord with a bell when the rite holds, a stone crack and a low bell when it breaks.
+  choir: (a) => { [[110, 0], [130.81, 0.15], [164.81, 0.3], [220, 0.45]].forEach(([f, at]) => { tone(a, { freq: f, type: 'triangle', dur: 3.4, gain: 0.05, attack: 1.1, at, detune: -6 }); tone(a, { freq: f, dur: 3.4, gain: 0.05, attack: 1.1, at, detune: 7 }); }); noise(a, { dur: 2.6, gain: 0.03, type: 'bandpass', freq: 900, q: 0.6, attack: 1 }); },
+  riteHold: (a) => { knocks(a); [261.63, 329.63, 392, 523.25].forEach((f, i) => tone(a, { freq: f, type: 'triangle', dur: 2.6, gain: 0.05, attack: 0.25, at: 2.45 + i * 0.05 })); bell(a, 1046.5, 2.5, 0.06, 2.4); },
+  riteBreak: (a) => { knocks(a); noise(a, { dur: 0.12, gain: 0.5, type: 'highpass', freq: 2200, at: 2.45 }); noise(a, { dur: 0.6, gain: 0.32, freq: 700, at: 2.5 }); tone(a, { freq: 98, dur: 1.6, gain: 0.28, to: 55, at: 2.5 }); bell(a, 87.3, 2.7, 0.12, 3); },
   rope: (a) => { for (let i = 0; i < 3; i++) noise(a, { dur: 0.22, gain: 0.08, type: 'bandpass', freq: 420 + i * 60, sweep: 300, q: 6, at: i * 0.26 }); tone(a, { freq: 196, dur: 0.5, gain: 0.03, to: 174.6, at: 0.1 }); },
 };
 
@@ -393,6 +400,12 @@ const MOODS = {
   //   hDeep    – deeper or climb out: the drips quicken into a tick, a heartbeat under the stone
   hDescend: { root: 51.9, scale: [0, 2, 3, 7, 8, 10], chord: [1, 1.5, 2], cutoff: 400, wind: 0.05, gain: 0.54, shimmer: 0.004, motif: { voice: 'box', every: [7, 11], len: [1, 3], beat: 1.3, oct: 5 } },
   hDeep: { root: 55, scale: [0, 1, 3, 6, 7, 8], chord: [1, 1.06, 1.5], cutoff: 470, wind: 0.035, gain: 0.54, tick: 70, heart: 74, motif: { voice: 'bell', every: [6, 9], len: [1, 2], beat: 1, oct: 2 } },
+  // Dead Set: The Ritual. A chapel at night: a choir under the stone, a slow bell; when the stones are laid, the
+  // choir thins to one voice, and a heartbeat and a tick come in.
+  //   rChant – the roles, the council, the result: a low choir, a bell every so often
+  //   rLay   – the last call and the laying: one held voice, a heartbeat, a tick
+  rChant: { root: 55, scale: [0, 2, 3, 7, 8], chord: [1, 1.5, 2, 2.38], cutoff: 520, wind: 0.02, gain: 0.52, choir: 0.03, shimmer: 0.006, motif: { voice: 'bell', every: [8, 12], len: [1, 2], beat: 1.4, oct: 3 } },
+  rLay: { root: 51.9, scale: [0, 1, 3, 6, 7], chord: [1, 1.5], cutoff: 460, wind: 0.015, gain: 0.52, choir: 0.018, heart: 70, tick: 60, motif: { voice: 'bell', every: [7, 10], len: [1, 1], beat: 1, oct: 2 } },
   // Lobby themes for the modes that borrow other modes' moods in play.
   //   xLobby – Exorcism: a crystal ball hums, a slow choir under it
   //   cLobby – Coffins: a churchyard at dusk, a spade knock and a lazy box tune

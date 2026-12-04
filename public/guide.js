@@ -398,13 +398,28 @@ export const GUIDE_EN = {
 <li>Honours: <i>Greedy to the last</i> (climbed out from the deepest vault), <i>Grave robber</i> (most relics), <i>Buried alive</i> (buried most often), <i>First on the rope</i> (the earliest climber).</li>
 </ul>`,
   treasureOpts: `<p><b>Expeditions:</b> 3 or 5. Timers for each choice and for the tally between expeditions.</p>`,
+  ritualSetup: `<p>5–10 players, about 25 minutes. A chapel has to close a gate, and a <b>Cultist</b> sits among the <b>Living</b> to keep it open (two Cultists from 9 players, and they know each other). Nobody dies and nobody is voted out: the game is in the stones. There are five <b>runes</b> (Sun, Moon, Key, Ash, Veil), six from 8 players (the Star joins).</p>`,
+  ritualLoop: `<ol>
+<li><b>The recipe.</b> Every rite turns up a public recipe of three different runes, and deals everyone two runes of their own, in secret. The deal is fair, and scarce: some three of the Living can always lay the recipe between them, but only a few such threes exist, so the table has to find the right hands.</li>
+<li><b>The council.</b> Talk. On your phone you may post a <b>claim</b> of your two runes for the TV, true or not. The Cultist holds two runes like anyone else, and says whatever helps.</li>
+<li><b>The Conductor chooses.</b> The Conductor (it passes round the table every rite) chooses three hands, possibly their own. If time runs out, the Conductor and the next two seats lay.</li>
+<li><b>The stones are laid.</b> Each of the three lays one of their runes face down. The stones are shuffled, then turn together: the rite <b>holds</b> only if they are exactly the recipe, one of each rune; a stone that does not belong, or a doubled one, <b>breaks</b> it. Nobody sees whose stone was whose.</li>
+<li><b>Corruption.</b> Once per game a Cultist may corrupt their stone into any rune, held or not: to break a rite they could not, or to lay a true stone and look trustworthy.</li>
+</ol>`,
+  ritualWin: `<ul>
+<li>Three held rites close the gate: the Living win.</li>
+<li>Two broken rites open it (three, against two Cultists): the Cultists win.</li>
+<li>At the end the Cultists are unmasked, and the record shows every hand and every stone laid.</li>
+<li>Honours: <i>Steady hand</i> (true stones in held rites), <i>Silver tongue</i> (a Cultist chosen again and again), <i>Blind Conductor</i> (chose the hands for broken rites).</li>
+</ul>`,
+  ritualOpts: `<p>Timers for the council, the Conductor's last call, laying the stones and the pause after each rite. The Conductor may choose before the council's time is up, and the host can end it early.</p>`,
 };
 
 /** The guide's chapters (polish pass): the basics describe the platform; then every game, Classic
  * included, has its own chapter laid out like a rule book: at a glance, how it works, setup, the cast,
  * how a game goes, winning and scores, lobby options. */
 const GAME_KEY = { graverobbers: 'grave' };
-const PLAIN_CAST = { missions: 'missions', exorcism: 'exorcism', seance: 'seance', graverobbers: 'graverobbers', mimic: 'mimic', sketches: 'sketches', curse: 'curse', fragments: 'curse', treasure: 'treasure' };
+const PLAIN_CAST = { missions: 'missions', exorcism: 'exorcism', seance: 'seance', graverobbers: 'graverobbers', mimic: 'mimic', sketches: 'sketches', curse: 'curse', fragments: 'curse', treasure: 'treasure', ritual: 'ritual' };
 
 export function renderGuide(c, { glyph, dreamGlyph, esc, t, roleF, dreamF, ruleF, presetF, tx, mcardF, FAMILIES, MODES, howFor = () => '', castFor = () => '', chapter = 'basics', cover = null }) {
   const G = { ...GUIDE_EN, ...(tx('guide', null) ?? {}) };

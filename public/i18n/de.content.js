@@ -929,5 +929,20 @@ export default {
 <li>Ehrungen: <i>Gierig bis zuletzt</i> (aus dem tiefsten Gewölbe hinaufgeklettert), <i>Grabräuber</i> (die meisten Reliquien), <i>Lebendig begraben</i> (am häufigsten begraben), <i>Als Erster am Seil</i> (kletterte am frühesten hinauf).</li>
 </ul>`,
     treasureOpts: `<p><b>Expeditionen:</b> 3 oder 5. Timer für jede Entscheidung und für die Abrechnung zwischen den Expeditionen.</p>`,
+    ritualSetup: `<p>5–10 Spieler, etwa 25 Minuten. Eine Kapelle muss ein Tor schließen, und unter den <b>Lebenden</b> sitzt ein <b>Kultist</b>, der es offen halten will (ab 9 Spielern zwei Kultisten, die einander kennen). Niemand stirbt und niemand wird hinausgewählt: Das Spiel entscheidet sich in den Steinen. Es gibt fünf <b>Runen</b> (Sonne, Mond, Schlüssel, Asche, Schleier), ab 8 Spielern sechs (der Stern kommt dazu).</p>`,
+    ritualLoop: `<ol>
+<li><b>Die Formel.</b> Jeder Ritus deckt eine öffentliche Formel aus drei verschiedenen Runen auf und gibt jedem geheim zwei eigene Runen. Die Verteilung ist fair, aber knapp: Irgendwelche drei Lebenden können die Formel immer gemeinsam legen, doch solche Dreiergruppen gibt es nur wenige, also muss der Tisch die richtigen Hände finden.</li>
+<li><b>Der Rat.</b> Redet. Auf dem Handy könnt ihr eure zwei Runen für den Fernseher <b>ansagen</b>, wahr oder nicht. Der Kultist hält zwei Runen wie alle anderen und sagt, was ihm nützt.</li>
+<li><b>Der Zeremonienmeister wählt.</b> Der Zeremonienmeister (die Rolle wandert mit jedem Ritus um den Tisch) wählt drei Hände, auch seine eigene. Läuft die Zeit ab, legen der Zeremonienmeister und die nächsten zwei Plätze.</li>
+<li><b>Die Steine werden gelegt.</b> Jeder der drei legt eine seiner Runen verdeckt. Die Steine werden gemischt und drehen sich gemeinsam um: Der Ritus <b>hält</b> nur, wenn sie genau die Formel sind, je eine Rune; ein Stein, der nicht dazugehört, oder ein doppelter <b>bricht</b> ihn. Niemand sieht, welcher Stein wem gehörte.</li>
+<li><b>Verderbnis.</b> Einmal pro Spiel darf ein Kultist seinen Stein in eine beliebige Rune verderben, ob er sie hält oder nicht: um einen Ritus zu brechen, den er sonst nicht brechen könnte, oder um einen wahren Stein zu legen und vertrauenswürdig zu wirken.</li>
+</ol>`,
+    ritualWin: `<ul>
+<li>Drei gehaltene Riten schließen das Tor: Die Lebenden gewinnen.</li>
+<li>Zwei gebrochene Riten öffnen es (drei gegen zwei Kultisten): Die Kultisten gewinnen.</li>
+<li>Am Ende werden die Kultisten enthüllt, und die Chronik zeigt jede Hand und jeden gelegten Stein.</li>
+<li>Ehrungen: <i>Ruhige Hand</i> (wahre Steine in gehaltenen Riten), <i>Silberzunge</i> (ein Kultist, der immer wieder gewählt wurde), <i>Blinder Zeremonienmeister</i> (wählte die Hände für gebrochene Riten).</li>
+</ul>`,
+    ritualOpts: `<p>Timer für den Rat, das letzte Wort des Zeremonienmeisters, das Legen der Steine und die Pause nach jedem Ritus. Der Zeremonienmeister darf schon vor Ablauf des Rats wählen, und der Gastgeber kann ihn früher beenden.</p>`,
   },
 };

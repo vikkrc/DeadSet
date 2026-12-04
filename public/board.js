@@ -14,6 +14,7 @@ import { omenBoard } from './omen.js';
 import { sketchesBoard } from './sketches.js';
 import { curseBoard } from './curse.js';
 import { huntBoard } from './treasure.js';
+import { ritualBoard } from './ritual.js';
 import { mirrorBoard } from './mirror.js';
 import { cardArt, roleEmblemId } from './cards.js';
 import { missionBoardStage, missionBoardRing, gridHtml, hunchArrowsSvg, hunchLegend, trackHtml, cardBanner } from './missions.js';
@@ -83,6 +84,8 @@ export function moodFor(v) {
     case 'U_CURSE': case 'F_CURSE': return 'uCurse';
     case 'H_REVEAL': case 'H_SPLIT': case 'H_TALLY': return 'hDescend';
     case 'H_CHOICE': return 'hDeep';
+    case 'RI_ROLES': case 'RI_COUNCIL': case 'RI_RESULT': return 'rChant';
+    case 'RI_PICK': case 'RI_LAY': return 'rLay';
     case 'Q_INTRO': return 'qDeal';
     case 'Q_ASK': return 'qAsk';
     case 'Q_VOTE': case 'Q_GUESS': return 'qAccuse';
@@ -183,6 +186,7 @@ export function boardScreen(v, h) {
   if (v.mode === 'sketches' && v.sketches) return sketchesBoard(v, { ...h, header, ring });
   if ((v.mode === 'curse' || v.mode === 'fragments') && v.curse) return curseBoard(v, { ...h, header, ring });
   if (v.mode === 'treasure' && v.treasure) return huntBoard(v, { ...h, header, ring });
+  if (v.mode === 'ritual' && v.ritual) return ritualBoard(v, { ...h, header, ring });
 
   // ── 1 · Living table + 2 · sky + 6 · threads + 17 · plaques ────────────
   const players = [...v.players].sort((a, b) => a.seat - b.seat);

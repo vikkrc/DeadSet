@@ -177,7 +177,7 @@ export default {
     curse: {"name": "Dead Set: Kliatba", "blurb": "Jeden z vás drží prekliaty relikviár, ostatní jeho roztrhaný grimoár. Zlomte všetky pečate, kým nevyprší čas."},
     fragments: {"name": "Dead Set: Roztrieštená kliatba", "blurb": "Každý drží dve pečate a stránky, ktoré sa týkajú iba cudzích. Hovorte všetci naraz, kým nevyprší čas."},
     treasure: {"name": "Dead Set: Lovci pokladov", "blurb": "Dolu do krypty, kobku po kobke. Vylez so svojím podielom, alebo choď hlbšie a riskuj, že ťa zasype."},
-    ritual: {"name": "Dead Set: Obrad", "blurb": "Tri obrady, aby sa brána zavrela. Každý potrebuje tri runy z troch rúk naraz a jeden z vás ju chce mať otvorenú."},
+    ritual: {"name": "Dead Set: Rituál", "blurb": "Tri obrady, aby sa brána zavrela. Každý potrebuje tri runy z troch rúk naraz a jeden z vás ju chce mať otvorenú."},
     graverobbers: { name: "Dead Set: Vykrádači hrobov", blurb: "Dve partie vykrádačov hrobov, Mesiac a Slnko, prekopávajú cintorín slov alebo ikon pre relikvie svojho božstva. Čo leží pod zemou, vedia len Hrobári. Jeden hrob patrí Smrti." },
     omen: { name: "Dead Set: Znamenie", blurb: "Okultné koleso ukazuje na Život, Smrť alebo Znovuzrodenie. Ktokoľvek ho môže tajne otočiť; tipni, kde zastaví." },
     mirror: { name: "Dead Set: Zrkadlo", blurb: "Strašidelné zrkadlo ukazuje, čo si priatelia myslia, že urobíš. Odpovedz na dilemu a čítaj toho, koho máš oproti." },
@@ -929,5 +929,20 @@ export default {
 <li>Ocenenia: <i>Chamtivý do poslednej chvíle</i> (vyliezol z najhlbšej kobky), <i>Vykrádač hrobov</i> (najviac relikvií), <i>Pochovaný zaživa</i> (najčastejšie zasypaný), <i>Prvý na lane</i> (vyliezal najskôr).</li>
 </ul>`,
     treasureOpts: `<p><b>Výpravy:</b> 3 alebo 5. Časovače na každú voľbu a na sčítanie medzi výpravami.</p>`,
+    ritualSetup: `<p>5–10 hráčov, asi 25 minút. Kaplnka musí zatvoriť bránu a medzi <b>Živými</b> sedí <b>kultista</b>, ktorý ju chce udržať otvorenú (od 9 hráčov dvaja kultisti, ktorí sa poznajú). Nikto neumiera a nikoho nevyhlasujú: hra sa rozhoduje v kameňoch. Rún je päť (Slnko, Mesiac, Kľúč, Popol, Závoj), od 8 hráčov šesť (pribudne Hviezda).</p>`,
+    ritualLoop: `<ol>
+<li><b>Formula.</b> Každý obrad odhalí verejnú formulu z troch rôznych rún a každému tajne rozdá dve vlastné runy. Rozdanie je férové, ale skúpe: nejaká trojica Živých vždy dokáže formulu spolu položiť, ale takých trojíc je len pár, takže stôl musí nájsť tie správne ruky.</li>
+<li><b>Rada.</b> Hovorte. Na telefóne môžete na televízor <b>ohlásiť</b> svoje dve runy, či pravdu, alebo nie. Kultista má dve runy ako ktokoľvek iný a hovorí, čo sa mu hodí.</li>
+<li><b>Celebrant vyberá.</b> Celebrant (rola s každým obradom obíde stôl) vyberie tri ruky, pokojne aj svoju. Keď vyprší čas, kladú celebrant a ďalšie dve miesta pri stole.</li>
+<li><b>Kladenie kameňov.</b> Každý z trojice položí jednu zo svojich rún lícom nadol. Kamene sa zamiešajú a otočia sa naraz: obrad <b>vydrží</b>, len keď sú presne formulou, z každej runy jeden; kameň, ktorý nepatrí, alebo zdvojený kameň ho <b>zlomí</b>. Nikto nevidí, ktorý kameň bol čí.</li>
+<li><b>Pokazenie.</b> Raz za hru smie kultista pokaziť svoj kameň na ľubovoľnú runu, či ju má, alebo nie: aby zlomil obrad, ktorý by inak nezlomil, alebo aby položil pravý kameň a pôsobil dôveryhodne.</li>
+</ol>`,
+    ritualWin: `<ul>
+<li>Tri obrady, ktoré vydržia, bránu zatvoria: víťazia Živí.</li>
+<li>Dva zlomené obrady ju otvoria (proti dvom kultistom tri): víťazia kultisti.</li>
+<li>Na konci sú kultisti odhalení a záznam ukáže každú ruku a každý položený kameň.</li>
+<li>Vyznamenania: <i>Pevná ruka</i> (pravé kamene v obradoch, ktoré vydržali), <i>Strieborný jazyk</i> (kultista vyberaný znova a znova), <i>Slepý celebrant</i> (vyberal ruky pre zlomené obrady).</li>
+</ul>`,
+    ritualOpts: `<p>Časovače pre radu, celebrantovo posledné slovo, kladenie kameňov a pauzu po každom obrade. Celebrant smie vybrať ešte pred koncom rady a hostiteľ ju môže ukončiť skôr.</p>`,
   },
 };
