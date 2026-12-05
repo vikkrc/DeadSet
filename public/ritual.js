@@ -232,11 +232,10 @@ function roleCard(v, R, mine, open) {
         <span class="arc-num">${esc(t('Your allegiance'))}</span>
         ${cardArt(cult ? 'cult' : 'living')}
         <span class="nm">${esc(cult ? t('Cultist') : t('The Living'))}</span>
-        <span class="sum">${esc(goal)}</span>
-        <span class="arc-fac">${esc(fac)}</span>
         <span class="shine" aria-hidden="true"></span>` : ''}
       </span>
-    </button></div>`;
+    </button></div>
+    ${open ? `<div class="ri-roleinfo ${cult ? 'cult' : ''}" data-key="riroleinfo"><b class="rf-mates">${esc(fac)}</b><p>${esc(goal)}</p></div>` : ''}`;
 }
 
 /** Your desk: the two runes you hold, and what you claim on the TV (with the picker while you change it). */
@@ -356,7 +355,7 @@ export function explainerHtml() {
 }
 
 /** A side as a card: the Living on vellum, the Cultists the one black card (in public, like Death). */
-const sideCard = (emb, name, n, noir = false) => `<span class="ri-sidec"><span class="tarot tarot--small ri-side ${noir ? 'noir' : ''}">${cardArt(emb)}${fitName(name)}</span><b>× ${n}</b></span>`;
+const sideCard = (emb, name, n, noir = false) => `<span class="ri-sidec"><span class="tarot tarot--small ri-side ${noir ? 'noir' : ''}">${cardArt(emb)}</span><b>${esc(name)}</b><small>× ${n}</small></span>`;
 
 export function ritualLobbyDeck(v) {
   const n = v.players.length;
@@ -378,7 +377,7 @@ export const ritualTitle = (v, side = v.ritual?.side) => (side === 'LIVING' ? t(
 /** The Cultists unmasked: each the black card in public, their name its title. */
 function unmask(v, R, { size = 'small', key = 'riunmask' } = {}) {
   const cult = R.cultists ?? [];
-  return `<ul class="ri-unmask" data-key="${key}">${cult.map((pid, i) => `<li style="--i:${i}"><span class="tarot tarot--${size} noir ri-cultcard"><span class="arc-num">${esc(t('Cultist'))}</span>${cardArt('cult')}${fitName(rawName(v, pid))}</span>
+  return `<ul class="ri-unmask" data-key="${key}">${cult.map((pid, i) => `<li style="--i:${i}"><span class="tarot tarot--${size} noir ri-cultcard">${cardArt('cult')}</span><b>${pname(v, pid)}</b>
     <small>${esc(th('Chosen for rites: {n}', { n: R.results.filter((r) => r.trio.includes(pid)).length }))}${R.corruptLeft?.[pid] === false ? ` · ${esc(t('corrupted a stone'))}` : ''}</small></li>`).join('')}</ul>`;
 }
 
