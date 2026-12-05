@@ -8,6 +8,7 @@
 import { tvFrame, nowCard, panel, tvPodium } from './tvframe.js';
 import { glyph } from './icons.js';
 import { emblem } from './emblems.js';
+import { cardArt } from './cards.js';
 import { t, th, tp, setNamer } from './i18n.js';
 import { esc, rawName, pname, disc, doNow, scoreLedger, explainer, settingRow, waiting } from './kit.js';
 
@@ -28,26 +29,41 @@ function cardLabel(c) {
   if (c.k === 'relic') return th('A relic worth {n}', { n: c.v });
   return c.collapse ? th('A second {h}: the crypt collapses', { h: hzName(c.h) }) : th('A warning: {h}', { h: hzName(c.h) });
 }
+/** A name that always fits its card: long words set narrower, never wider; two words may take two lines. */
+const fitName = (name) => {
+  const str = String(name); const n = [...str].length; const words = str.split(/\s+/);
+  const two = words.length > 1 && n > 8; const w = two ? Math.max(...words.map((x) => [...x].length)) : n;
+  return `<span class="nm fit ${two ? 'two' : w > 6 ? 'long' : ''}" style="--nl:${w}">${esc(str)}</span>`;
+};
 
-/** One crypt card on vellum: grave goods (a coin and its worth), a hazard (its etching), or a relic (gilt). */
-export function cryptCard(c, { cls = '', key = '' } = {}) {
-  const kind = c.k === 'hazard' ? `k-hz hz-${c.h} ${c.collapse ? 'fatal' : ''}` : `k-${c.k}`;
-  const art = c.k === 'gold' ? emblem('coin') : c.k === 'relic' ? emblem(c.art ?? 'p_watch') : emblem(HZ[c.h]);
-  const cap = c.k === 'hazard' ? `<b class="hc-name">${esc(hzName(c.h))}</b>` : `<b class="hc-val">${c.v}</b>`;
-  return `<span class="h-card ${kind} ${cls}" role="img" aria-label="${esc(cardLabel(c))}" ${key ? `data-key="${key}"` : ''}><span class="hc-art">${art}</span>${cap}${c.k === 'relic' ? `<small class="hc-tag">${esc(t('Relic'))}</small>` : ''}${c.collapse ? '<i class="hc-crack" aria-hidden="true"></i>' : ''}</span>`;
+/**
+ * One crypt card, an arcana of the house deck: grave goods in the ochre suit, their worth as the card's number,
+ * a hazard in rubric red, the collapse in black with the crack through it, a relic edged in gilt.
+ * Sizes: micro and thumb (the etching, the worth struck across its foot), small, hand, reveal. No card: the lattice back.
+ */
+export function cryptCard(c, { size = 'small', cls = '', key = '', vault = 0 } = {}) {
+  const sz = size === 'micro' ? 'tarot--thumb hcard--micro' : size === 'reveal' ? 'tarot--hand hcard--reveal' : `tarot--${size}`;
+  const k = key ? `data-key="${key}"` : '';
+  if (!c) return `<span class="tarot back hcard ${sz} ${cls}" ${k} role="img" aria-label="${esc(t('A dark vault'))}"><span class="sig" aria-hidden="true">DS</span></span>`;
+  const face = c.k === 'hazard' ? `hz hz-${c.h} ${c.collapse ? 'fatal noir' : 'rubric'}` : `k-${c.k}`;
+  const emb = c.k === 'gold' ? 'coin' : c.k === 'relic' ? (c.art ?? 'p_watch') : HZ[c.h];
+  const worth = c.k === 'hazard' || c.v === '' ? '' : `${c.k === 'relic' ? '+' : ''}${c.v}`;
+  const crack = c.collapse ? '<i class="hc-crack" aria-hidden="true"></i>' : '';
+  const label = `role="img" aria-label="${esc(cardLabel(c))}"`;
+  if (size === 'micro' || size === 'thumb') return `<span class="tarot hcard ${sz} ${face} ${cls}" ${k} ${label}><span class="hc-win">${cardArt(emb, { rays: false })}${worth ? `<b class="hc-pip">${worth}</b>` : ''}</span>${crack}</span>`;
+  const top = c.k === 'relic' ? t('Relic') : vault ? rom(vault) : '';
+  const name = worth ? `<span class="nm hc-val">${worth}</span>` : fitName(hzName(c.h));
+  return `<span class="tarot hcard ${sz} ${face} ${cls}" ${k} ${label}><span class="arc-num">${esc(top)}</span>${cardArt(emb)}${name}${crack}</span>`;
 }
 
-/** The phone's descent: one chip per vault this expedition may reach; turned ones show their card. */
+/** The phone's descent: a card per vault this expedition may reach, the dark ones face down; the newest lit. */
 function track(T, { key = 'htrack' } = {}) {
   const cells = Array.from({ length: T.depth }, (_, i) => {
     const c = T.drawn[i];
     const last = i === T.drawn.length - 1;
-    if (!c) return `<li class="h-cell dark" aria-hidden="true"><small>${rom(i + 1)}</small></li>`;
-    const kind = c.k === 'hazard' ? `hz ${c.collapse ? 'fatal' : ''}` : c.k;
-    const art = c.k === 'gold' ? `<b>${c.v}</b>` : c.k === 'relic' ? emblem(c.art ?? 'p_watch') : emblem(HZ[c.h]);
-    return `<li class="h-cell ${kind} ${last ? 'now' : ''}" data-key="${key}-${T.exp}-${i}" title="${esc(cardLabel(c))}">${art}</li>`;
+    return `<li class="hx-slot ${c ? '' : 'dark'} ${last ? 'now' : ''}" ${c ? `data-key="${key}-${T.exp}-${i}"` : ''}>${cryptCard(c, { size: 'micro' })}<small>${rom(i + 1)}</small></li>`;
   }).join('');
-  return `<ol class="h-track" data-key="${key}" aria-label="${esc(th('Cards turned: {n} of {m}', { n: T.drawn.length, m: T.depth }))}">${cells}</ol>`;
+  return `<ol class="hx-track" style="--n:${T.depth}" data-key="${key}" aria-label="${esc(th('Cards turned: {n} of {m}', { n: T.drawn.length, m: T.depth }))}">${cells}</ol>`;
 }
 
 /** The floor: the heap of grave goods not yet taken, and the relic if one lies there. */
@@ -56,21 +72,19 @@ function floorPile(T, { key = 'hfloor', big = false } = {}) {
   return `<div class="h-floor ${big ? 'big' : ''} ${lost ? 'lost' : ''}" data-key="${key}">
     <span class="hf-heap" aria-hidden="true">${emblem('coin')}${T.floor > 4 ? emblem('coin') : ''}${T.floor > 10 ? emblem('coin') : ''}</span>
     <span class="hf-n"><small>${esc(t('On the floor'))}</small><b data-gain="${key}-n" data-n="${T.floor}">${T.floor}</b></span>
-    ${T.relics ? `<span class="hf-relic" role="img" aria-label="${esc(th('A relic worth {n}', { n: T.relics }))}">${emblem('p_watch')}<b>+${T.relics}</b></span>` : ''}
+    ${T.relics ? `<span class="hf-relic">${cryptCard({ k: 'relic', v: T.relics }, { size: 'micro' })}</span>` : ''}
   </div>`;
 }
 
-/** What is left in the deck, and the odds the next card buries the company (all public). */
+/** What is left in the deck, and the odds the next card buries the company (all public): a ruled register. */
 function deckRisk(T, { key = 'hrisk', tv = false } = {}) {
   const L = T.left;
   const deadly = T.wall.reduce((s, h) => s + (L[h] ?? 0), 0);
-  const rows = HZ_ORDER.map((h) => {
-    const on = T.wall.includes(h);
-    return `<li class="${on ? 'on' : ''}"><span class="hr-g">${emblem(HZ[h])}</span><b>${esc(hzName(h))}</b><span>${L[h]}</span>${on ? `<em>${esc(t('on the wall'))}</em>` : ''}</li>`;
-  }).join('');
+  const row = (cls, c, name, n, note = '') => `<li class="${cls}">${cryptCard(c, { size: 'micro' })}<b>${esc(name)}</b><span>${n}</span>${note ? `<em>${esc(note)}</em>` : '<em></em>'}</li>`;
+  const rows = HZ_ORDER.map((h) => { const on = T.wall.includes(h); return row(on ? 'on' : '', { k: 'hazard', h }, hzName(h), L[h], on ? t('on the wall') : ''); }).join('');
   const odds = !T.wall.length ? t('The first hazard of each kind is only a warning.') : th('{d} of the {n} cards left would bury the company.', { d: deadly, n: L.total });
   return `<section class="h-risk ${tv ? 'tv' : ''}" data-key="${key}">
-    <ul class="hr-list"><li class="gold"><span class="hr-g">${emblem('coin')}</span><b>${esc(t('Grave goods'))}</b><span>${L.gold}</span><em>${esc(th('worth {n}', { n: L.goldSum }))}</em></li>${rows}${L.relic ? `<li class="relic"><span class="hr-g">${emblem('p_watch')}</span><b>${esc(t('Relic'))}</b><span>${L.relic}</span></li>` : ''}</ul>
+    <ul class="hr-list">${row('gold', { k: 'gold', v: '' }, t('Grave goods'), L.gold, th('worth {n}', { n: L.goldSum }))}${rows}${L.relic ? row('relic', { k: 'relic', v: '' }, t('Relic'), L.relic) : ''}</ul>
     <p class="hr-odds ${deadly ? 'warn' : ''}">${esc(odds)}</p></section>`;
 }
 
@@ -103,7 +117,7 @@ export function huntMain(v, me, h) {
           : c.k === 'relic' ? th('Worth {n}, and it goes only to someone who climbs out alone.', { n: c.v })
             : th('A second {h} would bury everyone still below.', { h: hzName(c.h) });
       stage = `${strip}${doNow(esc(title), esc(hint), fatal ? 'h-fatal' : '')}
-        <div class="h-turn ${fatal ? 'fatal' : ''} ${buried ? 'me-buried' : ''}" data-key="hturn-${T.exp}-${c.at}">${cryptCard(c, { cls: 'big turn' })}${buried ? `<span class="h-stamp" aria-hidden="true">${esc(t('Buried'))}</span>` : ''}</div>
+        <div class="h-turn ${fatal ? 'fatal' : ''} ${buried ? 'me-buried' : ''}" data-key="hturn-${T.exp}-${c.at}"><span class="hx-flip">${cryptCard(null, { size: 'reveal', cls: 'hx-back' })}${cryptCard(c, { size: 'reveal', cls: 'hx-face', vault: T.drawn.length })}</span>${buried ? `<span class="stamp h-stamp" aria-hidden="true">${esc(t('Buried'))}</span>` : ''}</div>
         ${track(T)}${fatal ? '' : floorPile(T)}`;
       break;
     }
@@ -115,18 +129,18 @@ export function huntMain(v, me, h) {
       const pick = UI.sel.hpick;
       stage = `${strip}${doNow(esc(t('Deeper, or climb out?')), esc(t('Secret until every choice turns at once.')))}
         ${track(T)}
-        <section class="h-facts" data-key="hfacts">
+        <section class="hx-ledger fr" data-key="hfacts">
           ${floorPile(T)}
-          <dl class="hf-share">
+          <dl class="hl-rows">
             <div><dt>${esc(t('Climb out alone'))}</dt><dd>${alone}${T.relics ? `<small>${esc(t('with the relic'))}</small>` : ''}</dd></div>
             <div><dt>${esc(th('All {n} climb', { n }))}</dt><dd>${all}</dd></div>
             <div class="${T.wall.length ? 'warn' : ''}"><dt>${esc(t('Next card buries'))}</dt><dd>${esc(riskLine(T))}</dd></div>
           </dl>
-          <div class="hf-wall" aria-label="${esc(t('On the wall'))}">${T.wall.length ? T.wall.map((hz) => `<span class="hw-chip">${emblem(HZ[hz])}${esc(hzName(hz))} · ${T.left[hz]}</span>`).join('') : `<span class="hw-none">${esc(t('No warnings on the wall yet.'))}</span>`}</div>
+          <div class="hl-wall" aria-label="${esc(t('On the wall'))}">${T.wall.length ? `<span class="kicker">${esc(t('On the wall'))}</span>${T.wall.map((hz) => `<span class="hw-card" title="${esc(hzName(hz))}">${cryptCard({ k: 'hazard', h: hz }, { size: 'micro' })}<b>× ${T.left[hz]}</b></span>`).join('')}` : `<span class="hw-none">${esc(t('No warnings on the wall yet.'))}</span>`}</div>
         </section>
-        <div class="h-choices" role="radiogroup" aria-label="${esc(t('Your choice'))}" data-key="hchoices">
-          <button class="h-choice deeper ${pick === 'deeper' ? 'on' : ''}" data-act="hPick" data-id="deeper" role="radio" aria-checked="${pick === 'deeper'}"><span class="hc-ico">${emblem('lantern')}</span><b>${esc(t('Deeper'))}</b><small>${esc(t('Another card. Keep your share on the floor.'))}</small></button>
-          <button class="h-choice climb ${pick === 'climb' ? 'on' : ''}" data-act="hPick" data-id="climb" role="radio" aria-checked="${pick === 'climb'}"><span class="hc-ico">${ropeSvg()}</span><b>${esc(t('Climb out'))}</b><small>${esc(t('Share the floor with whoever climbs with you. Bank it for good.'))}</small></button>
+        <div class="hx-choices ${pick ? 'picked' : ''}" role="radiogroup" aria-label="${esc(t('Your choice'))}" data-key="hchoices">
+          ${optCard('deeper', 'lantern', t('Deeper'), t('Turn the next card'), pick, 'noir')}
+          ${optCard('climb', 'rope', t('Climb out'), t('Bank your share'), pick, '')}
         </div>
         ${a.choice ? waiting(v) : ''}`;
       break;
@@ -152,14 +166,15 @@ export function huntMain(v, me, h) {
   return `${head(v)}${stage}`;
 }
 
-/** The rope, for the Climb card. */
-const ropeSvg = () => `<svg class="h-rope" viewBox="0 0 40 64" aria-hidden="true"><path d="M20 2c-6 6 6 10 0 16s6 10 0 16 6 10 0 16 4 8 0 12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M20 2c-6 6 6 10 0 16s6 10 0 16 6 10 0 16 4 8 0 12" fill="none" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 4" opacity=".55"/><circle cx="20" cy="4" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+
+/** A choice as a card: the black one with the lantern goes deeper, the vellum one with the rope climbs out. */
+const optCard = (id, emb, name, hint, pick, face) => `<button class="hx-opt ${id} ${pick === id ? 'on' : ''}" data-act="hPick" data-id="${id}" role="radio" aria-checked="${pick === id}"><span class="tarot tarot--hand hx-optcard ${face} ${pick === id ? 'is-chosen' : ''}">${cardArt(emb)}${fitName(name)}</span><small>${esc(hint)}</small></button>`;
 
 /** A climbed-out (or buried) player's phone while the others carry on. */
 function outView(v, T, mine) {
   const rows = T.below.map((pid, i) => `<li style="--i:${i}" data-key="hbl-${pid}">${disc(v, pid, 'sm')}<b>${pname(v, pid)}</b><span class="hb-lamp" aria-hidden="true">${emblem('lantern')}</span></li>`).join('');
-  return `<section class="h-outcard ${mine?.relic ? 'relic' : ''}" data-key="hout-${T.exp}">
-      <span class="ho-ico" aria-hidden="true">${ropeSvg()}</span>
+  return `<section class="h-outcard fr ${mine?.relic ? 'relic' : ''}" data-key="hout-${T.exp}">
+      <span class="ho-ico" aria-hidden="true">${emblem('rope')}</span>
       <div><small>${esc(mine ? th('Climbed out of vault {n}', { n: rom(mine.at) }) : t('Out of the crypt'))}</small>
       <b class="h-plus">+${mine?.each ?? 0}</b>${mine?.relic ? `<em>${esc(th('with the relic: {n}', { n: mine.relic }))}</em>` : ''}</div>
     </section>
@@ -175,7 +190,7 @@ function choicesTurned(v, T, L, { key }) {
     const up = L.choices[pid] === 'climb';
     const o = T.out.find((x) => x.id === pid && x.at === L.at);
     return `<li class="${up ? 'up' : 'down'} ${o?.relic ? 'relic' : ''}" style="--i:${i}" data-key="${key}-${pid}">${disc(v, pid, 'sm')}<b>${pname(v, pid)}</b>
-      <span class="ht-mark" role="img" aria-label="${esc(up ? (L.timeouts.includes(pid) ? t('Climbed out (time ran out)') : t('Climbed out')) : t('Went deeper'))}">${up ? ropeSvg() : emblem('lantern')}</span>${up ? `<em class="h-plus">+${o?.each ?? L.each}</em>` : ''}</li>`;
+      <span class="ht-mark" role="img" aria-label="${esc(up ? (L.timeouts.includes(pid) ? t('Climbed out (time ran out)') : t('Climbed out')) : t('Went deeper'))}">${emblem(up ? 'rope' : 'lantern')}</span>${up ? `<em class="h-plus">+${o?.each ?? L.each}</em>` : ''}</li>`;
   }).join('')}</ul>`;
 }
 
@@ -217,6 +232,7 @@ export function huntMomentHtml(m, h) {
     <span class="kicker">${esc(th('Expedition {n} of {m}', { n: rom(m.exp), m: rom(m.exps) }))}</span>
     <h1 class="m-title">${letters(t('Down we go'))}</h1>
     <p class="m-sub">${esc(th('At most {k} vaults. A relic waits somewhere below, worth {r}.', { k: m.depth, r: m.relic }))}</p>
+    <div class="hx-mdeck" style="--n:${m.depth ?? 6}" aria-hidden="true">${Array.from({ length: m.depth ?? 0 }, (_, i) => `<span style="--i:${i}">${cryptCard(null, { size: 'thumb' })}</span>`).join('')}</div>
     ${sealed.length ? `<p class="m-sub h-msealed">${esc(th('Fewer in the deck after a collapse: {list}.', { list: sealed.join(', ') }))}</p>` : ''}`;
 }
 
@@ -240,7 +256,7 @@ export function huntLobbyDeck(v, isHost, h) {
     <section class="lobby-deck" data-key="hdeck">
     <div class="rule lstep">${t(n === 1 ? 'The deck · {n} player' : 'The deck · {n} players', { n })}</div>
     <p class="small muted">${n >= 4 ? esc(t('Everyone plays for themself. Talk, bluff, dare each other deeper.')) : esc(t('Seat 4 to 12 players.'))}</p>
-    <div class="h-sampler" data-key="hsampler">${sample.map((c, i) => cryptCard(c, { cls: 'mini', key: `hsmp-${i}` })).join('')}</div>
+    <div class="h-sampler" data-key="hsampler">${sample.map((c, i) => cryptCard(c, { size: 'small', key: `hsmp-${i}`, vault: i + 1, cls: 'hx-smp' })).join('')}</div>
     ${n >= 4 ? `<p class="small muted" data-key="hrich">${esc(rich > 1 ? th('A bigger company finds a richer crypt: at this table every card is worth {k} times as much.', { k: rich }) : t('Fifteen grave goods, three of each hazard and one relic in every expedition\'s deck.'))}</p>` : ''}
     ${settingRow(isHost, t('Expeditions'), t('Each goes one vault deeper than the last.'), sel, String(s.expeditions))}
     ${h.music ?? ''}
@@ -256,7 +272,7 @@ export function huntEndHtml(v) {
   if (!T?.winners) return '';
   const back = v.deadline ? `<p class="center-text small muted">${t('Back to the lobby in')} <b class="clock" data-clock></b></p>` : '';
   const rows = (T.history ?? []).map((x) => `<li class="${x.collapsed ? 'lost' : ''}"><span class="kicker">${rom(x.exp)}</span>
-    <span class="h-hcards">${(x.cards ?? []).map((c) => `<i class="h-cell ${c.k === 'hazard' ? `hz ${c.collapse ? 'fatal' : ''}` : c.k}" title="${esc(cardLabel(c))}">${c.k === 'gold' ? `<b>${c.v}</b>` : emblem(c.k === 'relic' ? (c.art ?? 'p_watch') : HZ[c.h])}</i>`).join('')}</span>
+    <span class="hx-hcards" style="--n:${Math.max(6, x.depth ?? (x.cards ?? []).length)}">${(x.cards ?? []).map((c) => cryptCard(c, { size: 'micro' })).join('')}</span>
     <small>${esc(x.collapsed ? th('Collapsed · buried: {n}', { n: x.collapsed.buried.length }) : t('Everyone out'))}</small></li>`).join('');
   return `${back}${scoreLedger(v, T.banked, { title: t('The treasure banked'), key: 'hend', winners: T.winners })}
     <section data-key="hhist"><div class="rule">${t('Every expedition')}</div><ol class="h-hist">${rows}</ol></section>`;
@@ -275,14 +291,14 @@ function crypt(v, T) {
     const c = T.drawn[i];
     const pos = `--x:${(2 + step(i) * SX).toFixed(2)}%;--y:${(14 + step(i) * SY).toFixed(2)}%`;
     if (!c) return `<li class="h-vault dark ${i === n - 1 ? 'last' : ''}" style="${pos}" data-key="hv-${T.exp}-${i}" aria-hidden="true"><span class="hv-arch"></span><small>${rom(i + 1)}</small></li>`;
-    return `<li class="h-vault ${i === at ? 'now' : ''} ${c.collapse ? 'fatal' : ''}" style="${pos}" data-key="hv-${T.exp}-${i}-c">${cryptCard(c, { cls: i === at ? 'turn' : '' })}</li>`;
+    return `<li class="h-vault ${i === at ? 'now' : ''} ${c.collapse ? 'fatal' : ''}" style="${pos}" data-key="hv-${T.exp}-${i}-c">${cryptCard(c, { size: 'small', vault: i + 1, cls: i === at ? 'turn' : '' })}</li>`;
   }).join('');
   // The rope: from the surface down the stair to the newest vault.
   const ropeTo = Math.max(0, at);
   const rx = 2 + step(ropeTo) * SX + 3.6;
   const ry = 14 + step(ropeTo) * SY;
   const company = T.below.length ? `<div class="h-company" style="--x:${(rx + 6).toFixed(2)}%;--y:${ry.toFixed(2)}%" data-key="hcompany">${T.below.map((pid, i) => `<span class="h-head" style="--i:${i}" data-key="hhead-${pid}">${disc(v, pid, 'sm')}</span>`).join('')}</div>` : '';
-  const buried = fatal ? `<div class="h-company buried" style="--x:${(rx + 6).toFixed(2)}%;--y:${ry.toFixed(2)}%" data-key="hburied">${T.collapsed.buried.map((pid, i) => `<span class="h-head" style="--i:${i}">${disc(v, pid, 'sm')}</span>`).join('')}<b class="h-stamp">${esc(t('Buried'))}</b></div>` : '';
+  const buried = fatal ? `<div class="h-company buried" style="--x:${(rx + 6).toFixed(2)}%;--y:${ry.toFixed(2)}%" data-key="hburied">${T.collapsed.buried.map((pid, i) => `<span class="h-head" style="--i:${i}">${disc(v, pid, 'sm')}</span>`).join('')}<b class="stamp h-stamp">${esc(t('Buried'))}</b></div>` : '';
   const surface = `<div class="h-surface" data-key="hsurface"><span class="hs-ground" aria-hidden="true"></span>
     <ol class="h-up">${T.out.map((o, i) => `<li style="--i:${i}" class="${o.relic ? 'relic' : ''}" data-key="hup-${T.exp}-${o.id}">${disc(v, o.id, 'sm')}<b>${pname(v, o.id)}</b><em>+${o.each}</em></li>`).join('')}</ol></div>`;
   // The cutaway: the rock under the stair (stepped under each vault) and the tunnel's ceiling, in stage percent.
@@ -293,14 +309,15 @@ function crypt(v, T) {
     fl.push(`${(x - 1.4).toFixed(2)},${(y + CH + 1).toFixed(2)} ${(x + CW + 1.4).toFixed(2)},${(y + CH + 1).toFixed(2)}`);
     ce.push(`${(x - 1.4).toFixed(2)},${(y - 2.5).toFixed(2)} ${(x + CW + 1.4).toFixed(2)},${(y - 2.5).toFixed(2)}`);
   }
-  const rock = `<svg class="h-rock" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="rk" points="0,100 0,${(14 + CH + 1).toFixed(2)} ${fl.join(' ')} 100,${(14 + SY + CH + 1).toFixed(2)} 100,100"/><polyline class="st" points="${fl.join(' ')}"/><polyline class="gr" points="${ce.join(' ')}"/></svg>`;
+  const rockPts = `0,100 0,${(14 + CH + 1).toFixed(2)} ${fl.join(' ')} 100,${(14 + SY + CH + 1).toFixed(2)} 100,100`;
+  const rock = `<svg class="h-rock" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="hx-hatch" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path class="hatch-l" d="M0 0V1.4"/></pattern></defs><polygon class="rk" points="${rockPts}"/><polygon class="hatch" points="${rockPts}"/><polyline class="st" points="${fl.join(' ')}"/><polyline class="gr" points="${ce.join(' ')}"/></svg>`;
   return `<div class="h-crypt ${fatal ? 'collapsed' : ''}" data-key="hcrypt-${T.exp}">
     ${rock}${surface}
     <svg class="h-ropeline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M3.6 6 L3.6 14 ${at >= 0 ? `L${rx.toFixed(2)} ${(ry + 2).toFixed(2)}` : ''}"/></svg>
     <ol class="h-vaults">${vaults}</ol>
     ${company}${buried}
     ${fatal ? '<i class="h-dust" aria-hidden="true"></i>' : ''}
-    <div class="h-floorspot">${floorPile(T, { key: 'htvfloor', big: true })}</div>
+    <div class="h-floorspot fr">${floorPile(T, { key: 'htvfloor', big: true })}</div>
   </div>`;
 }
 

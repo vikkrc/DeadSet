@@ -27,8 +27,9 @@ The deck is public knowledge: the TV (and a climbed-out player's phone) shows ho
 
 ## Screens
 
-- **Phone:** the expedition and your bank; the vault track; the floor; for a choice, what a lone climber and a full split would take, the odds of the next card burying everyone, and two big buttons (the lantern, the rope). Climbed out, you watch who is still below and the deck. The tally shows each expedition's gains.
-- **TV:** the crypt in cross-section: a staircase of vaults going down to the right, the company's portraits swaying on the rope by the newest vault, climbers surfacing at the top with their take, the floor's heap, and on a collapse the falling card, dust and a *Buried* stamp. The ledger shows the deck's odds and every hunter's bank and whereabouts. The only full scene is *Down we go* at the start of each expedition.
+- **Phone:** the expedition and your bank on a struck tablet; the vault track as a row of house cards (the turned ones face up, the dark vaults on the lattice back); for a choice, the reckoning in the ornate frame (the floor, what a lone climber and a full split would take, the odds of the next card burying everyone, the warnings on the wall), then two cards: the black one with the lantern goes deeper, the vellum one with the rope climbs out. A turned card flips from its back; a collapse cracks and is stamped *Buried*. Climbed out, you watch who is still below and the deck. The tally shows each expedition's gains.
+- **Cards:** every crypt card is an arcana of the house deck: grave goods in the ochre suit with their worth as the card's number, hazards in rubric red, the collapse black with a crack through it, the relic edged in gilt. Small cards show the etching with the worth struck across its foot.
+- **TV:** the crypt in cross-section: a staircase of vaults going down to the right, the company's portraits swaying on the rope by the newest vault, climbers surfacing at the top with their take, the floor's heap in the ornate frame, the rock hatched in pencil, and on a collapse the falling card, dust and a *Buried* stamp. The ledger shows the deck's odds and every hunter's bank and whereabouts. The only full scene is *Down we go* at the start of each expedition.
 
 ## Honours
 

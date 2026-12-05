@@ -1282,6 +1282,8 @@ export default {
     "Three missions failed": "Trois missions ont échoué",
     "Use the Candle": "Utilise la Bougie",
     "Game mode": "Mode de jeu",
+    "Turn the next card": "La carte suivante",
+    "Bank your share": "Mettre ta part à l'abri",
     "A candle is lit.": "Une bougie s'allume.",
     "A stone was doubled.": "Une pierre était en double.",
     "A stone, face down": "Une pierre, face cachée",

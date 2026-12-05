@@ -1282,6 +1282,8 @@ export default {
     "Three missions failed": "Három küldetés elbukott",
     "Use the Candle": "Használd a Gyertyát",
     "Game mode": "Játékmód",
+    "Turn the next card": "Jöjjön a következő lap",
+    "Bank your share": "Hozd ki a részed",
     "A candle is lit.": "Egy gyertya meggyullad.",
     "A stone was doubled.": "Egy kő kétszer került az oltárra.",
     "A stone, face down": "Egy kő, lefordítva",

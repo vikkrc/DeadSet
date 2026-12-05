@@ -1282,6 +1282,8 @@ export default {
     "Three missions failed": "Tri misie zlyhali",
     "Use the Candle": "Použi Sviečku",
     "Game mode": "Herný režim",
+    "Turn the next card": "Ďalšia karta",
+    "Bank your share": "Uložiť svoj podiel",
     "A candle is lit.": "Zapaľuje sa svieca.",
     "A stone was doubled.": "Jeden kameň bol dvakrát.",
     "A stone, face down": "Kameň, lícom nadol",
