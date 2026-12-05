@@ -3399,14 +3399,14 @@ body.is-board .k-reveal .c-stamp { font-size: 22px; }
 .sheet-body { -webkit-mask: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 30px), transparent 100%); mask: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 30px), transparent 100%); padding-top: 10px; }
 
 /* ── Carnival: each mask carries its own ink, so cards read at a glance ── */
-.kcard:not(.back) {
+:is(.kcard, .rune):not(.back) {
   background: linear-gradient(180deg, color-mix(in srgb, var(--suit, var(--sepia-2)) 34%, transparent), color-mix(in srgb, var(--suit, var(--sepia-2)) 12%, transparent) 46%, color-mix(in srgb, var(--suit, var(--sepia-2)) 26%, transparent)), var(--vellum-stain), var(--vellum);
   background-size: 100% 100%, 100% 100%, auto;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--suit, var(--paper-edge)) 70%, #000), 0 1.8em 3em -1.4em #000, inset 0 0 2em rgba(84, 54, 18, 0.2);
 }
-.kcard:not(.back) .arc-art { background: color-mix(in srgb, var(--suit, var(--sepia)) 78%, #000); }
-.kcard:not(.back) .arc-art .emblem { color: color-mix(in srgb, var(--suit) 18%, var(--vellum)); --paper: color-mix(in srgb, var(--suit, #1d1510) 78%, #000); }
-.kcard:not(.back) .arc-num, .kcard:not(.back) .nm { color: color-mix(in srgb, var(--suit) 70%, var(--sepia)); }
+:is(.kcard, .rune):not(.back) .arc-art { background: color-mix(in srgb, var(--suit, var(--sepia)) 78%, #000); }
+:is(.kcard, .rune):not(.back) .arc-art .emblem { color: color-mix(in srgb, var(--suit) 18%, var(--vellum)); --paper: color-mix(in srgb, var(--suit, #1d1510) 78%, #000); }
+:is(.kcard, .rune):not(.back) .arc-num, :is(.kcard, .rune):not(.back) .nm { color: color-mix(in srgb, var(--suit) 70%, var(--sepia)); }
 /* small cards: the emblem fills the card, no numeral or name to squint at */
 /* masks shown at the table: a struck medallion in the mask's ink, the emblem in pencil outline */
 .k-face { background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--suit, var(--iron)) 62%, var(--ink)), color-mix(in srgb, var(--suit, var(--iron)) 34%, var(--ink)) 72%); color: var(--bone); --paper: color-mix(in srgb, var(--suit, #3b3027) 50%, #0c0a09);
@@ -3430,9 +3430,9 @@ body.is-board .ki-name { font-size: 20px; }
 body.is-board .ki-card .kcard.tarot--hand { font-size: 20px; }
 body.is-board .m-kintro .krunes .kr { height: 34px; } body.is-board .m-kintro .krunes .kr > svg, body.is-board .m-kintro .krunes .kr .kr-em { width: 24px; height: 24px; } body.is-board .m-kintro .krunes .kr b { font-size: 18px; }
 /* Carnival cards: the arch is a window of the mask's ink, the engraving drawn light and large inside it */
-.kcard:not(.back) .arc-art::before { background: radial-gradient(circle, rgba(241, 228, 200, 0.14) 0.9px, transparent 1.4px) 0 0 / 5px 5px, linear-gradient(180deg, color-mix(in srgb, var(--suit, var(--iron)) 55%, var(--ink)), color-mix(in srgb, var(--suit, var(--iron)) 88%, var(--ink))); }
-.kcard:not(.back) .arc-art .emblem { padding: 9% 0 0; color: #f6ead0; --paper: color-mix(in srgb, var(--suit, #3b3027) 70%, #120a08); }
-.kcard.tarot--thumb:not(.back) .arc-art .emblem { padding: 0; }
+:is(.kcard, .rune):not(.back) .arc-art::before { background: radial-gradient(circle, rgba(241, 228, 200, 0.14) 0.9px, transparent 1.4px) 0 0 / 5px 5px, linear-gradient(180deg, color-mix(in srgb, var(--suit, var(--iron)) 55%, var(--ink)), color-mix(in srgb, var(--suit, var(--iron)) 88%, var(--ink))); }
+:is(.kcard, .rune):not(.back) .arc-art .emblem { padding: 9% 0 0; color: #f6ead0; --paper: color-mix(in srgb, var(--suit, #3b3027) 70%, #120a08); }
+:is(.kcard, .rune).tarot--thumb:not(.back) .arc-art .emblem { padding: 0; }
 /* Carnival: the look, on the looker's phone only */
 .k-look { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 18px auto; text-align: center; }
 .kl-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
@@ -7871,279 +7871,236 @@ body { --ochre: #d9a441; --ochre-hi: #f2cf7e; } /* Treasure Hunters' lamp light,
 .tvx .h-st.below .emblem { width: calc(var(--tvu) * 30); height: calc(var(--tvu) * 30); color: var(--accent); --paper: var(--ink-2); }
 .tvx .h-st.buried { font: italic 400 calc(var(--tvu) * 18)/1 var(--text); color: var(--blood-ink); }
 
-/* ════════════════════════════════════════════════════════════════════════
+
+/* ═════════════════════════════════════════════════════════════════════════
    The Ritual · phones (the TV block follows, in TV units)
-   A chapel at night: cold stone, verdigris rune light, candle gilt for a held rite, oxblood for a broken one.
-   ════════════════════════════════════════════════════════════════════════ */
+   Everything is a house piece: runes are arcana cards of their own suit (the Carnival tint, --suit), the table is the
+   astrolabe with the altar at its centre, the score is the Missions track, panels wear the ornate frame.
+   ═════════════════════════════════════════════════════════════════════════ */
 body[data-mode='ritual']:not([data-time='night']) {
   --ink: #090b0b; --ink-2: #111515; --ink-3: #1a2020; --iron: #2f3a39;
   --glow: rgba(79, 163, 160, 0.14); --accent: #4fa3a0;
 }
-body { --rn-sun: #e6b95a; --rn-moon: #a9c1e8; --rn-key: #d0a86e; --rn-ash: #b3aca2; --rn-veil: #b99ad8; --rn-star: #ece4cc; --stone: #3b403f; --stone-hi: #5c6361; }
-[data-rune='SUN'] { --rn: var(--rn-sun); } [data-rune='MOON'] { --rn: var(--rn-moon); } [data-rune='KEY'] { --rn: var(--rn-key); }
-[data-rune='ASH'] { --rn: var(--rn-ash); } [data-rune='VEIL'] { --rn: var(--rn-veil); } [data-rune='STAR'] { --rn: var(--rn-star); }
-/* A rune stone: a river stone, its sigil cut in and lit from within. Sized by its font-size. */
-.ri-stone { position: relative; display: inline-grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; width: 3.6em; height: 4.1em; padding: 0.5em 0.3em 0.42em; border-radius: 48% 48% 42% 42% / 40% 40% 54% 54%;
-  background: radial-gradient(ellipse at 35% 22%, var(--stone-hi), transparent 62%), radial-gradient(ellipse at 50% 120%, var(--ink), transparent 60%), var(--stone);
-  box-shadow: inset 0 -0.22em 0.4em color-mix(in srgb, var(--ink) 70%, transparent), inset 0 0.08em 0.1em color-mix(in srgb, var(--bone) 18%, transparent), 0 0.35em 0.6em -0.3em var(--ink);
-  font-size: 16px; color: var(--rn, var(--bone)); }
-.ri-stone .emblem { width: 2.1em; height: 2.1em; color: var(--rn, var(--bone)); --paper: var(--stone); filter: drop-shadow(0 0 0.35em color-mix(in srgb, var(--rn, var(--bone)) 55%, transparent)); }
-.ri-stone small { font: 600 0.62em/1 var(--text); letter-spacing: 0.14em; text-transform: uppercase; color: color-mix(in srgb, var(--rn, var(--bone)) 80%, var(--bone)); }
-.ri-stone.sm { font-size: 11px; }
-.ri-stone.down { background: radial-gradient(ellipse at 35% 22%, var(--stone-hi), transparent 62%), var(--ink-3); }
-.ri-stone.down .rs-sig { width: 1.4em; height: 1.4em; border: 2px solid color-mix(in srgb, var(--accent) 45%, var(--iron)); border-radius: 50%; box-shadow: 0 0 0.6em color-mix(in srgb, var(--accent) 25%, transparent); }
-.ri-stone.idle { filter: saturate(0.4) brightness(0.8); }
-.ri-stone.wanted { box-shadow: 0 0 0 2px var(--rn), 0 0 1.1em color-mix(in srgb, var(--rn) 40%, transparent), inset 0 -0.22em 0.4em color-mix(in srgb, var(--ink) 70%, transparent); }
-.ri-chip { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--stone); box-shadow: inset 0 -2px 3px color-mix(in srgb, var(--ink) 60%, transparent); }
-.ri-chip .emblem { width: 16px; height: 16px; color: var(--rn); --paper: var(--stone); }
-/* The band: the rite, the candles held and the seals broken. */
-.ri-band { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 4px 0 6px; }
-.ri-track { display: flex; align-items: center; gap: 12px; }
-.rt-side { display: inline-flex; align-items: center; gap: 3px; }
-.rt-side small { font: 600 10px/1 var(--text); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ash); margin: 0 4px; }
-.ri-candle { width: 12px; height: 26px; }
-.ri-candle .wx { fill: var(--iron); }
-.ri-candle .wk { stroke: var(--ash); stroke-width: 1.5; }
-.ri-candle .fl { fill: transparent; }
-.ri-candle.lit .wx { fill: var(--vellum); }
-.ri-candle.lit .fl { fill: var(--gilt-hi); filter: drop-shadow(0 0 4px var(--gilt)); transform-origin: 50% 90%; animation: ri-flame 1.8s var(--ease) infinite alternate; }
-@keyframes ri-flame { 0% { transform: scale(1, 1) skewX(0); } 50% { transform: scale(0.92, 1.08) skewX(-4deg); } 100% { transform: scale(1.04, 0.95) skewX(3deg); } }
-.ri-seal { width: 22px; height: 22px; }
-.ri-seal circle { fill: var(--ink-3); stroke: var(--iron); stroke-width: 2; }
-.ri-seal path { fill: none; stroke: transparent; stroke-width: 2.4; stroke-linejoin: round; }
-.ri-seal.on circle { fill: var(--blood-wash); stroke: var(--blood-ink); }
-.ri-seal.on path { stroke: var(--blood-ink); stroke-dasharray: 60; animation: ri-crack-in var(--t-crack) var(--ease) both; }
-@keyframes ri-crack-in { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
-.k-do.ri-cond h2 { color: var(--accent); }
+:root {
+  --rune-sun: #b37a1c; --rune-moon: #34508f; --rune-key: #467a2a; --rune-ash: #5b5f66; --rune-veil: #6a2f86; --rune-star: #1c8088;
+  --frame-blood: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' fill='none' stroke='%23c2383f'><defs><g id='c'><path d='M32 2.5H17A14.5 14.5 0 0 1 2.5 17V32'/><path d='M32 6.5H20.5A18.4 18.4 0 0 1 6.5 20.5V32' stroke-width='.6'/><path d='M6.5 2l4.5 4.5-4.5 4.5L2 6.5z' fill='%23c2383f' stroke='none'/><path d='M15.5 15.5c4 5 10.5 4.5 10.5.5 0-2.6-3.6-2.8-3.8-.4M15.5 15.5c5 4 4.5 10.5.5 10.5-2.6 0-2.8-3.6-.4-3.8' stroke-width='.8'/><circle cx='27' cy='11' r='.9' fill='%23c2383f' stroke='none'/><circle cx='11' cy='27' r='.9' fill='%23c2383f' stroke='none'/></g></defs><use href='%23c'/><use href='%23c' transform='matrix(-1 0 0 1 96 0)'/><use href='%23c' transform='matrix(1 0 0 -1 0 96)'/><use href='%23c' transform='matrix(-1 0 0 -1 96 96)'/><path d='M32 2.5H64M32 93.5H64M2.5 32V64M93.5 32V64'/><path d='M32 6.5H64M32 89.5H64M6.5 32V64M89.5 32V64' stroke-width='.6'/></svg>");
+}
+.rune[data-rune='SUN'] { --suit: var(--rune-sun); } .rune[data-rune='MOON'] { --suit: var(--rune-moon); } .rune[data-rune='KEY'] { --suit: var(--rune-key); }
+.rune[data-rune='ASH'] { --suit: var(--rune-ash); } .rune[data-rune='VEIL'] { --suit: var(--rune-veil); } .rune[data-rune='STAR'] { --suit: var(--rune-star); }
+/* the name always fits its card: long names (Schlüssel, Estrella) set smaller, never wider */
+.tarot .nm.fit { font-size: 1.55em; white-space: nowrap; transform: scaleX(min(1, calc(6.2 / var(--nl, 5)))); }
+.tarot .nm.fit.long { font-size: 1.35em; transform: scaleX(min(1, calc(7.1 / var(--nl, 7)))); }
+.rune.tarot--small { gap: 0.28em; }
+.rune--micro { font-size: calc(var(--tok, 54px) * 0.066); padding: 0.55em 0.45em; }
+.rune--micro::before { inset: 0.3em; border-image-width: 1.1em; }
+.rune.back .sig { width: 2.4em; height: 2.4em; font-size: 1.4em; }
+.rune--micro.back .sig { font-size: 1em; }
+.rune.wanted:not(.is-chosen) { box-shadow: 0 0 0 1.5px var(--gilt-hi), 0 0 1.6em color-mix(in srgb, var(--gilt) 45%, transparent), 0 1.8em 3em -1.4em #000; }
+button.rune { padding-top: 1.05em; }
+button.rune.tarot--thumb { padding: 0.7em 0.55em; }
+/* a grid of runes to choose from: one row, every card the same size, sized by the row's width */
+.ri-grid { container-type: inline-size; width: 100%; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 2.4cqw; justify-items: center; align-items: end; padding-top: 0.6em; }
+.ri-grid .rune--fluid, .ri-grid .ri-cell > .rune { font-size: min(10px, calc((100cqw - (var(--n, 5) - 1) * 2.4cqw) / var(--n, 5) / 6.2)); }
+.ri-cell { position: relative; display: grid; justify-items: center; width: 100%; padding-bottom: 12px; }
+.ri-cell.mine::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 6px; height: 6px; margin-left: -3px; transform: rotate(45deg); background: var(--gilt); box-shadow: 0 0 8px color-mix(in srgb, var(--gilt) 60%, transparent); }
+.ri-legend { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0 0; font: italic 400 13px/1.2 var(--text); color: var(--ash); }
+.ri-legend .loz { width: 6px; height: 6px; transform: rotate(45deg); background: var(--gilt); }
+
+/* the rite track: the Missions roundels, a candle for the held, a crack for the broken */
+.ri-track { padding-bottom: 0; margin: 4px 0 2px; }
+.riring, .ri-desk, .ri-ledge, .ri-opts, .ri-corrupt, .ri-track, .ri-stage, .ri-power, .ri-count { flex: none; }
+.ri-track .mscore > span .glyph { font-size: 17px; }
+.ri-track .rt-held { color: var(--gilt); } .ri-track .rt-broke { color: var(--blood-ink); }
+.ri-track .mscore small { font: italic 400 13px/1 var(--text); color: var(--ash); margin-left: -2px; }
+.ri-track .discs .md { width: 36px; height: 36px; font-size: 13px; }
+.ri-track .discs .md + .md { margin-left: 12px; }
+.ri-track .discs .md + .md::before { width: 12px; }
+.ri-track.big .discs .md { width: 56px; height: 56px; font-size: 19px; }
+.ri-track.big .discs .md + .md { margin-left: 22px; }
+.ri-track.big .discs .md + .md::before { width: 22px; }
+.ri-track.big .mscore > span { font-size: 36px; }
+.ri-track.big .mscore > span .glyph { font-size: 28px; }
+
+.k-do.ri-cond h2 { color: var(--gilt-hi); }
 .k-do.ri-held h2 { color: var(--gilt-hi); }
 .k-do.ri-broke h2 { color: var(--blood-ink); }
-/* The recipe: three sockets carved in the altar. */
-.ri-altarbar { display: grid; justify-items: center; gap: 6px; margin: 2px 0 10px; padding: 10px 8px 12px; border: 1px solid var(--iron); border-radius: 50% 50% 8px 8px / 26px 26px 8px 8px; background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%), var(--ink-2); }
-.ri-sockets { display: flex; justify-content: center; gap: 12px; }
-.ri-socket { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; width: 70px; height: 80px; border-radius: 48% 48% 42% 42% / 40% 40% 54% 54%; background: radial-gradient(ellipse at 50% 30%, var(--ink), var(--ink-3)); box-shadow: inset 0 3px 8px var(--ink), inset 0 0 0 1px var(--iron); }
-.ri-socket .rk-etch .emblem { width: 34px; height: 34px; color: color-mix(in srgb, var(--rn) 70%, transparent); --paper: var(--ink-3); opacity: 0.85; }
-.ri-socket small { font: 600 9.5px/1 var(--text); letter-spacing: 0.14em; text-transform: uppercase; color: var(--rn); opacity: 0.85; }
-.ri-socket > .ri-stone { position: absolute; inset: 0; margin: auto; font-size: 17.5px; }
-.ri-socket > .ri-stone.laid { animation: ri-drop var(--t-card) var(--ease-in) both; animation-delay: calc(var(--i) * var(--t-stagger)); }
-.ri-socket > .ri-stone.turned { animation: ri-turn var(--t-turn) var(--ease) both; animation-delay: calc(var(--i) * 0.12s); }
-.ri-socket.bad { box-shadow: inset 0 3px 8px var(--ink), inset 0 0 0 1px var(--blood-ink); }
-.ri-stone.turned.wrong { filter: saturate(0.5) brightness(0.75); }
-.ri-stone.turned.right { box-shadow: 0 0 0 2px color-mix(in srgb, var(--gilt) 60%, transparent), 0 0 1.2em color-mix(in srgb, var(--gilt) 35%, transparent), inset 0 -0.22em 0.4em color-mix(in srgb, var(--ink) 70%, transparent); }
-.ri-altarbar.broken .ri-stone.turned.right { box-shadow: inset 0 -0.22em 0.4em color-mix(in srgb, var(--ink) 70%, transparent); }
-.ri-crack { position: absolute; inset: 0; pointer-events: none; z-index: 2; background: linear-gradient(118deg, transparent 46%, var(--blood-ink) 46.6%, var(--blood-ink) 48%, transparent 48.6%), linear-gradient(58deg, transparent 57%, var(--blood-ink) 57.4%, var(--blood-ink) 58.4%, transparent 58.8%); border-radius: inherit; animation: ri-crack-wipe var(--t-crack) var(--ease) both 0.5s; }
-@keyframes ri-crack-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes ri-drop { from { transform: translateY(-40px) scale(1.15); opacity: 0; } 70% { transform: translateY(2px) scale(0.98); opacity: 1; } to { transform: none; } }
-@keyframes ri-turn { 0% { transform: perspective(500px) rotateY(180deg); filter: brightness(0.3); } 50% { transform: perspective(500px) rotateY(90deg); filter: brightness(0.6); } 100% { transform: none; } }
-/* Your runes; your claim. */
-.ri-mine { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px; margin: 0 0 8px; padding: 8px 12px; border: 1px solid var(--iron); border-radius: 6px; background: var(--ink-2); }
-.ri-mine .kicker { grid-column: 1 / -1; }
-.rm-stones { display: flex; gap: 10px; }
-.rm-note { display: inline-flex; align-items: center; gap: 6px; font: italic 400 13px/1.25 var(--text); color: var(--blood-ink); }
-.rm-note .emblem { width: 22px; height: 22px; color: var(--blood-ink); --paper: var(--ink-2); flex: none; }
-.ri-claim { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; margin: 0 0 10px; padding: 8px 12px; border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--iron)); border-radius: 6px; }
-.ri-claim .kicker { grid-column: 1 / -1; }
-.rc-now { display: flex; gap: 8px; align-items: center; min-height: 44px; }
-.rc-now em { font: italic 400 13px/1.3 var(--text); color: var(--ash); }
-.ri-claim.editing { grid-template-columns: 1fr; border-style: solid; background: var(--ink-2); }
-.ri-cgrid { display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); gap: 6px; }
-.rc-btns { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
-/* Choosable stones. */
-.ri-opt { position: relative; display: grid; justify-items: center; gap: 6px; padding: 12px 6px 10px; border: 1px solid var(--iron); border-radius: 10px; background: var(--ink-2); color: var(--bone); font: inherit; cursor: pointer; transition: border-color var(--t-ui), transform var(--t-ui) var(--spring), box-shadow var(--t-ui), background var(--t-ui); }
-.ri-opt:active { transform: scale(0.96); }
-.ri-opt .ri-stone { font-size: 22px; }
-.ri-opt.sm { padding: 6px 2px; border-radius: 8px; }
-.ri-opt.sm .ri-stone { font-size: 11.5px; }
-.ri-opt > small { font: italic 400 12.5px/1.2 var(--text); color: var(--bone-2); }
-.ri-opt.mine::after { content: ''; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-.ri-opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--ink-2)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 24px color-mix(in srgb, var(--accent) 20%, transparent); }
-.ri-opt.on .ri-stone { animation: ri-lift var(--t-ui) var(--spring) both; }
-@keyframes ri-lift { from { transform: translateY(4px); } to { transform: translateY(-3px); } }
-.ri-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 10px; }
-.ri-corrupt { margin: 0 0 10px; border: 1px solid color-mix(in srgb, var(--blood-ink) 45%, var(--iron)); border-radius: 8px; background: var(--blood-wash); overflow: hidden; }
-.ri-ctoggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 12px; border: 0; background: transparent; color: var(--bone); font: inherit; text-align: left; cursor: pointer; }
-.ri-ctoggle .emblem { width: 30px; height: 30px; color: var(--blood-ink); --paper: var(--ink-2); flex: none; }
-.ri-ctoggle b { display: block; font: 600 15px/1.2 var(--text); }
-.ri-ctoggle small { display: block; font: italic 400 12.5px/1.25 var(--text); color: var(--bone-2); }
-.ri-corrupt .ri-cgrid { padding: 0 10px 10px; }
-.ri-corrupt .ri-opt.on { border-color: var(--blood-ink); background: color-mix(in srgb, var(--blood) 22%, var(--ink-2)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blood) 25%, transparent); }
+
+/* ── The chapel: the astrolabe, a medallion per seat ── */
+.riring .ring { container-type: inline-size; }
+.riring .ring-table { background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 64%), radial-gradient(circle, rgba(29, 21, 16, 0) 60%, rgba(0, 0, 0, 0.45)); }
+.riring .ring-center { inset: 24%; }
+.riseat { overflow: visible; }
+.riseat .tok-disc { z-index: 1; }
+.riseat .tok-name { position: relative; z-index: 2; }
+/* the two runes a seat claims, fanned at its shoulder (outward, so the table's middle stays clear) */
+.ri-held { position: absolute; top: calc(var(--tok) * 0.3); left: calc(50% + var(--tok) * 0.2); display: flex; z-index: 2; pointer-events: none; animation: tarot-deal var(--t-card) var(--ease) both; }
+.riseat.west .ri-held { left: auto; right: calc(50% + var(--tok) * 0.2); flex-direction: row-reverse; }
+.ri-held .rune { transform: rotate(calc(-7deg + var(--k) * 15deg)); box-shadow: 0 0 0 1px var(--gilt-2), 0 0.5em 1em -0.2em #000; }
+.ri-held .rune + .rune { margin-left: calc(var(--tok) * -0.2); }
+.riseat.west .ri-held .rune + .rune { margin-left: 0; margin-right: calc(var(--tok) * -0.2); }
+/* the rites a seat was part of: a lozenge each, gilt held, oxblood broken */
+.ri-hist { display: flex; justify-content: center; gap: 4px; margin-top: 4px; min-height: 7px; }
+.ri-hist i { width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid var(--gilt); background: var(--gilt); box-shadow: 0 0 6px color-mix(in srgb, var(--gilt) 50%, transparent); animation: pop 0.45s var(--spring) both; }
+.ri-hist i.bad { border-color: var(--blood-ink); background: var(--blood); box-shadow: 0 0 6px color-mix(in srgb, var(--blood) 60%, transparent); }
+/* the Conductor: a gilt ring, the bell riding the turn bead */
+.riseat.cond .tok-disc { border-color: var(--gilt); box-shadow: 0 0 0 3px var(--ink), 0 0 0 4px var(--gilt-2), 0 0 20px color-mix(in srgb, var(--gilt) 30%, transparent); }
+.riseat.cond .tok-name { color: var(--gilt-hi); }
+.riring .bead { width: 22px; height: 22px; margin-left: -11px; }
+.riring .bead svg { inset: 4px; width: 14px; height: 14px; stroke-width: 6; }
+/* chosen: a gilt halo, never the bone plate of a vote */
+.riseat.sel .tok-disc { background: radial-gradient(circle at 35% 30%, var(--ink-3), var(--ink-2)); color: var(--bone); border: 1.5px solid var(--gilt-hi); transform: scale(1.08);
+  box-shadow: 0 0 0 3px var(--ink), 0 0 0 4.5px var(--gilt), 0 0 26px color-mix(in srgb, var(--gilt) 55%, transparent); }
+.riseat.sel .tok-name { color: var(--gilt-hi); }
+.riring .ring.picking .riseat.mute { opacity: 1; filter: none; }
+
+/* ── The altar, at the centre of the table ── */
+.ri-altar { display: grid; justify-items: center; align-content: center; gap: 1.8cqw; width: 100%; }
+.ra-k { max-width: 50cqw; font: 600 max(8px, 2.2cqw)/1.2 var(--text); letter-spacing: 0.2em; text-indent: 0.2em; text-transform: uppercase; color: var(--gilt); text-align: center; }
+.ra-cards { display: flex; gap: 1.8cqw; }
+.ra-sock { position: relative; display: grid; }
+.ra-sock > .tarot { grid-area: 1 / 1; font-size: calc(11.4cqw / 6.2); }
+.ra-deal { animation: tarot-deal var(--t-card) var(--ease) both; animation-delay: calc(var(--i) * 120ms); }
+.ra-etched { opacity: 0.42; filter: saturate(0.4); box-shadow: 0 0 0 1px var(--gilt-2); }
+.ra-sock.full .ra-etched { opacity: 0; }
+.ra-laid { animation: ra-lay var(--t-card) var(--ease) both; }
+@keyframes ra-lay { from { opacity: 0; transform: translateY(-40%) rotate(-8deg) scale(1.15); } }
+.ra-turned { animation: tarot-turn var(--t-card) var(--ease) both; animation-delay: calc(var(--i) * 140ms); }
+.ri-altar.held .ra-turned { box-shadow: 0 0 0 1.5px var(--gilt-hi), 0 0 1.8em color-mix(in srgb, var(--gilt) 60%, transparent); }
+.ra-sock.bad .ra-turned { box-shadow: 0 0 0 1.5px var(--blood-ink), 0 0 1.6em color-mix(in srgb, var(--blood) 60%, transparent); }
+/* a crack through a stone that did not belong */
+.ra-crack { grid-area: 1 / 1; position: relative; z-index: 2; align-self: stretch; justify-self: stretch; margin: 12% 22%; pointer-events: none;
+  background: var(--blood-ink); filter: drop-shadow(0 0 3px var(--blood));
+  clip-path: polygon(50% 0, 57% 0, 47% 31%, 62% 52%, 45% 77%, 55% 100%, 47% 100%, 36% 77%, 53% 53%, 38% 31%);
+  animation: ra-crack 0.45s var(--ease) both 0.7s; }
+@keyframes ra-crack { from { clip-path: polygon(50% 0, 57% 0, 57% 0, 57% 0, 57% 0, 57% 0, 50% 0, 50% 0, 50% 0, 50% 0); } }
+.ra-stamp { font-size: max(10px, 3.2cqw); padding: 0.45em 0.7em 0.45em 0.95em; border-width: 2px; animation-delay: 0.9s; }
+.ra-clock { font: 500 max(11px, 3.4cqw)/1 var(--bit); color: var(--gilt); }
+.ri-count { margin: -2px 0 4px; text-align: center; font: 600 11px/1.2 var(--text); letter-spacing: 0.22em; text-transform: uppercase; color: var(--gilt); }
+
+/* ── Your desk: the runes you hold, and what you claim ── */
+.ri-desk { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 0; margin: 12px 0 8px; padding: 18px 14px 16px; background: linear-gradient(180deg, var(--ink-2), var(--ink)); }
+.ri-desk .kicker { text-align: center; }
+.rd-col { display: grid; justify-items: center; align-content: start; gap: 10px; min-width: 0; padding: 0 8px; }
+.rd-col + .rd-col { border-left: 1px solid color-mix(in srgb, var(--gilt-2) 55%, transparent); }
+.rd-cards { display: flex; gap: 8px; justify-content: center; }
+.rd-cards .rune, .ri-blank { font-size: 8.2px; }
+.ri-blank { display: grid; place-items: center; width: 6.2em; aspect-ratio: 11 / 18; border: 1px dashed var(--gilt-2); background: color-mix(in srgb, var(--ink-3) 50%, transparent); }
+.ri-blank b { font: 600 22px/1 var(--black); color: var(--ash-2); }
+.rd-col .btn { width: 100%; min-height: 38px; padding: 0 10px; letter-spacing: 0.16em; }
+.rd-note { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--iron) 80%, transparent); font: italic 400 13px/1.25 var(--text); color: var(--blood-ink); text-align: center; }
+.rd-note .emblem { flex: none; width: 18px; height: 18px; }
+.ri-desk.editing { grid-template-columns: minmax(0, 1fr); justify-items: stretch; gap: 8px; }
+.ri-desk .rc-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+.ri-desk .rc-btns .btn { min-height: 40px; padding: 0 16px; letter-spacing: 0.16em; }
+
+/* ── Laying a stone ── */
+.ri-ledge { display: grid; justify-items: center; gap: 8px; margin: 10px 0 2px; }
+.ledge-cards { display: flex; gap: 8px; }
+.ledge-cards .rune { font-size: 8.2px; }
+.ri-opts { display: flex; justify-content: center; gap: 22px; margin: 18px 0 6px; }
+.ri-opt { display: grid; justify-items: center; align-content: start; gap: 10px; width: 7.2em; font-size: 13px; }
+.ri-opt .rune { font-size: 13px; }
+.ri-opt small { max-width: 100%; font: italic 400 13px/1.2 var(--text); color: var(--ash); text-align: center; }
+.ri-opt.wanted small { color: var(--gilt-hi); }
+/* the corruption: a rubric panel, the whole suit in one row once opened */
+.ri-corrupt { margin: 14px 0 6px; border: 1px solid var(--blood); border-image: var(--frame-blood) 32 / 26px stretch; background: linear-gradient(180deg, color-mix(in srgb, var(--blood) 16%, var(--ink-2)), var(--ink)); }
+.ri-ctoggle { display: grid; grid-template-columns: 34px minmax(0, 1fr) 12px; align-items: center; gap: 12px; width: 100%; padding: 16px 18px; border: 0; background: none; color: var(--bone); text-align: left; cursor: pointer; font: inherit; }
+.ri-cem { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--blood-ink); transform: rotate(45deg); }
+.ri-cem .emblem { width: 22px; height: 22px; color: var(--blood-ink); --paper: var(--ink-2); transform: rotate(-45deg); }
+.ri-ctx { display: grid; gap: 3px; min-width: 0; }
+.ri-ctx b { font: 600 19px/1.05 var(--black); color: var(--bone); padding-bottom: 0.05em; }
+.ri-ctx small { font: italic 400 13px/1.25 var(--text); color: var(--bone-2); }
+.ri-chev { width: 9px; height: 9px; border-right: 1.5px solid var(--blood-ink); border-bottom: 1.5px solid var(--blood-ink); transform: rotate(45deg); transition: transform var(--t-ui) var(--ease); }
+.ri-corrupt.open .ri-chev { transform: rotate(225deg); }
+.ri-corrupt .ri-grid { padding: 6px 16px 18px; }
+.ri-corrupt .rune.is-chosen { box-shadow: 0 0 0 2px var(--blood-ink), 0 0 2em color-mix(in srgb, var(--blood) 70%, transparent), 0 1.8em 3em -1.4em #000; }
 .btn.ri-corrupting { background: var(--blood); border-color: var(--blood-ink); color: var(--on-blood); }
 .btn.ri-late { animation: ri-late-in var(--t-slow) var(--ease) both 2.4s; }
 @keyframes ri-late-in { from { opacity: 0; } }
-/* The table of hands. */
-.ri-hands { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; gap: 5px; }
-.ri-hands li { animation: h-turn-row var(--t-card) var(--ease) both; animation-delay: calc(var(--i) * var(--t-stagger)); }
-.rh-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 5px 10px; border: 1px solid var(--iron); border-radius: 6px; background: var(--ink-2); color: var(--bone); font: inherit; text-align: left; }
-.rh-row > b { font: 600 14px/1.2 var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rh-row > b small { font: italic 400 12px var(--text); color: var(--ash); }
-.rh-claim { display: inline-flex; gap: 3px; }
-.rh-claim em { font: italic 400 12px/1 var(--text); color: var(--ash); }
-.rh-cond .emblem { width: 20px; height: 20px; color: var(--accent); --paper: var(--ink-2); }
-.ri-hist { display: inline-flex; gap: 2px; }
-.ri-hist i { width: 5px; height: 14px; border-radius: 2px; background: var(--gilt); }
-.ri-hist i.bad { background: var(--blood-ink); transform: skewX(-14deg); }
-.ri-hands.pickable .rh-row { cursor: pointer; transition: border-color var(--t-ui), box-shadow var(--t-ui), background var(--t-ui); }
-.ri-hands.pickable .rh-row.on { border-color: var(--gilt); background: color-mix(in srgb, var(--gilt) 10%, var(--ink-2)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gilt) 25%, transparent), 0 0 18px color-mix(in srgb, var(--gilt) 18%, transparent); }
-.ri-hands.pickable .rh-row.on .k-disc { box-shadow: 0 0 0 2px var(--gilt), 0 0 10px var(--gilt); }
-.ri-hands li.chosen .rh-row { border-color: var(--gilt-2); }
-/* The three. */
-.ri-trio { list-style: none; margin: 0 0 10px; padding: 0; display: flex; justify-content: center; gap: 18px; }
-.ri-trio li { display: grid; justify-items: center; gap: 4px; max-width: 90px; animation: ri-rise var(--t-card) var(--spring) both; animation-delay: calc(var(--i) * var(--t-stagger)); }
-.ri-trio .k-disc { width: 46px; height: 46px; border-color: var(--gilt); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gilt) 18%, transparent), 0 0 18px color-mix(in srgb, var(--gilt) 40%, transparent); }
-.ri-trio b { font: 600 13px/1.2 var(--text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@keyframes ri-rise { from { opacity: 0; transform: translateY(10px) scale(0.85); } }
-/* The record. */
-.ri-record { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 5px; }
-.ri-record li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; grid-template-areas: 'n trio res' 'n stones stones'; align-items: center; gap: 4px 8px; padding: 6px 10px; border: 1px solid var(--iron); border-left: 3px solid var(--gilt); border-radius: 5px; background: var(--ink-2); }
-.ri-record li.broken { border-left-color: var(--blood-ink); }
-.rl-n { grid-area: n; font: 400 20px/1 var(--black); color: var(--bone-2); text-align: center; }
-.rl-trio { grid-area: trio; display: flex; flex-wrap: wrap; gap: 3px 10px; min-width: 0; }
-.rl-who { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
-.rl-who small { font: 600 12.5px/1.2 var(--text); color: var(--bone); }
-.rl-stones { grid-area: stones; display: inline-flex; gap: 4px; }
-.rl-stones i.bad .ri-chip { box-shadow: 0 0 0 1.5px var(--blood-ink); }
-.rl-res { grid-area: res; font: 600 10.5px/1 var(--text); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gilt); }
+
+/* ── The allegiance (the shared role card) and the Cultist's power ── */
+.ri-stage { margin: 6px auto 4px; }
+.ri-stage .face.front.tarot .arc-fac { max-width: 24ch; line-height: 1.45; }
+.ri-power { display: flex; align-items: center; gap: 12px; max-width: 340px; margin: 12px auto 4px; padding: 14px 18px; border: 1px solid var(--blood); border-image: var(--frame-blood) 32 / 24px stretch; font: italic 400 14px/1.3 var(--text); color: var(--bone-2); }
+.ri-power .emblem { flex: none; width: 26px; height: 26px; color: var(--blood-ink); }
+
+/* ── The record: a ruled register ── */
+.ri-record { list-style: none; margin: 0; padding: 0; display: grid; }
+.ri-record li { display: grid; grid-template-columns: 30px auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid color-mix(in srgb, var(--iron) 80%, transparent); }
+.ri-record li:first-child { border-top: 1px solid color-mix(in srgb, var(--gilt-2) 60%, transparent); }
+.rl-n { font: 600 20px/1 var(--black); color: var(--rubric-hi, var(--blood-ink)); text-align: center; }
+.rl-stones { display: flex; gap: 4px; }
+.rl-stones .rune { font-size: 4.2px; }
+.rl-trio { display: flex; flex-wrap: wrap; gap: 2px 10px; font: 400 14px/1.25 var(--text); color: var(--bone-2); min-width: 0; }
+.rl-trio em { color: var(--ash); }
+.rl-res { font: 600 10px/1 var(--text); letter-spacing: 0.2em; text-transform: uppercase; color: var(--gilt); }
 .ri-record li.broken .rl-res { color: var(--blood-ink); }
-/* The allegiance card, behind its cover. */
-.ri-role { position: relative; display: grid; width: min(300px, 86vw); min-height: 360px; margin: 8px auto 10px; padding: 0; border: 1px solid var(--iron); border-radius: 14px; background: var(--ink-2); color: var(--bone); font: inherit; cursor: pointer; perspective: 900px; }
-.rl-back, .rl-face { grid-area: 1 / 1; display: grid; justify-items: center; align-content: center; gap: 10px; padding: 22px 20px; border-radius: 13px; backface-visibility: hidden; transition: transform var(--t-turn) var(--ease); }
-.rl-back { background: radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 55%), repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--accent) 8%, transparent) 0 6deg, transparent 6deg 30deg), var(--ink-3); }
-.rl-back .emblem { width: 92px; height: 92px; color: var(--accent); --paper: var(--ink-3); animation: ri-breathe 3.2s var(--ease) infinite alternate; }
-.rl-back small { font: 600 11px/1 var(--text); letter-spacing: 0.22em; text-transform: uppercase; color: var(--bone-2); }
-@keyframes ri-breathe { to { filter: drop-shadow(0 0 14px var(--accent)); } }
-.rl-face { transform: rotateY(180deg); text-align: center; }
-.ri-role.open .rl-back { transform: rotateY(-180deg); visibility: hidden; transition: transform var(--t-turn) var(--ease), visibility 0s linear var(--t-turn); }
-.ri-role.open .rl-back .emblem { animation: none; }
-.ri-role:not(.open) .rl-face { visibility: hidden; transition: transform var(--t-turn) var(--ease), visibility 0s linear var(--t-turn); }
-.ri-role.open .rl-face { transform: none; }
-.rl-face h2 { margin: 0; font: 400 40px/1 var(--black); }
-.rl-face p { margin: 0; font: 400 15px/1.4 var(--text); color: var(--bone-2); }
-.rl-emb .emblem { width: 84px; height: 84px; --paper: var(--ink-2); }
-.ri-role.living { border-color: var(--gilt-2); }
-.ri-role.living.open { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gilt) 15%, transparent), 0 0 40px color-mix(in srgb, var(--gilt) 18%, transparent); }
-.ri-role.living .rl-emb .emblem, .ri-role.living h2 { color: var(--gilt-hi); }
-.ri-role.cult.open { border-color: var(--blood-ink); background: radial-gradient(ellipse at 50% 20%, var(--blood-wash), transparent 70%), var(--ink-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blood) 22%, transparent), 0 0 40px color-mix(in srgb, var(--blood) 30%, transparent); }
-.ri-role.cult .rl-emb .emblem, .ri-role.cult h2 { color: var(--blood-ink); }
-.rl-mates { font-style: italic; color: var(--bone) !important; }
-.rl-power { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; background: var(--blood-wash); font-size: 13px !important; text-align: left; }
-.rl-power .emblem { width: 26px; height: 26px; color: var(--blood-ink); --paper: var(--ink-2); flex: none; }
-/* Lobby: the sides, the runes. */
-.ri-sides { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 6px 0; }
-.rs-side { display: grid; justify-items: center; gap: 2px; padding: 8px 16px; border: 1px solid var(--iron); border-radius: 8px; background: var(--ink-2); }
-.rs-side .emblem { width: 34px; height: 34px; --paper: var(--ink-2); }
-.rs-side b { font: 400 28px/1 var(--black); }
-.rs-side small { font: 600 10px/1 var(--text); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ash); }
-.rs-side.living .emblem, .rs-side.living b { color: var(--gilt-hi); }
-.rs-side.cult .emblem, .rs-side.cult b { color: var(--blood-ink); }
-.rs-vs { font: italic 400 14px/1 var(--text); color: var(--ash); }
-.ri-runes { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
-/* End: the Cultists unmasked. */
-.ri-unmask ul { list-style: none; margin: 6px 0 10px; padding: 0; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
-.ri-unmask li { display: grid; justify-items: center; gap: 4px; text-align: center; animation: ri-rise var(--t-card) var(--spring) both; animation-delay: calc(0.3s + var(--i) * var(--t-stagger)); }
-.ri-unmask .k-disc { width: 56px; height: 56px; border-color: var(--blood-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blood) 25%, transparent), 0 0 22px color-mix(in srgb, var(--blood) 35%, transparent); }
-.ri-unmask b { font: 400 22px/1 var(--black); color: var(--blood-ink); }
-.ri-unmask small { font: italic 400 12.5px/1.25 var(--text); color: var(--bone-2); }
-section > .ri-track, .verdict ~ .ri-track { justify-content: center; margin: 4px 0 10px; }
-/* Scenes: the recipe rises; the stones turn together. */
-.ri-mart .ri-mring { display: block; width: 120px; height: 120px; margin: 0 auto; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 30%, transparent), inset 0 0 30px color-mix(in srgb, var(--accent) 20%, transparent); animation: ri-ring 4s linear infinite; background: repeating-conic-gradient(color-mix(in srgb, var(--accent) 25%, transparent) 0 4deg, transparent 4deg 30deg); }
-@keyframes ri-ring { to { transform: rotate(360deg); } }
-.ri-mrecipe { display: flex; justify-content: center; gap: 16px; margin: 14px 0 8px; }
-.ri-mrecipe .ri-stone { font-size: 24px; }
-.ri-stone.m-in { animation: ri-rise var(--t-card) var(--spring) both; animation-delay: calc(0.9s + var(--i) * 0.28s); }
-.ri-mstones { display: flex; justify-content: center; gap: 18px; margin: 18px 0 10px; }
-.ri-mslot { position: relative; display: grid; place-items: center; width: 96px; height: 108px; border-radius: 48% 48% 42% 42% / 40% 40% 54% 54%; background: radial-gradient(ellipse at 50% 30%, var(--ink), var(--ink-3)); box-shadow: inset 0 3px 10px var(--ink), inset 0 0 0 1px var(--iron); }
-.ri-mdrop { display: grid; animation: ri-mdrop 0.5s var(--ease-in) both; animation-delay: calc(0.45s + var(--i) * 0.32s); }
-.ri-mslot .ri-stone { font-size: 23px; animation: ri-mturn 0.9s var(--ease) both 2.2s; }
-.ri-mslot .ri-crack { animation-delay: 2.9s; }
-.ri-mstones.held .ri-mslot .ri-stone { animation: ri-mturn 0.9s var(--ease) both, ri-mglow 1.6s var(--ease) both; animation-delay: 2.2s, 3s; }
-.ri-mstones.broken .ri-mslot.bad .ri-stone { animation: ri-mturn 0.9s var(--ease) both, ri-mdim 1s var(--ease) both; animation-delay: 2.2s, 2.9s; }
-@keyframes ri-mdrop { from { transform: translateY(-120px) scale(1.2); opacity: 0; } 80% { transform: translateY(3px); opacity: 1; } to { transform: none; opacity: 1; } }
-@keyframes ri-mturn { 0% { transform: perspective(500px) rotateY(180deg); filter: brightness(0.15) saturate(0); } 50% { transform: perspective(500px) rotateY(90deg); filter: brightness(0.4) saturate(0); } 100% { transform: none; filter: none; } }
-@keyframes ri-mglow { 60% { box-shadow: 0 0 0 3px var(--gilt), 0 0 40px var(--gilt-hi); } 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--gilt) 60%, transparent), 0 0 22px color-mix(in srgb, var(--gilt) 40%, transparent); } }
-@keyframes ri-mdim { to { filter: saturate(0.3) brightness(0.6); } }
-.ri-mverdict { animation: ri-late-in 0.6s var(--ease) both 3s; }
+
+/* ── Lobby: the two sides as cards, the suit in one row ── */
+.ri-sides { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 12px 0 8px; }
+.ri-sidec { display: grid; justify-items: center; gap: 8px; }
+.ri-sidec > b { font: 600 20px/1 var(--black); color: var(--bone); }
+.ri-side { font-size: 11px; }
+.rs-vs { font: italic 400 15px/1 var(--text); color: var(--ash); }
+.ri-runes { max-width: 340px; margin: 12px auto 6px; }
+
+/* ── The end: the Cultists unmasked ── */
+.ri-unmask { list-style: none; margin: 10px 0 6px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+.ri-unmask li { display: grid; justify-items: center; gap: 8px; max-width: 150px; text-align: center; animation: tarot-turn var(--t-card) var(--ease) both; animation-delay: calc(0.3s + var(--i) * 0.25s); }
+.ri-cultcard { font-size: 12px; }
+.ri-unmask small { font: italic 400 13px/1.25 var(--text); color: var(--ash); }
+
+/* ── Scenes ── */
+.ri-mdeal { display: flex; justify-content: center; gap: 14px; margin: 16px 0 10px; }
+.ri-mdeal .rune { font-size: 12px; animation: tarot-deal var(--t-card) var(--ease) both; animation-delay: calc(0.8s + var(--i) * 0.3s); }
+.ri-mflip { display: flex; justify-content: center; gap: 14px; margin: 18px 0 12px; }
+.ri-flip { position: relative; display: grid; }
+.ri-flip > .tarot { grid-area: 1 / 1; font-size: 12px; }
+.ri-flip .rf-back { animation: tarot-deal var(--t-card) var(--ease) both, ri-unturn var(--t-turn) var(--ease-in) forwards; animation-delay: calc(0.3s + var(--i) * 0.25s), calc(2.1s + var(--i) * 0.18s); }
+.ri-flip .rf-face { animation: ri-turn var(--t-turn) var(--ease) both; animation-delay: calc(2.1s + var(--t-turn) + var(--i) * 0.18s); }
+@keyframes ri-unturn { to { transform: perspective(600px) rotateY(90deg); opacity: 0; } }
+@keyframes ri-turn { from { transform: perspective(600px) rotateY(-90deg); opacity: 0; } }
+.ri-mflip.held .rf-face { box-shadow: 0 0 0 2px var(--gilt-hi), 0 0 2.6em color-mix(in srgb, var(--gilt) 60%, transparent); }
+.ri-mflip .ri-flip.bad .rf-face { animation: ri-turn var(--t-turn) var(--ease) both, ri-strike 0.6s var(--ease) both; animation-delay: calc(2.1s + var(--t-turn) + var(--i) * 0.18s), 3.3s; }
+@keyframes ri-strike { to { filter: grayscale(0.85) brightness(0.42) sepia(0.5); box-shadow: 0 0 0 2px var(--blood-ink), 0 0 2.4em color-mix(in srgb, var(--blood) 70%, transparent); } }
+.ri-flip .ra-crack { animation-delay: 3.4s; }
+.ri-mflip.broken { animation: h-shake 0.6s var(--ease) both 3.35s; }
+.ri-mverdict { animation: ri-late-in 0.6s var(--ease) both 3.4s; }
 .ri-mverdict.held { color: var(--gilt-hi); }
 .ri-mverdict.broken { color: var(--blood-ink); }
-.ri-mtrack { display: flex; justify-content: center; margin-top: 10px; animation: ri-late-in 0.6s var(--ease) both 3.4s; }
-.ri-mstones.broken { animation: h-shake 0.6s var(--ease) both 2.95s; }
+.ri-mtrack { display: flex; justify-content: center; margin-top: 10px; animation: ri-late-in 0.6s var(--ease) both 3.8s; }
 
-/* TV · The Ritual: the chapel. Candles held against seals broken at the top; the round altar in the middle with the
-   recipe's three sockets and every rune carved around its rim; the chosen three over it (or the Conductor); the
-   table of hands along the bottom: every claim, and the rites each seat was part of. */
-.tvx .ri-chapel { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: calc(var(--tvu) * 12); width: 100%; height: 100%; }
-.tvx .ri-track.tv { justify-content: center; gap: calc(var(--tvu) * 40); }
-.tvx .ri-track.tv .ri-candle { width: calc(var(--tvu) * 24); height: calc(var(--tvu) * 52); }
-.tvx .ri-track.tv .ri-seal { width: calc(var(--tvu) * 44); height: calc(var(--tvu) * 44); }
-.tvx .ri-track.tv .rt-side { gap: calc(var(--tvu) * 8); }
-.tvx .ri-track.tv .rt-side small { font-size: var(--fs-label); margin: 0 calc(var(--tvu) * 10); }
-.tvx .ri-altar { position: relative; display: grid; grid-template-rows: calc(var(--tvu) * 112) minmax(0, 1fr); gap: calc(var(--tvu) * 10); justify-items: center; align-items: center; min-height: 0; }
-.tvx .ra-trio { list-style: none; margin: 0; padding: 0; display: flex; gap: calc(var(--tvu) * 48); align-self: end; }
-.tvx .ra-trio li { display: grid; justify-items: center; gap: calc(var(--tvu) * 6); animation: ri-rise var(--t-card) var(--spring) both; animation-delay: calc(var(--i) * var(--t-stagger)); }
-.tvx .ra-trio .k-disc { width: calc(var(--tvu) * 68); height: calc(var(--tvu) * 68); border: 2px solid var(--gilt); box-shadow: 0 0 0 calc(var(--tvu) * 5) color-mix(in srgb, var(--gilt) 16%, transparent), 0 0 calc(var(--tvu) * 34) color-mix(in srgb, var(--gilt) 45%, transparent); }
-.tvx .ra-trio b { font: 600 var(--fs-small)/1.1 var(--text); color: var(--bone); max-width: calc(var(--tvu) * 180); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tvx .ra-cond { display: flex; align-items: center; gap: calc(var(--tvu) * 14); align-self: end; padding: calc(var(--tvu) * 10) calc(var(--tvu) * 22) calc(var(--tvu) * 10) calc(var(--tvu) * 10); border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--iron)); border-radius: calc(var(--tvu) * 60); background: var(--ink-2); animation: ri-rise var(--t-card) var(--spring) both; }
-.tvx .ra-cond .k-disc { width: calc(var(--tvu) * 64); height: calc(var(--tvu) * 64); border: 2px solid var(--accent); box-shadow: 0 0 calc(var(--tvu) * 24) color-mix(in srgb, var(--accent) 40%, transparent); }
-.tvx .ra-cond span { display: grid; gap: calc(var(--tvu) * 4); }
-.tvx .ra-cond small { font: 600 var(--fs-label)/1 var(--text); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
-.tvx .ra-cond b { font: 400 var(--fs-h3)/1 var(--black); color: var(--bone); }
-.tvx .ra-slab { position: relative; display: grid; place-items: center; width: calc(var(--tvu) * 336); height: calc(var(--tvu) * 336); aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, transparent 52%, color-mix(in srgb, var(--accent) 10%, transparent) 53%, transparent 56%), radial-gradient(circle at 40% 30%, var(--stone-hi), transparent 60%), radial-gradient(circle, var(--stone), var(--ink-3) 72%);
-  box-shadow: inset 0 0 0 2px var(--iron), inset 0 -12px calc(var(--tvu) * 30) var(--ink), 0 calc(var(--tvu) * 24) calc(var(--tvu) * 50) calc(var(--tvu) * -20) var(--ink), 0 0 calc(var(--tvu) * 80) color-mix(in srgb, var(--accent) 12%, transparent); }
-.tvx .ra-ring { position: absolute; inset: 0; animation: ri-ring 90s linear infinite; }
-.tvx .ra-rune { position: absolute; left: 50%; top: 50%; width: calc(var(--tvu) * 40); height: calc(var(--tvu) * 40); margin: calc(var(--tvu) * -20) 0 0 calc(var(--tvu) * -20); transform: rotate(var(--a)) translateY(calc(var(--tvu) * -142)); }
-.tvx .ra-rune .emblem { width: 100%; height: 100%; color: var(--rn); --paper: var(--stone); opacity: 0.55; filter: drop-shadow(0 0 calc(var(--tvu) * 6) color-mix(in srgb, var(--rn) 50%, transparent)); }
-.tvx .ri-sockets.tv { gap: calc(var(--tvu) * 16); }
-.tvx .ri-sockets.tv .ri-socket { width: calc(var(--tvu) * 88); height: calc(var(--tvu) * 100); }
-.tvx .ri-sockets.tv .ri-socket .rk-etch .emblem { width: calc(var(--tvu) * 46); height: calc(var(--tvu) * 46); }
-.tvx .ri-sockets.tv .ri-socket small { font-size: var(--fs-label); }
-.tvx .ri-sockets.tv .ri-socket > .ri-stone { font-size: calc(var(--tvu) * 22); }
-.tvx .ri-sockets.tv .ri-stone small { font-size: calc(var(--tvu) * 12); }
-.tvx .ri-altar.held .ra-slab { box-shadow: inset 0 0 0 2px var(--gilt-2), inset 0 -12px calc(var(--tvu) * 30) var(--ink), 0 0 calc(var(--tvu) * 90) color-mix(in srgb, var(--gilt) 35%, transparent); animation: ri-slab-glow 2.4s var(--ease) both 0.6s; }
-.tvx .ri-altar.broken .ra-slab { box-shadow: inset 0 0 0 2px var(--blood-ink), inset 0 -12px calc(var(--tvu) * 30) var(--ink), 0 0 calc(var(--tvu) * 70) color-mix(in srgb, var(--blood) 30%, transparent); animation: h-shake 0.6s var(--ease) both 0.5s; }
-.tvx .ri-altar.broken .ra-ring { animation-play-state: paused; filter: saturate(0.2); }
-@keyframes ri-slab-glow { from { filter: brightness(0.7); } 40% { filter: brightness(1.25); } to { filter: none; } }
-/* The table of hands, along the bottom. */
-.tvx .ri-hands { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: calc(var(--tvu) * 8); margin: 0; }
-.tvx .ri-hands .rh-row { position: relative; grid-template-columns: 1fr; justify-items: center; gap: calc(var(--tvu) * 5); min-height: 0; padding: calc(var(--tvu) * 8) calc(var(--tvu) * 6); text-align: center; border-radius: calc(var(--tvu) * 10); }
-.tvx .ri-hands .rh-row > .k-disc { width: calc(var(--tvu) * 46); height: calc(var(--tvu) * 46); }
-.tvx .ri-hands .rh-row > b { font-size: var(--fs-small); max-width: 100%; }
-.tvx .ri-hands .rh-claim { min-height: calc(var(--tvu) * 30); gap: calc(var(--tvu) * 4); }
-.tvx .ri-hands .rh-claim em { font-size: var(--fs-label); line-height: calc(var(--tvu) * 30); }
-.tvx .ri-hands .ri-chip { width: calc(var(--tvu) * 30); height: calc(var(--tvu) * 30); }
-.tvx .ri-hands .ri-chip .emblem { width: calc(var(--tvu) * 22); height: calc(var(--tvu) * 22); }
-.tvx .ri-hands .ri-hist { min-height: calc(var(--tvu) * 16); gap: calc(var(--tvu) * 3); }
-.tvx .ri-hands .ri-hist i { width: calc(var(--tvu) * 7); height: calc(var(--tvu) * 16); }
-.tvx .ri-hands .rh-cond { position: absolute; top: calc(var(--tvu) * 6); right: calc(var(--tvu) * 6); }
-.tvx .ri-hands .rh-cond .emblem { width: calc(var(--tvu) * 26); height: calc(var(--tvu) * 26); }
-.tvx .ri-hands li.chosen .rh-row { border-color: var(--gilt); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gilt) 22%, transparent), 0 0 calc(var(--tvu) * 24) color-mix(in srgb, var(--gilt) 20%, transparent); }
-/* The ledger: the record of rites. */
-.tvx .ri-record { gap: calc(var(--tvu) * 8); }
-.tvx .ri-record li { grid-template-columns: calc(var(--tvu) * 38) minmax(0, 1fr) auto; padding: calc(var(--tvu) * 8) calc(var(--tvu) * 12); }
-.tvx .rl-n { font-size: calc(var(--tvu) * 30); }
-.tvx .rl-who small { font-size: var(--fs-label); }
-.tvx .rl-res { font-size: var(--fs-label); }
-.tvx .rl-stones .ri-chip { width: calc(var(--tvu) * 26); height: calc(var(--tvu) * 26); }
-.tvx .rl-stones .ri-chip .emblem { width: calc(var(--tvu) * 19); height: calc(var(--tvu) * 19); }
-.tvx .ri-how { margin: 0; font: italic 400 var(--fs-small)/1.35 var(--text); color: var(--bone-2); }
-/* The end: the candles or the seals, the Cultists, the whole record with every stone's hand. */
-.tvx .ri-tvend { display: grid; align-content: center; justify-items: center; gap: calc(var(--tvu) * 22); width: 100%; max-width: calc(var(--tvu) * 900); }
-.tvx .ri-tvend > section { width: 100%; }
-.tvx .ri-unmask.tv { list-style: none; margin: 0; padding: 0; display: flex; gap: calc(var(--tvu) * 40); }
-.tvx .ri-unmask.tv li { display: grid; justify-items: center; gap: calc(var(--tvu) * 6); animation: ri-rise var(--t-card) var(--spring) both; animation-delay: calc(0.4s + var(--i) * var(--t-stagger)); }
-.tvx .ri-unmask.tv .k-disc { width: calc(var(--tvu) * 96); height: calc(var(--tvu) * 96); border: 2px solid var(--blood-ink); box-shadow: 0 0 0 calc(var(--tvu) * 6) color-mix(in srgb, var(--blood) 22%, transparent), 0 0 calc(var(--tvu) * 40) color-mix(in srgb, var(--blood) 40%, transparent); }
-.tvx .ri-unmask.tv b { font: 400 var(--fs-h3)/1 var(--black); color: var(--blood-ink); }
-.tvx .ri-unmask.tv small { font: 600 var(--fs-label)/1 var(--text); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ash); }
-/* Scenes on the TV: the stones and recipe at the size of a room. */
-.is-board .ri-mrecipe .ri-stone { font-size: calc(var(--tvu) * 38); }
-.is-board .ri-mrecipe { gap: calc(var(--tvu) * 36); margin: calc(var(--tvu) * 16) 0 calc(var(--tvu) * 8); }
-.is-board .ri-mstones { gap: calc(var(--tvu) * 40); margin: calc(var(--tvu) * 30) 0 calc(var(--tvu) * 20); }
-.is-board .ri-mslot { width: calc(var(--tvu) * 190); height: calc(var(--tvu) * 214); }
-.is-board .ri-mslot .ri-stone { font-size: calc(var(--tvu) * 44); }
-.is-board .ri-mart .ri-mring { width: calc(var(--tvu) * 112); height: calc(var(--tvu) * 112); }
-.is-board .ri-mtrack .ri-candle, .is-board .ri-mart ~ .ri-track .ri-candle { width: calc(var(--tvu) * 22); height: calc(var(--tvu) * 46); }
-.is-board .ri-mtrack .ri-seal, .is-board .ri-mart ~ .ri-track .ri-seal { width: calc(var(--tvu) * 40); height: calc(var(--tvu) * 40); }
-.is-board .ri-mtrack .rt-side small, .is-board .ri-mart ~ .ri-track .rt-side small { font-size: var(--fs-label); }
-/* While a stone is still face down (until it goes edge-on), its back covers the sigil: no mirrored rune. */
-.ri-mslot .ri-stone::after, .ri-socket > .ri-stone.turned::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; background: radial-gradient(ellipse at 35% 22%, var(--stone-hi), transparent 62%), var(--ink-3); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); pointer-events: none; }
-.ri-mslot .ri-stone::after { animation: ri-back 0.9s step-end both 2.2s; }
-.ri-socket > .ri-stone.turned::after { animation: ri-back var(--t-turn) step-end both; animation-delay: calc(var(--i) * 0.12s); }
-@keyframes ri-back { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 0; } }
+/* ═══ TV · The Ritual: the track over the chapel; the ledger keeps the record ═══ */
+.tvx .ri-chapel { display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; align-items: center; gap: calc(var(--tvu) * 10); width: 100%; height: 100%; min-height: 0; }
+.tvx .ri-chapel > .ring-wrap { display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; }
+body.is-board .tvx .ri-chapel .ring { width: min(100%, calc(var(--tvu) * 640), calc(100cqh - var(--tvu) * 100)); }
+.tvx .ri-chapel .tok-name { font-size: calc(var(--tvu) * 17); }
+.tvx .ri-track.big .discs .md { width: calc(var(--tvu) * 54); height: calc(var(--tvu) * 54); font-size: calc(var(--tvu) * 19); }
+.tvx .ri-track.big .discs .md + .md { margin-left: calc(var(--tvu) * 22); }
+.tvx .ri-track.big .discs .md + .md::before { width: calc(var(--tvu) * 22); }
+.tvx .ri-track.big .mscore { gap: calc(var(--tvu) * 18); }
+.tvx .ri-track.big .mscore > span { font-size: calc(var(--tvu) * 40); gap: calc(var(--tvu) * 8); }
+.tvx .ri-track.big .mscore > span .glyph { font-size: calc(var(--tvu) * 28); }
+.tvx .ri-track.big .mscore small { font-size: calc(var(--tvu) * 24); }
+.tvx .ri-hist { gap: calc(var(--tvu) * 6); margin-top: calc(var(--tvu) * 5); min-height: calc(var(--tvu) * 10); }
+.tvx .ri-hist i { width: calc(var(--tvu) * 10); height: calc(var(--tvu) * 10); }
+.tvx .riring .bead { width: calc(var(--tvu) * 30); height: calc(var(--tvu) * 30); margin-left: calc(var(--tvu) * -15); }
+.tvx .riring .bead svg { inset: calc(var(--tvu) * 6); width: calc(var(--tvu) * 18); height: calc(var(--tvu) * 18); }
+.tvx .ra-k { font-size: calc(var(--tvu) * 15); }
+.tvx .ra-stamp { font-size: calc(var(--tvu) * 24); }
+.tvx .ri-record li { grid-template-columns: calc(var(--tvu) * 34) auto minmax(0, 1fr) auto; gap: calc(var(--tvu) * 12); padding: calc(var(--tvu) * 9) 0; }
+.tvx .rl-n { font-size: calc(var(--tvu) * 26); }
+.tvx .rl-stones { gap: calc(var(--tvu) * 5); }
+.tvx .rl-stones .rune { font-size: calc(var(--tvu) * 5.4); }
+.tvx .rl-trio { font-size: calc(var(--tvu) * 19); gap: calc(var(--tvu) * 2) calc(var(--tvu) * 12); }
+.tvx .rl-res { font-size: calc(var(--tvu) * 13); }
+.tvx .ri-how { margin: 0; font: italic 400 calc(var(--tvu) * 21)/1.35 var(--text); color: var(--bone-2); }
+.tvx .ri-tvend { display: grid; align-content: center; justify-items: center; gap: calc(var(--tvu) * 40); width: 100%; height: 100%; }
+.tvx .ri-tvend .ri-unmask { gap: calc(var(--tvu) * 60); margin: 0; }
+.tvx .ri-tvend .ri-unmask li { max-width: calc(var(--tvu) * 300); gap: calc(var(--tvu) * 12); }
+.tvx .ri-tvend .ri-cultcard { font-size: calc(var(--tvu) * 26); }
+.tvx .ri-tvend .ri-unmask small { font-size: calc(var(--tvu) * 20); }
+/* Scenes on the TV: cards at the size of a room. */
+.is-board .ri-mdeal, .is-board .ri-mflip { gap: calc(var(--tvu) * 34); margin: calc(var(--tvu) * 22) 0 calc(var(--tvu) * 14); }
+.is-board .ri-mdeal .rune, .is-board .ri-flip > .tarot { font-size: calc(var(--tvu) * 24); }
+.is-board .ri-mtrack .ri-track .discs .md, .is-board .ri-mdeal ~ .ri-track .discs .md { width: calc(var(--tvu) * 48); height: calc(var(--tvu) * 48); font-size: calc(var(--tvu) * 17); }

@@ -1,91 +1,141 @@
 // Dead Set: The Ritual — the client (phones, TV, scenes, lobby, end). See RITUAL.md.
 //
-// Runes are carved stones, each with its own sigil and a faint tint so a table can tell them apart at a glance.
-// Every rite the recipe is etched into three sockets on a round altar; the chosen three stand over it in gilt, lay
-// their stones face down, and the stones turn together: they glow when the recipe holds, and the wrong ones crack.
-// Held rites light candles, broken ones crack seals. The table of hands (what each player claims to hold, and the
-// rites they were part of) is the evidence everyone argues over; who laid which stone stays hidden until the end.
+// Drawn in the house style. Runes are arcana cards of their own suit: vellum, the ink nine-slice frame, a lancet
+// window in the rune's colour with its engraving inside, a Roman numeral and a blackletter name. The table is the
+// astrolabe: a medallion per seat, each with the two runes its player claims fanned at its shoulder and a lozenge
+// per rite they were part of (gilt held, oxblood broken); the Conductor's bell rides the turn bead round the rim.
+// The altar is the astrolabe's centre: the recipe's three cards, the stones laid face down over them, and the
+// stones as they turned. The score is the Missions track: a roundel per rite, gilt when held, oxblood when broken.
 
 import { tvFrame, nowCard, panel } from './tvframe.js';
 import { glyph } from './icons.js';
 import { emblem } from './emblems.js';
+import { cardArt } from './cards.js';
+import { avatarSvg } from './avatar.js';
+import { seatLayout, turnBead } from './layout.js';
 import { t, th, tp, tm, list, setNamer } from './i18n.js';
-import { esc, rawName, pname, disc, doNow, explainer, waiting } from './kit.js';
+import { esc, rawName, pname, doNow, explainer, waiting } from './kit.js';
 
 export const isRitualPhase = (ph) => typeof ph === 'string' && ph.startsWith('RI_');
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const rom = (n) => ROMAN[n] ?? String(n);
 
+const RUNES = ['SUN', 'MOON', 'KEY', 'ASH', 'VEIL', 'STAR'];
 const RUNE_EMB = { SUN: 'sun', MOON: 'moon', KEY: 'key', ASH: 'smoke', VEIL: 'veiled', STAR: 'star' };
 export const runeName = (r) => ({ SUN: t('Sun'), MOON: t('Moon'), KEY: t('Key'), ASH: t('Ash'), VEIL: t('Veil'), STAR: t('Star') }[r] ?? String(r));
 setNamer('runes', (v) => list((Array.isArray(v) ? v : [v]).map(runeName)));
 setNamer('rune', (v) => runeName(v));
 
 // ── Pieces ─────────────────────────────────────────────────────────────────
-/** A carved rune stone. `down` shows its back (a laid stone, still hidden). */
-export function stone(r, { cls = '', key = '', label = true, down = false, style = '' } = {}) {
-  if (down) return `<span class="ri-stone down ${cls}" ${key ? `data-key="${key}"` : ''} ${style ? `style="${style}"` : ''} aria-label="${esc(t('A stone, face down'))}"><i class="rs-sig" aria-hidden="true"></i></span>`;
-  return `<span class="ri-stone ${cls}" data-rune="${esc(r)}" ${key ? `data-key="${key}"` : ''} ${style ? `style="${style}"` : ''} role="img" aria-label="${esc(runeName(r))}">${emblem(RUNE_EMB[r] ?? 'star')}${label ? `<small>${esc(runeName(r))}</small>` : ''}</span>`;
+/** A card title that always fits its card: long names are condensed, never shrunk under the legibility floor. */
+const fitName = (name) => { const n = [...String(name)].length; return `<span class="nm fit ${n > 6 ? 'long' : ''}" style="--nl:${n}">${esc(name)}</span>`; };
+/**
+ * A rune: an arcana card of the rune's suit. Sizes: micro (a claim at a seat), thumb (emblem only), small, hand;
+ * `fluid` takes its size from the grid it sits in. `down` is the common lattice back (a laid stone, still hidden).
+ */
+export function rune(r, { size = 'small', down = false, cls = '', key = '', act = '', id = '', sel = false, style = '', label = '' } = {}) {
+  const tag = act ? 'button' : 'span';
+  const sz = size === 'micro' ? 'tarot--thumb rune--micro' : `tarot--${size === 'fluid' ? 'small rune--fluid' : size}`;
+  const attrs = `${act ? `type="button" data-act="${act}" data-id="${esc(id || r)}" aria-pressed="${!!sel}"` : 'role="img"'} ${key ? `data-key="${key}"` : ''} ${style ? `style="${style}"` : ''}`;
+  if (down || !r) return `<${tag} class="tarot back rune ${sz} ${cls}" ${attrs} aria-label="${esc(t('A stone, face down'))}"><span class="sig" aria-hidden="true">DS</span></${tag}>`;
+  const name = runeName(r);
+  const small = size === 'micro' || size === 'thumb';
+  return `<${tag} class="tarot rune ${sz} ${sel ? 'is-chosen' : ''} ${cls}" data-rune="${esc(r)}" ${attrs} aria-label="${esc(label || name)}">${small ? '' : `<span class="arc-num">${ROMAN[RUNES.indexOf(r) + 1] ?? ''}</span>`}${cardArt(RUNE_EMB[r] ?? 'star', { rays: !small })}${small ? '' : fitName(name)}</${tag}>`;
 }
-const chip = (r) => `<span class="ri-chip" data-rune="${esc(r)}" title="${esc(runeName(r))}">${emblem(RUNE_EMB[r] ?? 'star')}</span>`;
 
-/** The recipe, etched in three sockets; filled with stones when given (the turned stones, with the wrong ones). */
-function sockets(R, { stones = null, wrong = null, down = 0, key = 'risockets', cls = '' } = {}) {
-  return `<div class="ri-sockets ${cls}" data-key="${key}" role="list" aria-label="${esc(t('The recipe'))}">${R.recipe.map((r, i) => {
-    const s = stones?.[i];
-    const bad = wrong?.[i];
-    const inner = s ? stone(s, { cls: `turned ${bad ? 'wrong' : 'right'}`, style: `--i:${i}` }) : i < down ? stone(null, { down: true, cls: 'laid', style: `--i:${i}` }) : '';
-    return `<span class="ri-socket ${s ? 'full' : ''} ${bad ? 'bad' : ''}" role="listitem" data-rune="${esc(r)}"><span class="rk-etch" aria-hidden="true">${emblem(RUNE_EMB[r] ?? 'star')}</span><small>${esc(runeName(r))}</small>${inner}${bad ? '<i class="ri-crack" aria-hidden="true"></i>' : ''}</span>`;
-  }).join('')}</div>`;
-}
-
-const candleSvg = (lit) => `<svg class="ri-candle ${lit ? 'lit' : ''}" viewBox="0 0 24 48" aria-hidden="true"><path class="fl" d="M12 3c3 5 4 8 0 13-4-5-3-8 0-13z"/><rect class="wx" x="7" y="18" width="10" height="26" rx="2"/><path class="wk" d="M12 16v3"/></svg>`;
-const crackSvg = (on) => `<svg class="ri-seal ${on ? 'on' : ''}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M20 3l-3 9 5 5-6 6 4 6-3 8"/></svg>`;
-
-/** Held rites (three candles) against broken ones (two or three seals). */
-function riteTrack(R, { key = 'ritrack', tv = false } = {}) {
+/** The rites as Missions roundels: gilt held, oxblood broken, the current one lit, the rest to come. */
+function riteTrack(R, { big = false, key = 'ritrack', upTo = null, now = null } = {}) {
   const breaks = R.breaks ?? 3;
-  return `<div class="ri-track ${tv ? 'tv' : ''}" data-key="${key}">
-    <span class="rt-side held" role="img" aria-label="${esc(th('Held: {n} of {m}', { n: R.score.S, m: 3 }))}">${[0, 1, 2].map((i) => candleSvg(i < R.score.S)).join('')}<small>${esc(t('Held'))}</small></span>
-    <span class="rt-side broken" role="img" aria-label="${esc(th('Broken: {n} of {m}', { n: R.score.F, m: breaks }))}"><small>${esc(t('Broken'))}</small>${Array.from({ length: breaks }, (_, i) => crackSvg(i < R.score.F)).join('')}</span>
-  </div>`;
+  const total = 3 + breaks - 1;
+  const res = (R.results ?? []).filter((r) => upTo == null || r.rite <= upTo);
+  const S = res.filter((r) => r.success).length;
+  const F = res.length - S;
+  const cur = now ?? R.rite;
+  const discs = Array.from({ length: total }, (_, k) => {
+    const r = res.find((x) => x.rite === k + 1);
+    const state = r ? (r.success ? 'ok' : 'fail') : k + 1 === cur ? 'now' : '';
+    return `<li class="md ${state}" data-key="rmd-${k}-${state}" title="${esc(th('Rite {n}', { n: rom(k + 1) }))}"><span class="md-n">${rom(k + 1)}</span></li>`;
+  }).join('');
+  return `<section class="mtrack ri-track ${big ? 'big' : ''}" data-key="${key}">
+    <div class="mscore"><span class="rt-held" role="img" aria-label="${esc(th('Held: {n} of {m}', { n: S, m: 3 }))}">${glyph('candle')}<b>${S}</b><small>/3</small></span><ol class="discs">${discs}</ol><span class="rt-broke" role="img" aria-label="${esc(th('Broken: {n} of {m}', { n: F, m: breaks }))}"><b>${F}</b><small>/${breaks}</small>${glyph('crack')}</span></div></section>`;
 }
 
-/** What each player has been part of: a candle per held rite, a crack per broken one. */
+/** The rites a player was part of: a gilt lozenge per held rite, an oxblood one per broken. */
 function history(R, pid) {
   const rs = R.results.filter((r) => r.trio.includes(pid));
   if (!rs.length) return '';
-  return `<span class="ri-hist" aria-label="${esc(th('Held: {a} · broken: {b}', { a: rs.filter((r) => r.success).length, b: rs.filter((r) => !r.success).length }))}">${rs.map((r) => `<i class="${r.success ? 'ok' : 'bad'}"></i>`).join('')}</span>`;
+  return `<span class="ri-hist" data-key="rhist-${rs.length}" aria-label="${esc(th('Held: {a} · broken: {b}', { a: rs.filter((r) => r.success).length, b: rs.filter((r) => !r.success).length }))}">${rs.map((r) => `<i class="${r.success ? 'ok' : 'bad'}"></i>`).join('')}</span>`;
 }
 
-/** The table of hands: every seat, what they claim to hold, what they were part of. Selectable for the Conductor. */
-function hands(v, R, { sel = null, act = '', key = 'rihands', me = null } = {}) {
-  return `<ul class="ri-hands ${act ? 'pickable' : ''}" data-key="${key}">${R.order.map((pid, i) => {
-    const c = R.claims[pid];
-    const on = sel?.includes(pid);
-    const inner = `${disc(v, pid, 'sm')}<b>${pname(v, pid)}${pid === me ? ` <small>${esc(t('you'))}</small>` : ''}</b>
-      <span class="rh-claim">${c ? c.map(chip).join('') : `<em>${esc(t('no claim'))}</em>`}</span>${history(R, pid)}
-      ${pid === R.conductor ? `<span class="rh-cond" title="${esc(t('Conductor'))}">${emblem('bell')}</span>` : ''}`;
-    return act
-      ? `<li style="--i:${i}" data-key="${key}-${pid}"><button class="rh-row ${on ? 'on' : ''}" data-act="${act}" data-id="${pid}" aria-pressed="${!!on}">${inner}</button></li>`
-      : `<li style="--i:${i}" class="${R.pick?.includes(pid) ? 'chosen' : ''}" data-key="${key}-${pid}"><span class="rh-row">${inner}</span></li>`;
-  }).join('')}</ul>`;
+/**
+ * The chapel: the astrolabe table. Every seat a medallion, the two runes it claims fanned at its shoulder, its
+ * rites beneath its name. `pick` makes seats tappable (the Conductor's phone only); `lit` marks the chosen three.
+ */
+function chapel(v, R, { pick = null, lit = [], center = '', big = false, tv = false } = {}) {
+  const ids = R.order;
+  const { pos, tok, dense } = seatLayout(ids.length);
+  const can = new Set(pick?.ids ?? []);
+  const sel = new Set([...(pick?.selected ?? []), ...lit].filter(Boolean));
+  const meId = v.me?.id;
+  const seats = ids.map((pid, i) => {
+    const p = v.players.find((x) => x.id === pid);
+    const selectable = !tv && can.has(pid);
+    const cls = ['tok', 'riseat', pid === meId && !tv ? 'me' : '', selectable ? 'can' : pick ? 'mute' : '', sel.has(pid) ? 'sel' : '', pid === R.conductor ? 'cond' : '',
+      p && p.connected === false ? 'away' : '', pos[i].inner ? 'inner' : '', pos[i].x > 50.5 ? 'east' : 'west'].filter(Boolean).join(' ');
+    const claim = R.claims?.[pid];
+    const inner = p?.avatar ? avatarSvg(p.avatar, 'tok-av') : `<span class="tok-ini">${esc((p?.name ?? '?').slice(0, 1))}</span>`;
+    const held = claim ? `<span class="ri-held" data-key="rheld-${claim.join('-')}" aria-hidden="true">${claim.map((r, k) => rune(r, { size: 'micro', style: `--k:${k}` })).join('')}</span>` : '';
+    const label = `${p?.name ?? '?'}${claim ? ` · ${list(claim.map(runeName))}` : ''}${pid === R.conductor ? ` · ${t('Conductor')}` : ''}${sel.has(pid) ? `, ${t('selected')}` : ''}`;
+    const tag = selectable ? 'button' : 'div';
+    return `<${tag} ${selectable ? `type="button" data-act="${pick.act}" data-id="${pid}" aria-pressed="${sel.has(pid)}"` : 'role="img"'} class="${cls}" data-key="tok-${pid}" style="left:${pos[i].x.toFixed(2)}%;top:${pos[i].y.toFixed(2)}%;--i:${i}" aria-label="${esc(label)}">
+      <span class="tok-disc">${inner}</span>${held}<span class="tok-name">${esc(p?.name ?? '?')}</span>${history(R, pid)}</${tag}>`;
+  }).join('');
+  const orbit = dense ? 0 : (50 - Math.hypot(pos[0].x - 50, pos[0].y - 50)).toFixed(2);
+  const ci = ids.indexOf(R.conductor);
+  const bead = ci >= 0 && ['RI_COUNCIL', 'RI_PICK'].includes(v.phase) ? turnBead(pos[ci], emblem('bell')) : '';
+  return `<div class="ring-wrap riring ${big ? 'big' : ''}" data-key="ring-wrap"><div class="ring ${dense ? 'dense' : ''} ${tok < 44 ? 'small-tok' : ''} ${pick && !tv ? 'picking' : ''}" style="--tok:${tok}px;--orbit:${orbit}%" data-key="ring">
+    <svg class="ring-fuse off" viewBox="0 0 100 100" data-ringfuse aria-hidden="true"><circle class="track" cx="50" cy="50" r="49"/><circle class="burn" cx="50" cy="50" r="49" pathLength="100"/></svg>
+    <div class="ring-table" aria-hidden="true"></div>
+    ${seats}${bead}
+    <div class="ring-center" data-key="center">${center}</div>
+  </div></div>`;
 }
 
-/** The record of rites so far: who conducted, the three, the stones as they turned. */
+/** The altar at the centre of the table: the recipe, the stones laid over it, or the stones as they turned. */
+function altar(v, R, { tv = false } = {}) {
+  const res = v.phase === 'RI_RESULT' ? R.results.at(-1) : null;
+  if (res) {
+    const cards = res.stones.map((s, i) => `<span class="ra-sock ${res.wrong[i] ? 'bad' : 'good'}" style="--i:${i}">${rune(s, { size: 'thumb', cls: `ra-turned ${res.wrong[i] ? 'is-struck' : ''}` })}${res.wrong[i] ? '<i class="ra-crack" aria-hidden="true"></i>' : ''}</span>`).join('');
+    return `<div class="ri-altar result ${res.success ? 'held' : 'broken'}" data-key="ra-res-${res.rite}">
+      <span class="ra-k">${esc(t('The stones, shuffled'))}</span><span class="ra-cards">${cards}</span>
+      <span class="ra-stamp stamp ${res.success ? 'gold' : ''}" data-key="ra-stamp-${res.rite}">${esc(res.success ? t('Held') : t('Broken'))}</span></div>`;
+  }
+  const laying = v.phase === 'RI_LAY';
+  const laid = laying ? R.laid ?? 0 : 0;
+  const cards = R.recipe.map((r, i) => `<span class="ra-sock ${i < laid ? 'full' : ''}" style="--i:${i}">${rune(r, { size: 'thumb', cls: laying ? 'ra-etched' : 'ra-deal' })}${i < laid ? rune(null, { size: 'thumb', down: true, cls: 'ra-laid', key: `ra-laid-${i}` }) : ''}</span>`).join('');
+  return `<div class="ri-altar ${laying ? 'laying' : ''}" data-key="ra-${R.rite}">
+    <span class="ra-k">${esc(laying ? th('Stones laid: {n} of {m}', { n: laid, m: 3 }) : t('The recipe'))}</span><span class="ra-cards" role="list" aria-label="${esc(t('The recipe'))}">${cards}</span>
+    ${tv ? '' : '<span class="ra-clock clock" data-clock></span>'}</div>`;
+}
+
+/** The record of rites: a ruled register, a rubric numeral per rite, the stones as they turned, the three. */
 function record(v, R, { key = 'rirec', open = false, secrets = false, bare = false } = {}) {
   if (!R.results.length) return '';
   const rows = R.results.map((r) => `<li class="${r.success ? 'held' : 'broken'}" data-key="${key}-${r.rite}">
     <span class="rl-n">${rom(r.rite)}</span>
-    <span class="rl-trio">${r.trio.map((pid) => `<span class="rl-who">${disc(v, pid, 'xs')}<small>${pname(v, pid)}${secrets && r.lays ? ` · ${esc(runeName(r.lays[pid]?.rune))}${r.lays[pid]?.corrupt ? ' ✶' : ''}` : ''}</small></span>`).join('')}</span>
-    <span class="rl-stones">${r.stones.map((s, i) => `<i class="${r.wrong[i] ? 'bad' : ''}">${chip(s)}</i>`).join('')}</span>
+    <span class="rl-stones">${r.stones.map((s, i) => rune(s, { size: 'thumb', cls: r.wrong[i] ? 'is-struck' : '' })).join('')}</span>
+    <span class="rl-trio">${r.trio.map((pid) => `<span>${pname(v, pid)}${secrets && r.lays ? ` <em>${esc(runeName(r.lays[pid]?.rune))}${r.lays[pid]?.corrupt ? ' ✶' : ''}</em>` : ''}</span>`).join('')}</span>
     <b class="rl-res">${esc(r.success ? t('Held') : t('Broken'))}</b></li>`).join('');
   const body = `<ol class="ri-record">${rows}</ol>`;
   if (bare) return body;
   return open ? `<section data-key="${key}"><div class="rule">${esc(t('The rites so far'))}</div>${body}</section>` : `<details class="more" data-key="${key}"><summary>${esc(t('The rites so far'))}</summary>${body}</details>`;
 }
 
-const band = (R) => `<div class="ri-band" data-key="riband"><span class="kicker">${esc(th('Rite {n}', { n: rom(R.rite) }))}</span>${riteTrack(R)}</div>`;
+/** A grid of runes: one row up to five; six sit three a row, so every name stays readable. */
+const cols = (n) => (n > 5 ? 3 : n);
+
+/** Two empty card outlines: nothing claimed yet. */
+const blanks = () => `<span class="ri-blank" aria-hidden="true"><b>?</b></span><span class="ri-blank" aria-hidden="true"><b>?</b></span>`;
 
 // ── Phone ──────────────────────────────────────────────────────────────────
 export function ritualMain(v, me, h) {
@@ -105,21 +155,9 @@ export function ritualMain(v, me, h) {
   switch (v.phase) {
     case 'RI_ROLES': {
       const open = !!UI.ui.rflip?.[v.phaseId];
-      const cult = !!mine.cultist;
-      const mates = (mine.mates ?? []).map((pid) => rawName(v, pid));
-      const face = cult
-        ? `<span class="rl-emb">${emblem('cult')}</span><span class="kicker">${esc(t('Your allegiance'))}</span><h2>${esc(t('Cultist'))}</h2>
-           <p>${esc(R.breaks === 2 ? t('Open the gate: break two rites. Get chosen, and lay a stone the rite does not need.') : t('Open the gate: break three rites. Get chosen, and lay a stone the rite does not need.'))}</p>
-           <p class="rl-mates">${esc(mates.length ? th('Your fellow Cultist: {names}.', { names: mates }) : t('You serve the other side alone.'))}</p>
-           <p class="rl-power">${emblem('curse')}<span>${esc(t('Once per game you may corrupt your stone into any rune.'))}</span></p>`
-        : `<span class="rl-emb">${emblem('living')}</span><span class="kicker">${esc(t('Your allegiance'))}</span><h2>${esc(t('The Living'))}</h2>
-           <p>${esc(t('Close the gate: three rites must hold. Find the hands that hold the recipe.'))}</p>
-           <p class="rl-mates">${esc(R.cultists === 1 ? t('One of you is a Cultist, and lies.') : th('Cultists among you: {n}. They lie.', { n: R.cultists }))}</p>`;
       stage = `${doNow(esc(open ? (a.done ? t('Ready') : t('Remember it, then tap I have seen it')) : t('Shield your screen')), esc(open ? t('Tap the card to cover it again.') : t('Tap the card to see your allegiance.')))}
-        <button class="ri-role ${open ? 'open' : ''} ${cult ? 'cult' : 'living'}" data-act="rFlip" data-key="rirole" aria-pressed="${open}">
-          <span class="rl-back" aria-hidden="true">${emblem('star')}<small>${esc(t('Tap to look'))}</small></span>
-          <span class="rl-face">${open ? face : ''}</span>
-        </button>
+        ${roleCard(v, R, mine, open)}
+        ${open && mine.cultist ? `<p class="ri-power fr" data-key="ripower">${emblem('curse')}<span>${esc(t('Once per game you may corrupt your stone into any rune.'))}</span></p>` : ''}
         ${a.done ? waiting(v) : ''}`;
       break;
     }
@@ -129,35 +167,34 @@ export function ritualMain(v, me, h) {
       const title = cond ? (a.final ? t('Choose three hands, now') : t('You conduct this rite')) : th('{a} conducts this rite', { a: rawName(v, R.conductor) });
       const hint = cond ? t('Listen to the claims, then choose the three who can lay the recipe between them. You may choose yourself.')
         : v.phase === 'RI_PICK' ? t('The council is over. The Conductor chooses.') : t('Say what you hold. Help the Conductor find three hands that can lay the recipe.');
-      stage = `${band(R)}${doNow(esc(title), esc(hint), cond ? 'ri-cond' : '')}
-        <section class="ri-altarbar" data-key="rialtar"><span class="kicker">${esc(t('The recipe'))}</span>${sockets(R)}</section>
-        ${myHand(R, mine)}
-        ${claimCard(v, R, mine, UI)}
-        <div class="rule">${esc(cond ? th('Choose three · {k} chosen', { k: sel.length }) : t('The table of hands'))}</div>
-        ${hands(v, R, { sel: cond ? sel : null, act: cond ? 'rPick' : '', me: id })}
+      stage = `${riteTrack(R)}${doNow(esc(title), esc(hint), cond ? 'ri-cond' : '')}
+        ${chapel(v, R, { pick: cond ? { ids: R.order, act: 'rPick', selected: sel } : null, center: altar(v, R) })}
+        ${cond ? `<p class="ri-count" data-key="ricount">${esc(th('Choose three · {k} chosen', { k: sel.length }))}</p>` : ''}
+        ${desk(v, R, mine, UI)}
         ${record(v, R)}`;
       break;
     }
     case 'RI_LAY': {
       const inTrio = R.pick.includes(id);
       if (!inTrio) {
-        stage = `${band(R)}${doNow(esc(th('{names} lay the stones', { names: R.pick.map((pid) => rawName(v, pid)) })), esc(t('Watch the altar. Whom would you trust with the next rite?')))}
-          <section class="ri-altarbar" data-key="rialtar"><span class="kicker">${esc(th('Stones laid: {n} of {m}', { n: R.laid ?? 0, m: 3 }))}</span>${sockets(R, { down: R.laid ?? 0 })}</section>
-          ${trioRow(v, R)}
-          ${myHand(R, mine)}
+        stage = `${riteTrack(R)}${doNow(esc(th('{names} lay the stones', { names: R.pick.map((pid) => rawName(v, pid)) })), esc(t('Watch the altar. Whom would you trust with the next rite?')))}
+          ${chapel(v, R, { lit: R.pick, center: altar(v, R) })}
+          ${desk(v, R, mine, UI, { locked: true })}
           ${record(v, R)}`;
         break;
       }
       const pick = UI.sel.rlay;
       const corrupting = !!UI.ui.rcorrupt || String(pick ?? '').startsWith('c:');
-      const runes = mine.hand ?? [];
-      const opts = runes.map((r) => `<button class="ri-opt ${pick === r ? 'on' : ''} ${R.recipe.includes(r) ? 'wanted' : ''}" data-act="rLayPick" data-id="${r}" aria-pressed="${pick === r}">${stone(r)}<small>${esc(R.recipe.includes(r) ? t('in the recipe') : t('not in the recipe'))}</small></button>`).join('');
+      const opts = (mine.hand ?? []).map((r) => {
+        const wanted = R.recipe.includes(r);
+        return `<span class="ri-opt ${wanted ? 'wanted' : 'idle'}">${rune(r, { size: 'hand', act: 'rLayPick', sel: pick === r, key: `rlay-${r}` })}<small>${esc(wanted ? t('in the recipe') : t('not in the recipe'))}</small></span>`;
+      }).join('');
       const corrupt = a.corrupt ? `<section class="ri-corrupt ${corrupting ? 'open' : ''}" data-key="ricorrupt">
-          <button class="ri-ctoggle" data-act="rCorrupt" aria-expanded="${corrupting}">${emblem('curse')}<span><b>${esc(t('Corrupt your stone'))}</b><small>${esc(t('Once per game: lay any rune, held or not.'))}</small></span></button>
-          ${corrupting ? `<div class="ri-cgrid" style="--cols:${R.kinds.length > 5 ? 3 : 5}">${R.kinds.map((r) => `<button class="ri-opt sm ${pick === `c:${r}` ? 'on' : ''}" data-act="rLayPick" data-id="c:${r}" aria-pressed="${pick === `c:${r}`}">${stone(r)}</button>`).join('')}</div>` : ''}
+          <button type="button" class="ri-ctoggle" data-act="rCorrupt" aria-expanded="${corrupting}"><span class="ri-cem">${emblem('curse')}</span><span class="ri-ctx"><b>${esc(t('Corrupt your stone'))}</b><small>${esc(t('Once per game: lay any rune, held or not.'))}</small></span><i class="ri-chev" aria-hidden="true"></i></button>
+          ${corrupting ? `<div class="ri-grid" style="--n:${cols(R.kinds.length)}" role="radiogroup" aria-label="${esc(t('Corrupt your stone'))}">${R.kinds.map((r) => rune(r, { size: 'fluid', act: 'rLayPick', id: `c:${r}`, sel: pick === `c:${r}`, key: `rc-${r}` })).join('')}</div>` : ''}
         </section>` : '';
-      stage = `${band(R)}${doNow(esc(t('Lay your stone')), esc(t('Face down. The three stones are shuffled before they turn, so nobody sees whose is whose.')))}
-        <section class="ri-altarbar" data-key="rialtar"><span class="kicker">${esc(t('The recipe'))}</span>${sockets(R, { down: R.laid ?? 0 })}</section>
+      stage = `${riteTrack(R)}${doNow(esc(t('Lay your stone')), esc(t('Face down. The three stones are shuffled before they turn, so nobody sees whose is whose.')))}
+        <section class="ri-ledge" data-key="riledge"><span class="kicker">${esc(t('The recipe'))}</span><span class="ledge-cards">${R.recipe.map((r) => rune(r, { size: 'fluid' })).join('')}</span></section>
         <div class="ri-opts" role="radiogroup" aria-label="${esc(t('Your stone'))}" data-key="riopts">${opts}</div>
         ${corrupt}
         ${a.lay ? waiting(v) : ''}`;
@@ -167,15 +204,11 @@ export function ritualMain(v, me, h) {
       const r = R.results.at(-1);
       if (!r) break;
       const bad = r.wrong.filter(Boolean).length;
-      const was = r.trio.includes(id);
       const title = r.success ? th('Rite {n} holds', { n: rom(r.rite) }) : th('Rite {n} breaks', { n: rom(r.rite) });
       const hint = r.success ? t('The recipe was laid exactly. A candle is lit.') : bad ? tp('One stone did not belong.', '{n} stones did not belong.', bad, { n: bad }) : t('A stone was doubled.');
-      stage = `${band(R)}${doNow(esc(title), esc(hint), r.success ? 'ri-held' : 'ri-broke')}
-        <section class="ri-altarbar result ${r.success ? 'held' : 'broken'}" data-key="riresult-${r.rite}"><span class="kicker">${esc(t('The stones, shuffled'))}</span>${sockets({ ...R, recipe: r.recipe }, { stones: r.stones, wrong: r.wrong, key: `rires-${r.rite}` })}</section>
-        ${trioRow(v, R, r.trio)}
-        ${was ? `<p class="small muted center-text" data-key="riwas">${esc(t('You laid one of these. Only you know which.'))}</p>` : ''}
-        <div class="rule">${esc(t('The table of hands'))}</div>
-        ${hands(v, R, { me: id })}
+      stage = `${riteTrack(R)}${doNow(esc(title), esc(hint), r.success ? 'ri-held' : 'ri-broke')}
+        ${chapel(v, R, { lit: r.trio, center: altar(v, R) })}
+        ${r.trio.includes(id) ? `<p class="small muted center-text" data-key="riwas">${esc(t('You laid one of these. Only you know which.'))}</p>` : ''}
         ${record(v, R)}`;
       break;
     }
@@ -184,32 +217,48 @@ export function ritualMain(v, me, h) {
   return `${head(v)}${stage}${chips ? chips(v) : ''}`;
 }
 
-function myHand(R, mine) {
-  const runes = mine.hand ?? [];
-  if (!runes.length) return '';
-  return `<section class="ri-mine" data-key="rimine"><span class="kicker">${esc(t('Your runes'))}</span>
-    <div class="rm-stones">${runes.map((r) => stone(r, { cls: R.recipe.includes(r) ? 'wanted' : 'idle' })).join('')}</div>
-    ${mine.cultist ? `<small class="rm-note">${emblem('cult')}${esc(mine.corrupt ? t('Cultist · your corruption is unused') : t('Cultist · your corruption is spent'))}</small>` : ''}</section>`;
+/** The allegiance: the shared role card, turned from the lattice back. The Cultist's is the same vellum in red ink. */
+function roleCard(v, R, mine, open) {
+  const cult = !!mine.cultist;
+  const mates = (mine.mates ?? []).map((pid) => rawName(v, pid));
+  const goal = cult ? (R.breaks === 2 ? t('Open the gate: break two rites. Get chosen, and lay a stone the rite does not need.') : t('Open the gate: break three rites. Get chosen, and lay a stone the rite does not need.'))
+    : t('Close the gate: three rites must hold. Find the hands that hold the recipe.');
+  const fac = cult ? (mates.length ? th('Your fellow Cultist: {names}.', { names: mates }) : t('You serve the other side alone.'))
+    : R.cultists === 1 ? t('One of you is a Cultist, and lies.') : th('Cultists among you: {n}. They lie.', { n: R.cultists });
+  return `<div class="card-stage ri-stage" data-key="stage-ritual">
+    <button class="flipcard ${open ? 'flipped' : ''}" data-act="rFlip" data-key="rirole" data-tilt aria-pressed="${open}" aria-label="${open ? esc(cult ? t('Cultist') : t('The Living')) : esc(t('Turn over your role card'))}">
+      <span class="face back tarot back" ${open ? 'aria-hidden="true"' : ''}><span class="sig" aria-hidden="true">DS</span><span class="hint kicker">${t('Tap to turn over')}</span></span>
+      <span class="face front tarot ${open && cult ? 'rubric' : ''}" ${open ? '' : 'aria-hidden="true"'}>${open ? `
+        <span class="arc-num">${esc(t('Your allegiance'))}</span>
+        ${cardArt(cult ? 'cult' : 'living')}
+        <span class="nm">${esc(cult ? t('Cultist') : t('The Living'))}</span>
+        <span class="sum">${esc(goal)}</span>
+        <span class="arc-fac">${esc(fac)}</span>
+        <span class="shine" aria-hidden="true"></span>` : ''}
+      </span>
+    </button></div>`;
 }
 
-function claimCard(v, R, mine, UI) {
-  const editing = UI.sel.rclaim != null;
+/** Your desk: the two runes you hold, and what you claim on the TV (with the picker while you change it). */
+function desk(v, R, mine, UI, { locked = false } = {}) {
+  const hand = mine.hand ?? [];
+  if (!hand.length) return '';
   const cur = mine.claim;
-  if (!editing) {
-    return `<section class="ri-claim" data-key="riclaim"><span class="kicker">${esc(t('Your claim on the TV'))}</span>
-      <span class="rc-now">${cur ? cur.map((r) => stone(r, { cls: 'sm' })).join('') : `<em>${esc(t('Nothing claimed yet. Say what you hold, true or not.'))}</em>`}</span>
-      <button class="btn btn-sm" data-act="rClaimEdit">${esc(cur ? t('Change') : t('Claim'))}</button></section>`;
+  const editing = !locked && UI.sel.rclaim != null;
+  if (editing) {
+    const sel = UI.sel.rclaim;
+    return `<section class="ri-desk fr editing" data-key="ridesk">
+      <span class="kicker">${esc(t('Claim two runes'))}</span>
+      <div class="ri-grid" style="--n:${cols(R.kinds.length)}" data-key="riclaimgrid">${R.kinds.map((r) => `<span class="ri-cell ${hand.includes(r) ? 'mine' : ''}">${rune(r, { size: 'fluid', act: 'rClaimPick', sel: sel.includes(r), key: `rcl-${r}` })}</span>`).join('')}</div>
+      <p class="ri-legend"><i class="loz" aria-hidden="true"></i>${esc(t('Your runes'))}</p>
+      <div class="rc-btns">${cur ? `<button class="btn btn-sm btn-ghost" data-act="rClaimClear">${esc(t('Withdraw'))}</button>` : ''}<button class="btn btn-sm btn-ghost" data-act="rClaimCancel">${esc(t('Cancel'))}</button><button class="btn btn-sm btn-solid" data-act="rClaimPost" ${sel.length === 2 ? '' : 'disabled'}>${esc(t('Post'))}</button></div></section>`;
   }
-  const sel = UI.sel.rclaim;
-  return `<section class="ri-claim editing" data-key="riclaim"><span class="kicker">${esc(t('Claim two runes'))}</span>
-    <div class="ri-cgrid" style="--cols:${R.kinds.length > 5 ? 3 : 5}">${R.kinds.map((r) => `<button class="ri-opt sm ${sel.includes(r) ? 'on' : ''} ${(mine.hand ?? []).includes(r) ? 'mine' : ''}" data-act="rClaimPick" data-id="${r}" aria-pressed="${sel.includes(r)}">${stone(r)}</button>`).join('')}</div>
-    <div class="rc-btns">${cur ? `<button class="btn btn-sm btn-ghost" data-act="rClaimClear">${esc(t('Withdraw'))}</button>` : ''}<button class="btn btn-sm btn-ghost" data-act="rClaimCancel">${esc(t('Cancel'))}</button><button class="btn btn-sm btn-solid" data-act="rClaimPost" ${sel.length === 2 ? '' : 'disabled'}>${esc(t('Post'))}</button></div></section>`;
-}
-
-/** The three over the altar, with gilt halos (and, while they lay, a mark on those who have). */
-function trioRow(v, R, trio = R.pick) {
-  if (!trio?.length) return '';
-  return `<ul class="ri-trio" data-key="ritrio">${trio.map((pid, i) => `<li style="--i:${i}" data-key="ritrio-${pid}">${disc(v, pid)}<b>${pname(v, pid)}</b></li>`).join('')}</ul>`;
+  return `<section class="ri-desk fr" data-key="ridesk">
+    <div class="rd-col"><span class="kicker">${esc(t('Your runes'))}</span><span class="rd-cards">${hand.map((r) => rune(r, { size: 'fluid', cls: R.recipe.includes(r) ? 'wanted' : '' })).join('')}</span></div>
+    <div class="rd-col claim"><span class="kicker">${esc(t('Your claim on the TV'))}</span><span class="rd-cards">${cur ? cur.map((r) => rune(r, { size: 'fluid' })).join('') : blanks()}</span>
+      ${locked ? '' : `<button class="btn btn-sm" data-act="rClaimEdit">${esc(cur ? t('Change') : t('Claim'))}</button>`}</div>
+    ${mine.cultist ? `<small class="rd-note">${emblem('cult')}${esc(mine.corrupt ? t('Cultist · your corruption is unused') : t('Cultist · your corruption is spent'))}</small>` : ''}
+  </section>`;
 }
 
 export function ritualDock(v, h) {
@@ -229,8 +278,8 @@ export function ritualDock(v, h) {
       if (cur && pick === cur) return [sealedNote(a.lay.corrupt ? th('Laid, corrupted: {rune} · you can change it until all three are in', { rune: a.lay.rune }) : th('Laid: {rune} · you can change it until all three are in', { rune: a.lay.rune }), 'risealed')];
       if (!pick) return [`<span class="dock-note" data-key="ridn">${esc(t('Choose the stone you lay'))}</span>`];
       const corrupt = pick.startsWith('c:');
-      const rune = corrupt ? pick.slice(2) : pick;
-      return [commitBtn('secret', 'rLay', corrupt ? th('Lay, corrupted: {rune}', { rune }) : th('Lay: {rune}', { rune }), { cls: corrupt ? 'ri-corrupting' : '' })];
+      const r = corrupt ? pick.slice(2) : pick;
+      return [commitBtn('secret', 'rLay', corrupt ? th('Lay, corrupted: {rune}', { rune: r }) : th('Lay: {rune}', { rune: r }), { cls: corrupt ? 'ri-corrupting' : '' })];
     }
     default: return [];
   }
@@ -280,20 +329,20 @@ export function ritualMomentHtml(m, h) {
   const { letters, V } = h;
   const v = V?.();
   const nm = (pid) => (v ? rawName(v, pid) : '');
-  const track = riteTrack({ score: m.score ?? { S: 0, F: 0 }, breaks: m.breaks }, { key: 'rmtrack' });
+  const R = { breaks: m.breaks, results: v?.ritual?.results ?? [], rite: m.rite };
   if (m.type === 'rrite') {
-    return `<div class="m-art ri-mart" aria-hidden="true"><span class="ri-mring"></span></div>
-      <span class="kicker">${esc(th('Rite {n}', { n: rom(m.rite) }))}</span>
+    return `<span class="kicker">${esc(th('Rite {n}', { n: rom(m.rite) }))}</span>
       <h1 class="m-title">${letters(t('The recipe'))}</h1>
-      <div class="ri-mrecipe">${(m.recipe ?? []).map((r, i) => stone(r, { cls: 'm-in', style: `--i:${i}` })).join('')}</div>
-      <p class="m-sub">${esc(th('{a} conducts, and chooses three hands.', { a: nm(m.conductor) }))}</p>${track}`;
+      <div class="ri-mdeal">${(m.recipe ?? []).map((r, i) => rune(r, { size: 'hand', style: `--i:${i}` })).join('')}</div>
+      <p class="m-sub">${esc(th('{a} conducts, and chooses three hands.', { a: nm(m.conductor) }))}</p>
+      ${riteTrack(R, { key: 'rmtrack', upTo: m.rite - 1, now: m.rite })}`;
   }
-  // The reveal: three stones drop into the sockets face down, turn together, then glow or crack.
-  const stones = (m.stones ?? []).map((s, i) => `<span class="ri-mslot ${m.wrong?.[i] ? 'bad' : 'good'}" style="--i:${i}"><span class="ri-mdrop">${stone(s, { cls: 'm-turn' })}</span>${m.wrong?.[i] ? '<i class="ri-crack" aria-hidden="true"></i>' : ''}</span>`).join('');
+  // The reveal: three backs turn together; a held rite gilds them, a broken one strikes the stones that did not belong.
+  const cards = (m.stones ?? []).map((s, i) => `<span class="ri-flip ${m.wrong?.[i] ? 'bad' : 'good'}" style="--i:${i}">${rune(null, { size: 'hand', down: true, cls: 'rf-back' })}${rune(s, { size: 'hand', cls: 'rf-face' })}${m.wrong?.[i] ? '<i class="ra-crack" aria-hidden="true"></i>' : ''}</span>`).join('');
   return `<span class="kicker">${esc(th('Rite {n}', { n: rom(m.rite) }))} · ${esc((m.trio ?? []).map(nm).join(' · '))}</span>
-    <div class="ri-mstones ${m.success ? 'held' : 'broken'}">${stones}</div>
+    <div class="ri-mflip ${m.success ? 'held' : 'broken'}">${cards}</div>
     <h1 class="m-title ri-mverdict ${m.success ? 'held' : 'broken'}">${letters(m.success ? t('The rite holds') : t('The rite breaks'))}</h1>
-    <div class="ri-mtrack">${riteTrack({ score: m.score ?? { S: 0, F: 0 }, breaks: m.breaks }, { key: 'rmtrack2' })}</div>`;
+    <div class="ri-mtrack">${riteTrack(R, { key: 'rmtrack2', upTo: m.rite, now: m.rite + 1 })}</div>`;
 }
 
 // ── Lobby ──────────────────────────────────────────────────────────────────
@@ -306,20 +355,19 @@ export function explainerHtml() {
   ], glyph, 'riexplain');
 }
 
+/** A side as a card: the Living on vellum, the Cultists the one black card (in public, like Death). */
+const sideCard = (emb, name, n, noir = false) => `<span class="ri-sidec"><span class="tarot tarot--small ri-side ${noir ? 'noir' : ''}">${cardArt(emb)}${fitName(name)}</span><b>× ${n}</b></span>`;
+
 export function ritualLobbyDeck(v) {
   const n = v.players.length;
   const c = n >= 9 ? 2 : 1;
-  const kinds = n >= 8 ? ['SUN', 'MOON', 'KEY', 'ASH', 'VEIL', 'STAR'] : ['SUN', 'MOON', 'KEY', 'ASH', 'VEIL'];
+  const kinds = n >= 8 ? RUNES : RUNES.slice(0, 5);
   return `${explainerHtml()}
     <section class="lobby-deck" data-key="rideck">
     <div class="rule lstep">${t(n === 1 ? 'The chapel · {n} player' : 'The chapel · {n} players', { n })}</div>
-    ${n >= 5 && n <= 10 ? `<div class="ri-sides" data-key="risides">
-        <span class="rs-side living">${emblem('living')}<b>${n - c}</b><small>${esc(t('The Living'))}</small></span>
-        <span class="rs-vs">${esc(t('against'))}</span>
-        <span class="rs-side cult">${emblem('cult')}<b>${c}</b><small>${esc(tp('Cultist', 'Cultists', c))}</small></span>
-      </div>
+    ${n >= 5 && n <= 10 ? `<div class="ri-sides" data-key="risides">${sideCard('living', t('The Living'), n - c)}<span class="rs-vs">${esc(t('against'))}</span>${sideCard('cult', tp('Cultist', 'Cultists', c), c, true)}</div>
       <p class="small muted center-text" data-key="ribrk">${esc(c === 1 ? t('Three held rites close the gate; two broken open it.') : t('Three held rites close the gate; three broken open it. The two Cultists know each other.'))}</p>` : `<p class="small muted">${esc(t('Seat 5 to 10 players.'))}</p>`}
-    <div class="ri-runes" data-key="rirunes">${kinds.map((r) => stone(r, { cls: 'sm' })).join('')}</div>
+    <div class="ri-grid ri-runes" style="--n:${cols(kinds.length)}" data-key="rirunes">${kinds.map((r) => rune(r, { size: 'fluid' })).join('')}</div>
     <p class="small muted center-text">${esc(n >= 8 ? t('Six runes at this table.') : t('Five runes at this table; six from eight players.'))}</p>
   </section>`;
 }
@@ -327,33 +375,23 @@ export function ritualLobbyDeck(v) {
 // ── End ────────────────────────────────────────────────────────────────────
 export const ritualTitle = (v, side = v.ritual?.side) => (side === 'LIVING' ? t('The Living win') : side === 'CULT' ? tp('The Cultist wins', 'The Cultists win', v.ritual?.cultists?.length ?? 1) : t('The End'));
 
+/** The Cultists unmasked: each the black card in public, their name its title. */
+function unmask(v, R, { size = 'small', key = 'riunmask' } = {}) {
+  const cult = R.cultists ?? [];
+  return `<ul class="ri-unmask" data-key="${key}">${cult.map((pid, i) => `<li style="--i:${i}"><span class="tarot tarot--${size} noir ri-cultcard"><span class="arc-num">${esc(t('Cultist'))}</span>${cardArt('cult')}${fitName(rawName(v, pid))}</span>
+    <small>${esc(th('Chosen for rites: {n}', { n: R.results.filter((r) => r.trio.includes(pid)).length }))}${R.corruptLeft?.[pid] === false ? ` · ${esc(t('corrupted a stone'))}` : ''}</small></li>`).join('')}</ul>`;
+}
+
 export function ritualEndHtml(v) {
   const R = v.ritual;
   if (!R?.winners) return '';
   const back = v.deadline ? `<p class="center-text small muted">${t('Back to the lobby in')} <b class="clock" data-clock></b></p>` : '';
-  const cult = R.cultists ?? [];
-  return `${back}<section class="ri-unmask" data-key="riunmask"><div class="rule">${esc(tp('The Cultist', 'The Cultists', cult.length))}</div>
-      <ul>${cult.map((pid, i) => `<li style="--i:${i}">${disc(v, pid)}<b>${pname(v, pid)}</b><small>${esc(th('Chosen for rites: {n}', { n: R.results.filter((r) => r.trio.includes(pid)).length }))}${R.corruptLeft?.[pid] === false ? ` · ${esc(t('corrupted a stone'))}` : ''}</small></li>`).join('')}</ul></section>
-    ${riteTrack(R, { key: 'riendtrack' })}
+  return `${back}<section data-key="riunmask-s"><div class="rule">${esc(tp('The Cultist', 'The Cultists', (R.cultists ?? []).length))}</div>${unmask(v, R)}</section>
+    ${riteTrack(R, { key: 'riendtrack', now: 0 })}
     ${record(v, R, { key: 'riendrec', open: true, secrets: true })}`;
 }
 
 // ── TV ─────────────────────────────────────────────────────────────────────
-/** The altar: a round slab, a ring of every rune carved around its edge, the three sockets of the recipe. */
-function altar(v, R) {
-  const res = v.phase === 'RI_RESULT' ? R.results.at(-1) : null;
-  const ring = R.kinds.map((r, i) => `<span class="ra-rune" style="--a:${(i * 360) / R.kinds.length}deg" data-rune="${r}" aria-hidden="true">${emblem(RUNE_EMB[r])}</span>`).join('');
-  const trio = (res ? res.trio : v.phase === 'RI_LAY' ? R.pick : null) ?? [];
-  const over = trio.length ? `<ul class="ra-trio" data-key="ratrio-${R.rite}">${trio.map((pid, i) => `<li style="--i:${i}" data-key="ratrio-${pid}">${disc(v, pid)}<b>${pname(v, pid)}</b></li>`).join('')}</ul>` : '';
-  const cond = !trio.length ? `<div class="ra-cond" data-key="racond-${R.rite}">${disc(v, R.conductor)}<span><small>${esc(t('Conductor'))}</small><b>${pname(v, R.conductor)}</b></span></div>` : '';
-  return `<div class="ri-altar ${res ? (res.success ? 'held' : 'broken') : ''}" data-key="rialtar-${R.rite}">
-    ${over}${cond}
-    <div class="ra-slab"><span class="ra-ring">${ring}</span>
-      ${res ? sockets({ ...R, recipe: res.recipe }, { stones: res.stones, wrong: res.wrong, key: `ratv-${R.rite}`, cls: 'tv' }) : sockets(R, { down: v.phase === 'RI_LAY' ? (R.laid ?? 0) : 0, key: `ratv-${R.rite}`, cls: 'tv' })}
-    </div>
-  </div>`;
-}
-
 function ritualNow(v, R) {
   const k = th('Rite {n}', { n: rom(R.rite) });
   switch (v.phase) {
@@ -373,14 +411,13 @@ export function ritualBoard(v, h) {
   const R = v.ritual;
   if (!R) return '';
   const now = ritualNow(v, R);
-  const ended = v.phase === 'ENDED';
-  if (ended) {
-    const stage = `<div class="ri-tvend ${R.side === 'LIVING' ? 'held' : 'broken'}" data-key="ritvend">${riteTrack(R, { key: 'ritvtrack', tv: true })}
-      <ul class="ri-unmask tv">${(R.cultists ?? []).map((pid, i) => `<li style="--i:${i}">${disc(v, pid)}<b>${pname(v, pid)}</b><small>${esc(t('Cultist'))}</small></li>`).join('')}</ul>
-      ${record(v, R, { key: 'ritvendrec', open: true, secrets: true })}</div>`;
-    return tvFrame(v, h, { stage, ledger: nowCard({ ...now, kicker: t('The Ritual'), title: esc(ritualTitle(v)), line: esc(v.endReason ? tm(v.endReason) : '') }), herald: now.herald, key: 'board-ri', cls: 'riboard is-ended' });
+  if (v.phase === 'ENDED') {
+    const stage = `<div class="ri-tvend ${R.side === 'LIVING' ? 'held' : 'broken'}" data-key="ritvend">${riteTrack(R, { key: 'ritvtrack', big: true, now: 0 })}${unmask(v, R, { size: 'hand', key: 'ritvunmask' })}</div>`;
+    const ledger = `${nowCard({ ...now, kicker: t('The Ritual'), title: esc(ritualTitle(v)), line: esc(v.endReason ? tm(v.endReason) : '') })}${panel(t('The rites so far'), record(v, R, { key: 'ritvendrec', bare: true, secrets: true }), 'ritvendrec-p')}`;
+    return tvFrame(v, h, { stage, ledger, herald: now.herald, key: 'board-ri', cls: 'riboard is-ended' });
   }
-  const stage = `<div class="ri-chapel" data-key="richapel">${riteTrack(R, { key: 'ritvtrack', tv: true })}${altar(v, R)}${hands(v, R, { key: 'ritvhands' })}</div>`;
+  const lit = v.phase === 'RI_RESULT' ? R.results.at(-1)?.trio ?? [] : v.phase === 'RI_LAY' ? R.pick : [];
+  const stage = `<div class="ri-chapel" data-key="richapel">${riteTrack(R, { key: 'ritvtrack', big: true })}${chapel(v, R, { lit, center: altar(v, R, { tv: true }), big: true, tv: true })}</div>`;
   const ledger = `${nowCard(now)}${R.results.length ? panel(t('The rites so far'), record(v, R, { key: 'ritvrec', bare: true }), 'ritvrec-p') : panel(t('How a rite holds'), `<p class="ri-how">${esc(t('The three stones must be exactly the recipe: one of each rune, nothing else.'))}</p>`, 'ritvhow')}`;
   return tvFrame(v, h, { stage, ledger, herald: now.herald, key: 'board-ri', cls: `riboard ph-${v.phase.toLowerCase()}` });
 }
